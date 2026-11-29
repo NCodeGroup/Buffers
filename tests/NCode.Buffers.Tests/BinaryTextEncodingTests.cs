@@ -427,7 +427,8 @@ public class BinaryTextEncodingTests
         var expected = bytes.ToArray();
         var writer = new ArrayBufferWriter<byte>();
         writer.Write("xy"u8);
-        var sequence = new ReadOnlySequence<char>(text.AsMemory());
+        var memory = text.AsMemory();
+        var sequence = new ReadOnlySequence<char>(memory);
 
         var count = BinaryTextEncoding.WriteDecoded(sequence, format, isSensitive: false, writer);
 
@@ -551,7 +552,7 @@ public class BinaryTextEncodingTests
     [InlineData("FBF", BinaryTextFormat.HexUpper)]
     [InlineData("ZZ", BinaryTextFormat.HexLower)]
     [InlineData("4141ZZ", BinaryTextFormat.HexUpper)]
-    public void WriteDecoded_InvalidText_ThrowsAndLeavesTheWriterUnadvancedAndZeroed(
+    public void WriteDecoded_InvalidText_LeavesNothingInTheWriter(
         string text,
         BinaryTextFormat format
     )
@@ -844,7 +845,8 @@ public class BinaryTextEncodingTests
 
         var expected = text.ToString();
         var writer = new ArrayBufferWriter<char>();
-        writer.Write("xy".AsSpan());
+        var prefix = "xy".AsSpan();
+        writer.Write(prefix);
 
         var count = BinaryTextEncoding.WriteEncoded(bytes, format, writer);
 
@@ -871,7 +873,8 @@ public class BinaryTextEncodingTests
 
         var expected = text.ToString();
         var writer = new ArrayBufferWriter<char>();
-        writer.Write("xy".AsSpan());
+        var prefix = "xy".AsSpan();
+        writer.Write(prefix);
 
         var sequence = new ReadOnlySequence<byte>(bytes);
 
@@ -900,7 +903,8 @@ public class BinaryTextEncodingTests
 
         var expected = text.ToString();
         var writer = new ArrayBufferWriter<char>();
-        writer.Write("xy".AsSpan());
+        var prefix = "xy".AsSpan();
+        writer.Write(prefix);
 
         var sequence = CreateOneElementSegments(bytes);
 

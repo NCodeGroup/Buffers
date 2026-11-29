@@ -130,8 +130,10 @@ public class EncodeASecretSamples
     [Fact]
     public void SiteEncodeSecretWriteToWriterSample_Runs()
     {
-        var first = new MemorySegment<char>("-__-".AsMemory());
-        var last = first.Append("AQ".AsMemory());
+        var head = "-__-".AsMemory();
+        var tail = "AQ".AsMemory();
+        var first = new MemorySegment<char>(head);
+        var last = first.Append(tail);
         var text = new ReadOnlySequence<char>(first, 0, last, last.Memory.Length);
 
         // begin-snippet: SiteEncodeSecretWriteToWriter
