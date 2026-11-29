@@ -533,6 +533,142 @@ public class BinaryTextEncodingTests
         Assert.Equal(BinaryTextEncoding.StrictBase64UrlAlphabetMessage, exception.Message);
     }
 
+    [Theory]
+    [InlineData("+/8*", BinaryTextFormat.Base64)]
+    [InlineData("-_8*", BinaryTextFormat.Base64Url)]
+    [InlineData("-_8*", BinaryTextFormat.Base64UrlStrict)]
+    [InlineData("FBF", BinaryTextFormat.HexUpper)]
+    [InlineData("ZZ", BinaryTextFormat.HexLower)]
+    [InlineData("4141ZZ", BinaryTextFormat.HexUpper)]
+    public void WriteDecoded_InvalidText_ThrowsAndLeavesTheWriterUnadvancedAndZeroed(
+        string text,
+        BinaryTextFormat format
+    )
+    {
+        var buffer = new byte[64];
+        Array.Fill(buffer, (byte)0xEE);
+        var writer = new FixedMemoryBufferWriter<byte>(buffer);
+        writer.Write("xy"u8);
+
+        Assert.Throws<FormatException>(() => BinaryTextEncoding.WriteDecoded(text, format, writer));
+
+        Assert.Equal(2, writer.WrittenCount);
+        Assert.Equal("xy"u8.ToArray(), buffer[..2]);
+        Assert.Equal(-1, buffer.AsSpan(2).IndexOfAnyExcept((byte)0));
+    }
+
+    [Theory]
+    [InlineData("AA==", BinaryTextEncoding.StrictBase64UrlAlphabetMessage)]
+    [InlineData("A A", BinaryTextEncoding.StrictBase64UrlAlphabetMessage)]
+    [InlineData("AA\n", BinaryTextEncoding.StrictBase64UrlAlphabetMessage)]
+    [InlineData("+/8B", BinaryTextEncoding.StrictBase64UrlAlphabetMessage)]
+    [InlineData("AR", BinaryTextEncoding.StrictBase64UrlLengthMessage)]
+    [InlineData("AAB", BinaryTextEncoding.StrictBase64UrlLengthMessage)]
+    [InlineData("A", BinaryTextEncoding.StrictBase64UrlLengthMessage)]
+    [InlineData("AAAAA", BinaryTextEncoding.StrictBase64UrlLengthMessage)]
+    public void WriteDecoded_Base64UrlStrictNonCanonicalText_ThrowsTheStrictMessage(
+        string text,
+        string expectedMessage
+    )
+    {
+        var buffer = new byte[64];
+        Array.Fill(buffer, (byte)0xEE);
+        var writer = new FixedMemoryBufferWriter<byte>(buffer);
+        writer.Write("xy"u8);
+
+        var exception = Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.WriteDecoded(text, BinaryTextFormat.Base64UrlStrict, writer)
+        );
+
+        Assert.Equal(expectedMessage, exception.Message);
+        Assert.Equal(2, writer.WrittenCount);
+        Assert.Equal(-1, buffer.AsSpan(2).IndexOfAnyExcept((byte)0));
+    }
+
+    [Fact]
+    public void WriteDecoded_InvalidMultiSegmentTextWhenSensitive_ReturnsTheZeroedRental()
+    {
+        SecureMemoryPool<char>.Shared.MemoryQueue.Clear();
+        var sequence = CreateOneElementSegments("4141ZZ".ToCharArray());
+        var writer = new ArrayBufferWriter<byte>();
+
+        Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.WriteDecoded(
+                sequence,
+                BinaryTextFormat.HexUpper,
+                isSensitive: true,
+                writer
+            )
+        );
+
+        var isReturned = SecureMemoryPool<char>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<char> pageChars = page;
+        var firstNonZero = pageChars.IndexOfAnyExcept('\0');
+        Assert.Equal(-1, firstNonZero);
+        Assert.Equal(0, writer.WrittenCount);
+    }
+
+    [Fact]
+    public void WriteDecoded_NullWriter_ThrowsArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteDecoded("FBFF01", BinaryTextFormat.HexUpper, null!)
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteDecoded_SequenceWithNullWriter_ThrowsArgumentNullException()
+    {
+        var sequence = CreateOneElementSegments("FBFF01".ToCharArray());
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteDecoded(
+                sequence,
+                BinaryTextFormat.HexUpper,
+                isSensitive: true,
+                null!
+            )
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteDecoded_UndefinedFormat_ThrowsBeforeGetSpan()
+    {
+        var writer = new RecordingBufferWriter<byte>();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteDecoded("FBFF01", (BinaryTextFormat)42, writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    [Fact]
+    public void WriteDecoded_SequenceWithUndefinedFormat_ThrowsBeforeGetSpan()
+    {
+        var sequence = CreateOneElementSegments("FBFF01".ToCharArray());
+        var writer = new RecordingBufferWriter<byte>();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteDecoded(
+                sequence,
+                (BinaryTextFormat)42,
+                isSensitive: true,
+                writer
+            )
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
     #endregion
 
     #region RentEncoded Tests
