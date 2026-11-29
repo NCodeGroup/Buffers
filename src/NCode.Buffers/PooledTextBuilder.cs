@@ -183,7 +183,7 @@ public ref struct PooledTextBuilder
     /// <summary>
     /// Appends the text that formats a value, growing the buffer if needed.
     /// </summary>
-    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <typeparam name="T">The type of the value, which may be a ref struct.</typeparam>
     /// <param name="value">The value to format.</param>
     /// <param name="format">The format to use, or an empty span for the default format.</param>
     /// <param name="provider">The provider to use, or <c>null</c> for the current culture.</param>
@@ -195,7 +195,7 @@ public ref struct PooledTextBuilder
         ReadOnlySpan<char> format = default,
         IFormatProvider? provider = null
     )
-        where T : ISpanFormattable
+        where T : ISpanFormattable, allows ref struct
     {
         int written;
         while (!value.TryFormat(Chars[Length..], out written, format, provider))
