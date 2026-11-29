@@ -4,21 +4,25 @@
 using System.Buffers;
 using System.Buffers.Text;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using JetBrains.Annotations;
 
 namespace NCode.Buffers;
 
 /// <summary>
-/// Provides methods that convert between binary data and its text representation using rented buffers.
+/// Provides methods that convert between binary data and its text representation, into rented buffers or a caller's <see cref="IBufferWriter{T}"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each method validates the <see cref="BinaryTextFormat"/> before it rents anything, so an undefined format
-/// throws without renting a buffer. When decoding throws, the rented buffer is disposed before the exception leaves.
+/// Each method validates its arguments before it rents anything or asks a writer for memory, so a null writer or an
+/// undefined <see cref="BinaryTextFormat"/> throws with nothing rented and the writer untouched. When decoding throws,
+/// the rented buffer is disposed, or the span the writer handed out is zeroed, before the exception leaves.
 /// </para>
 /// <para>
 /// When <c>isSensitive</c> is <see langword="true"/>, the buffer is rented from <see cref="SecureMemoryPool{T}"/>
-/// and securely zeroed when the owner is disposed.
+/// and securely zeroed when the owner is disposed. The <c>WriteEncoded</c> and <c>WriteDecoded</c> overloads that take
+/// a <see cref="ReadOnlySequence{T}"/> use <c>isSensitive</c> only for the buffer that joins a sequence of more than
+/// one segment, which is zeroed before they return.
 /// </para>
 /// </remarks>
 [PublicAPI]
@@ -215,6 +219,80 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Decodes the text in the format, and writes the bytes to the writer.
+    /// </summary>
+    /// <param name="text">The text to decode.</param>
+    /// <param name="format">The text format of <paramref name="text"/>.</param>
+    /// <param name="writer">The writer that receives the decoded bytes.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="writer"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.</exception>
+    /// <exception cref="FormatException">Thrown when <paramref name="text"/> is not valid in the given format. The writer is not advanced, and the span it handed out is zeroed first.</exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the largest length the text can decode to, and advanced once.
+    /// Hexadecimal decoding accepts both uppercase and lowercase digits for either hexadecimal format.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/> created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+    /// var count = BinaryTextEncoding.WriteDecoded("FBFF01", BinaryTextFormat.HexUpper, writer);
+    /// </code>
+    /// </example>
+    public static int WriteDecoded(
+        ReadOnlySpan<char> text,
+        BinaryTextFormat format,
+        IBufferWriter<byte> writer
+    )
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ValidateFormat(format);
+
+        return DecodeTo(text, format, writer);
+    }
+
+    /// <summary>
+    /// Decodes the text in the format, and writes the bytes to the writer.
+    /// </summary>
+    /// <param name="text">The text to decode, in one or more segments.</param>
+    /// <param name="format">The text format of <paramref name="text"/>.</param>
+    /// <param name="isSensitive">
+    /// When <see langword="true"/> and <paramref name="text"/> has more than one segment, the segments are joined
+    /// in a buffer rented from <see cref="SecureMemoryPool{T}"/> and securely zeroed before the method returns.
+    /// </param>
+    /// <param name="writer">The writer that receives the decoded bytes.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="writer"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.</exception>
+    /// <exception cref="FormatException">Thrown when <paramref name="text"/> is not valid in the given format. The writer is not advanced, and the span it handed out is zeroed first.</exception>
+    /// <exception cref="OverflowException">Thrown when <paramref name="text"/> has more than one segment and is longer than <see cref="int.MaxValue"/> characters.</exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the largest length the text can decode to, and advanced once.
+    /// Hexadecimal decoding accepts both uppercase and lowercase digits for either hexadecimal format.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/> created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+    /// var text = new ReadOnlySequence&lt;char&gt;("-_8B".AsMemory());
+    /// var count = BinaryTextEncoding.WriteDecoded(text, BinaryTextFormat.Base64UrlStrict, isSensitive: true, writer);
+    /// </code>
+    /// </example>
+    public static int WriteDecoded(
+        ReadOnlySequence<char> text,
+        BinaryTextFormat format,
+        bool isSensitive,
+        IBufferWriter<byte> writer
+    )
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ValidateFormat(format);
+
+        using var lease = text.GetSpanLease(isSensitive);
+        return DecodeTo(lease.Span, format, writer);
+    }
+
+    /// <summary>
     /// Encodes the bytes as text in the format, and writes the text to the writer.
     /// </summary>
     /// <param name="bytes">The bytes to encode.</param>
@@ -316,6 +394,37 @@ public static class BinaryTextEncoding
         var length = GetEncodedLength(bytes.Length, format);
         var destination = writer.GetSpan(length)[..length];
         var written = Encode(bytes, format, destination);
+        writer.Advance(written);
+        return written;
+    }
+
+    /// <summary>
+    /// Decodes the text into a span that <paramref name="writer"/> hands out, and advances the writer by the decoded length.
+    /// </summary>
+    /// <param name="text">The text to decode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="writer">The writer that receives the decoded bytes.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>.</returns>
+    /// <exception cref="FormatException">Thrown when <paramref name="text"/> is not valid in the given format. The whole span the writer handed out is zeroed, and the writer is not advanced.</exception>
+    private static int DecodeTo(
+        ReadOnlySpan<char> text,
+        BinaryTextFormat format,
+        IBufferWriter<byte> writer
+    )
+    {
+        var maxLength = GetMaxDecodedLength(text.Length, format);
+        var span = writer.GetSpan(maxLength);
+        int written;
+        try
+        {
+            written = Decode(text, format, span[..maxLength]);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(span);
+            throw;
+        }
+
         writer.Advance(written);
         return written;
     }

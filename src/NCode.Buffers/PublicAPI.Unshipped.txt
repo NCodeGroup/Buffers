@@ -1,3 +1,5 @@
 #nullable enable
+static NCode.Buffers.BinaryTextEncoding.WriteDecoded(System.Buffers.ReadOnlySequence<char> text, NCode.Buffers.BinaryTextFormat format, bool isSensitive, System.Buffers.IBufferWriter<byte>! writer) -> int
+static NCode.Buffers.BinaryTextEncoding.WriteDecoded(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int
 static NCode.Buffers.BinaryTextEncoding.WriteEncoded(System.Buffers.ReadOnlySequence<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, System.Buffers.IBufferWriter<char>! writer) -> int
 static NCode.Buffers.BinaryTextEncoding.WriteEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<char>! writer) -> int
