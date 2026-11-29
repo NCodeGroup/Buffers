@@ -1257,6 +1257,12 @@
       "kind": "documented",
       "label": "ADR-1033"
     },
+    "Adr1034": {
+      "file": "docs/decisions/1034-the-public-api-takes-every-kind-of-memory-destination-ref-structs-included.md",
+      "branch": "main",
+      "kind": "documented",
+      "label": "ADR-1034"
+    },
     "SecureMemoryPool.PageSize": {
       "file": "src/NCode.Buffers/SecureMemoryPool.cs",
       "lines": [
