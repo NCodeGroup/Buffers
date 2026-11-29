@@ -13,7 +13,8 @@ into the writer and disposes, or calls `System.Buffers.Text.Base64Url` itself, s
 loses `Base64UrlStrict`.
 
 Input that arrives as a `ReadOnlySequence<T>`, as a pipe gives it, has no BCL Base64 or hex method; NCode.Base64Url's
-`ReadOnlySequence<T>` and `IBufferWriter<T>` overloads have no BCL counterpart ([NCodeGroup/Base64Url#43](https://github.com/NCodeGroup/Base64Url/issues/43)).
+`ReadOnlySequence<T>` and `IBufferWriter<T>` overloads have no BCL counterpart
+([NCodeGroup/Base64Url#43](https://github.com/NCodeGroup/Base64Url/issues/43)).
 Lenient `Base64Url` and `Base64` skip whitespace, so a 4-character block can straddle segments with any amount of
 whitespace between.
 
@@ -36,7 +37,8 @@ whitespace between.
 - A null writer (`ArgumentNullException`) and an undefined format (`ArgumentOutOfRangeException`) throw before
   `GetSpan` or any rental
   ([ADR-1021](1021-a-negative-length-or-size-throws-argumentoutofrangeexception-before-anything-is-allocated.md)).
-- A failed decode throws `FormatException` with `RentDecoded`'s messages, including the strict ones [ADR-1031](1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md)
+- A failed decode throws `FormatException` with `RentDecoded`'s messages, including the strict ones
+  [ADR-1031](1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md)
   gives `Base64UrlStrict`, does not advance the writer, and zeroes the whole span the writer handed out with
   `CryptographicOperations.ZeroMemory`
   ([ADR-1016](1016-zeroing-and-fixed-time-comparison-call-cryptographicoperations.md)).
