@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
 using NCode.Buffers;
@@ -124,6 +125,31 @@ public class EncodeASecretSamples
                 out Span<byte> _
             );
         });
+    }
+
+    [Fact]
+    public void SiteEncodeSecretWriteToWriterSample_Runs()
+    {
+        var first = new MemorySegment<char>("-__-".AsMemory());
+        var last = first.Append("AQ".AsMemory());
+        var text = new ReadOnlySequence<char>(first, 0, last, last.Memory.Length);
+
+        // begin-snippet: SiteEncodeSecretWriteToWriter
+        // Base64url text that arrived in segments, decoded into a writer that is zeroed on dispose.
+        using var keyWriter = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+        var keyLength = BinaryTextEncoding.WriteDecoded(
+            text,
+            BinaryTextFormat.Base64UrlStrict,
+            isSensitive: true,
+            keyWriter
+        );
+        // end-snippet
+
+        Assert.Equal(4, keyLength);
+        SecretAssert.Equal(
+            [0xFB, 0xFF, 0xFE, 0x01],
+            keyWriter.AsReadOnlySequence.ToArray()
+        );
     }
 
     [Fact]
