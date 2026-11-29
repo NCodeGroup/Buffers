@@ -1,19 +1,24 @@
 # Written by Copier; never edit by hand. Change an answer with .template\Update-Project.ps1 -Data.
-_commit: v0.113.1
+_commit: v0.145.0
 _src_path: https://github.com/NCodeGroup/project-template.git
 author_name: NCode Group
 best_practices_project: '16727'
 build_command: dotnet build
 code_review: true
 conduct_contact: ''
+contributions: curated
 coverage_gate: false
 csharp_format: false
-git_host: github
+docs_url: https://buffers.ncode.io/
 license: Apache-2.0
+main_project: src/NCode.Buffers/NCode.Buffers.csproj
 nuget_package: true
 package_icon: NCodeGroup.png
-project_description: ''
+project_description: Pinned, pooled .NET buffers that zero themselves on dispose,
+    for keys and other secrets, plus fixed-size buffer writers and string splitting
+    without substring copies.
 project_name: NCode.Buffers
+repository: NCodeGroup/Buffers
 stack: dotnet
 test_command: dotnet test
 uses_node: false

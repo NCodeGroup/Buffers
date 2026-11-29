@@ -24,6 +24,8 @@ offers. Every document in `docs/` has a line here.
   rule of `site.config.json` holds to a Checklist section.
   `build/site.ps1` builds, layout-checks and serves the site locally, with the toolchain cloned beside the main
   checkout; `build/Test-Site.ps1` tests it offline, and the gate runs that test.
+- [replies.md](replies.md): the standard replies to people outside the project, for declining an issue, closing a pull
+  request and answering a claim, which the maintainers post word for word.
 - [metrics.md](metrics.md): the metrics and traces catalog, every meter, instrument, attribute, activity source and
   span the project defines, which dashboards and alerts are built against.
 - [api-compatibility.md](api-compatibility.md): how the public API of the published packages evolves and is checked, and how the package validation baseline is kept.
