@@ -85,7 +85,7 @@ Pick the row that matches your data and where the buffer lives. `Rent` and the `
 
 ### For secrets
 
-Each of these zeroes its memory on dispose, and all but `GetSecureLifetime`, which wraps memory you already have, pin it so the GC never copies it. `Rent`, `CreatePooledBufferWriter`, `RentRandom`, `RentBytes`, `RentChars`, `RentDecoded`, `RentEncoded`, the growable buffers and `PooledTextBuilder` take `isSensitive: true`; `SecureMemoryPool<T>`, `CreatePinnedArray`, `GetSecureLifetime` and `Secret.Create` take no such argument, because they always give you the secure kind.
+Each of these zeroes its memory on dispose, and all but `GetSecureLifetime`, which wraps memory you already have, pin it so the GC never copies it. `Rent`, `CreatePooledBufferWriter`, `RentRandom`, `RentBytes`, `RentChars`, `RentDecoded`, `RentEncoded`, the growable buffers and `PooledTextBuilder` take `isSensitive: true`, and so do `WriteEncoded` and `WriteDecoded` given a `ReadOnlySequence<T>`, for the buffer that joins its segments; `SecureMemoryPool<T>`, `CreatePinnedArray`, `GetSecureLifetime` and `Secret.Create` take no such argument, because they always give you the secure kind.
 
 | API | Use it when | Pooled |
 |---|---|---|
@@ -419,6 +419,26 @@ using var textOwner = BinaryTextEncoding.RentEncoded(
     BinaryTextFormat.HexLower,
     isSensitive: true,
     out Span<char> hex
+);
+```
+<!-- endSnippet -->
+
+`WriteEncoded` and `WriteDecoded` write to an `IBufferWriter<T>` you pass instead, such as a writer from `BufferFactory` or, for decoded bytes, a `PipeWriter`, from a span or a `ReadOnlySequence<T>`, and return the number of characters or bytes written. Invalid text throws `FormatException` with the writer not advanced and the span it handed out zeroed. They zero nothing they write, so give a secret a writer created with `isSensitive: true`.
+
+<!-- snippet: WriteBinaryText -->
+```cs
+// Encode bytes as Base64url into one writer, then decode the text into another.
+using var textWriter = BufferFactory.CreateContiguousBufferWriter<char>(isSensitive: true);
+var charCount = BinaryTextEncoding.WriteEncoded(
+    [0xFB, 0xFF, 0x01],
+    BinaryTextFormat.Base64Url,
+    textWriter
+);
+using var bytesWriter = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+var byteCount = BinaryTextEncoding.WriteDecoded(
+    textWriter.WrittenSpan,
+    BinaryTextFormat.Base64UrlStrict,
+    bytesWriter
 );
 ```
 <!-- endSnippet -->

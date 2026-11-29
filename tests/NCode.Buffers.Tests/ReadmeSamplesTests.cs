@@ -192,6 +192,34 @@ public class ReadmeSamplesTests
         Assert.Equal("fbff01", encoded);
     }
 
+    [Fact]
+    public void WriteBinaryText_WriteEncodedThenDecoded_RoundTrips()
+    {
+        // begin-snippet: WriteBinaryText
+        // Encode bytes as Base64url into one writer, then decode the text into another.
+        using var textWriter = BufferFactory.CreateContiguousBufferWriter<char>(isSensitive: true);
+        var charCount = BinaryTextEncoding.WriteEncoded(
+            [0xFB, 0xFF, 0x01],
+            BinaryTextFormat.Base64Url,
+            textWriter
+        );
+        using var bytesWriter = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+        var byteCount = BinaryTextEncoding.WriteDecoded(
+            textWriter.WrittenSpan,
+            BinaryTextFormat.Base64UrlStrict,
+            bytesWriter
+        );
+        // end-snippet
+
+        var encoded = textWriter.WrittenSpan.ToString();
+        var decoded = bytesWriter.AsReadOnlySequence.ToArray();
+
+        Assert.Equal(4, charCount);
+        Assert.Equal(3, byteCount);
+        Assert.Equal("-_8B", encoded);
+        Assert.Equal([0xFB, 0xFF, 0x01], decoded);
+    }
+
     #endregion
 
     #region Buffer Writer Tests
