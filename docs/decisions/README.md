@@ -96,3 +96,4 @@ override in `AGENTS.md`.
 | [ADR-1031](1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md) | A strict Base64url format decodes only the canonical unpadded text JOSE requires | Accepted |
 | [ADR-1032](1032-the-site-samples-run-one-at-a-time.md) | The site samples run one at a time (amends 1010) | Accepted |
 | [ADR-1033](1033-binary-text-helpers-write-to-a-callers-buffer-writer.md) | Binary text helpers write to a caller's buffer writer (amends 1027) | Accepted |
+| [ADR-1034](1034-the-public-api-takes-every-kind-of-memory-destination-ref-structs-included.md) | The public API takes every kind of memory destination, ref structs included | Accepted |
