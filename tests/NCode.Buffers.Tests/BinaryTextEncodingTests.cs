@@ -688,6 +688,215 @@ public class BinaryTextEncodingTests
         Assert.Equal(0, writer.GetSpanCount);
     }
 
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteDecoded_SpanWithRefStructWriter_AppendsWhatRentDecodedReturns(
+        BinaryTextFormat format,
+        int length
+    )
+    {
+        var source = RandomNumberGenerator.GetBytes(length);
+
+        using var encodedOwner = BinaryTextEncoding.RentEncoded(
+            source,
+            format,
+            isSensitive: false,
+            out Span<char> encoded
+        );
+
+        var text = encoded.ToString();
+
+        using var owner = BinaryTextEncoding.RentDecoded(
+            text,
+            format,
+            isSensitive: false,
+            out Span<byte> bytes
+        );
+
+        var expected = bytes.ToArray();
+        Span<byte> buffer = new byte[256];
+        var writer = buffer.GetFixedBufferWriter();
+        var prefixSpan = writer.GetSpan(2);
+        var prefixBytes = "xy"u8;
+        prefixBytes.CopyTo(prefixSpan);
+        writer.Advance(2);
+
+        var count = BinaryTextEncoding.WriteDecoded(text, format, ref writer);
+
+        var prefix = writer.WrittenSpan[..2].ToArray();
+        var decoded = writer.WrittenSpan[2..].ToArray();
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
+        Assert.Equal(expected.Length, count);
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(expected, decoded);
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteDecoded_MultiSegmentSequenceWithRefStructWriter_AppendsWhatRentDecodedReturns(
+        BinaryTextFormat format,
+        int length
+    )
+    {
+        var source = RandomNumberGenerator.GetBytes(length);
+
+        using var encodedOwner = BinaryTextEncoding.RentEncoded(
+            source,
+            format,
+            isSensitive: false,
+            out Span<char> encoded
+        );
+
+        var text = encoded.ToString();
+
+        using var owner = BinaryTextEncoding.RentDecoded(
+            text,
+            format,
+            isSensitive: false,
+            out Span<byte> bytes
+        );
+
+        var expected = bytes.ToArray();
+        Span<byte> buffer = new byte[256];
+        var writer = buffer.GetFixedBufferWriter();
+        var prefixSpan = writer.GetSpan(2);
+        var prefixBytes = "xy"u8;
+        prefixBytes.CopyTo(prefixSpan);
+        writer.Advance(2);
+        var chars = text.ToCharArray();
+        var sequence = CreateOneElementSegments(chars);
+
+        var count = BinaryTextEncoding.WriteDecoded(
+            sequence,
+            format,
+            isSensitive: true,
+            ref writer
+        );
+
+        var prefix = writer.WrittenSpan[..2].ToArray();
+        var decoded = writer.WrittenSpan[2..].ToArray();
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
+        Assert.Equal(expected.Length, count);
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(expected, decoded);
+    }
+
+    [Theory]
+    [InlineData("+/8*", BinaryTextFormat.Base64)]
+    [InlineData("-_8*", BinaryTextFormat.Base64Url)]
+    [InlineData("-_8*", BinaryTextFormat.Base64UrlStrict)]
+    [InlineData("FBF", BinaryTextFormat.HexUpper)]
+    [InlineData("ZZ", BinaryTextFormat.HexLower)]
+    [InlineData("4141ZZ", BinaryTextFormat.HexUpper)]
+    public void WriteDecoded_InvalidTextWithStructWriter_LeavesNothingInTheWriter(
+        string text,
+        BinaryTextFormat format
+    )
+    {
+        var buffer = new byte[64];
+        Array.Fill(buffer, (byte)0xEE);
+        var writer = new ArrayStructWriter<byte>(buffer);
+
+        Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.WriteDecoded(text, format, ref writer)
+        );
+
+        var firstNonZero = buffer.AsSpan().IndexOfAnyExcept((byte)0);
+        Assert.Equal(0, writer.WrittenCount);
+        Assert.Equal(0, writer.AdvanceCount);
+        Assert.Equal(-1, firstNonZero);
+    }
+
+    [Fact]
+    public void WriteDecoded_InvalidTextWithRefStructWriter_LeavesNothingInTheWriter()
+    {
+        const string text = "4141ZZ";
+        var buffer = new byte[64];
+        Array.Fill(buffer, (byte)0xEE);
+        var writer = new FixedSpanBufferWriter<byte>(buffer);
+        FormatException? exception = null;
+
+        try
+        {
+            BinaryTextEncoding.WriteDecoded(text, BinaryTextFormat.HexUpper, ref writer);
+        }
+        catch (FormatException ex)
+        {
+            exception = ex;
+        }
+
+        var firstNonZero = buffer.AsSpan().IndexOfAnyExcept((byte)0);
+        Assert.NotNull(exception);
+        Assert.Equal(0, writer.WrittenCount);
+        Assert.Equal(-1, firstNonZero);
+    }
+
+    [Fact]
+    public void WriteDecoded_NullRefWriter_ThrowsArgumentNullException()
+    {
+        IBufferWriter<byte> writer = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteDecoded("FBFF01", BinaryTextFormat.HexUpper, ref writer)
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteDecoded_SequenceWithNullRefWriter_ThrowsArgumentNullException()
+    {
+        IBufferWriter<byte> writer = null!;
+        var chars = "FBFF01".ToCharArray();
+        var sequence = CreateOneElementSegments(chars);
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteDecoded(
+                sequence,
+                BinaryTextFormat.HexUpper,
+                isSensitive: true,
+                ref writer
+            )
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteDecoded_UndefinedFormatWithStructWriter_ThrowsBeforeGetSpan()
+    {
+        var buffer = new byte[16];
+        var writer = new ArrayStructWriter<byte>(buffer);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteDecoded("FBFF01", (BinaryTextFormat)42, ref writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    [Fact]
+    public void WriteDecoded_SequenceWithUndefinedFormatAndStructWriter_ThrowsBeforeGetSpan()
+    {
+        var buffer = new byte[16];
+        var writer = new ArrayStructWriter<byte>(buffer);
+        var chars = "FBFF01".ToCharArray();
+        var sequence = CreateOneElementSegments(chars);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteDecoded(
+                sequence,
+                (BinaryTextFormat)42,
+                isSensitive: true,
+                ref writer
+            )
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
     #endregion
 
     #region RentEncoded Tests
@@ -980,7 +1189,200 @@ public class BinaryTextEncodingTests
         Assert.Equal(0, writer.GetSpanCount);
     }
 
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteEncoded_SpanWithRefStructWriter_AppendsWhatRentEncodedReturns(
+        BinaryTextFormat format,
+        int length
+    )
+    {
+        var bytes = RandomNumberGenerator.GetBytes(length);
+
+        using var owner = BinaryTextEncoding.RentEncoded(
+            bytes,
+            format,
+            isSensitive: false,
+            out Span<char> text
+        );
+
+        var expected = text.ToString();
+        Span<char> buffer = new char[256];
+        var writer = buffer.GetFixedBufferWriter();
+        var prefixSpan = writer.GetSpan(2);
+        var prefix = "xy".AsSpan();
+        prefix.CopyTo(prefixSpan);
+        writer.Advance(2);
+
+        var count = BinaryTextEncoding.WriteEncoded(bytes, format, ref writer);
+
+        var written = writer.WrittenSpan.ToString();
+        Assert.Equal(expected.Length, count);
+        Assert.Equal("xy" + expected, written);
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteEncoded_MultiSegmentSequenceWithRefStructWriter_AppendsWhatRentEncodedReturns(
+        BinaryTextFormat format,
+        int length
+    )
+    {
+        var bytes = RandomNumberGenerator.GetBytes(length);
+
+        using var owner = BinaryTextEncoding.RentEncoded(
+            bytes,
+            format,
+            isSensitive: false,
+            out Span<char> text
+        );
+
+        var expected = text.ToString();
+        Span<char> buffer = new char[256];
+        var writer = buffer.GetFixedBufferWriter();
+        var prefixSpan = writer.GetSpan(2);
+        var prefix = "xy".AsSpan();
+        prefix.CopyTo(prefixSpan);
+        writer.Advance(2);
+        var sequence = CreateOneElementSegments(bytes);
+
+        var count = BinaryTextEncoding.WriteEncoded(
+            sequence,
+            format,
+            isSensitive: true,
+            ref writer
+        );
+
+        var written = writer.WrittenSpan.ToString();
+        Assert.Equal(expected.Length, count);
+        Assert.Equal("xy" + expected, written);
+    }
+
+    [Fact]
+    public void WriteEncoded_StructWriter_KeepsItsPositionAcrossCalls()
+    {
+        var buffer = new char[16];
+        var writer = new ArrayStructWriter<char>(buffer);
+        byte[] bytes = [0xFB, 0xFF, 0x01];
+
+        BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexUpper, ref writer);
+        BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexUpper, ref writer);
+
+        Assert.Equal(12, writer.WrittenCount);
+        Assert.Equal(2, writer.GetSpanCount);
+        Assert.Equal(2, writer.AdvanceCount);
+    }
+
+    [Fact]
+    public void WriteEncoded_NullRefWriter_ThrowsArgumentNullException()
+    {
+        IBufferWriter<char> writer = null!;
+        byte[] bytes = [0xFB, 0xFF, 0x01];
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexUpper, ref writer)
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteEncoded_SequenceWithNullRefWriter_ThrowsArgumentNullException()
+    {
+        IBufferWriter<char> writer = null!;
+        var bytes = CreateOneElementSegments<byte>([1, 2, 3]);
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteEncoded(
+                bytes,
+                BinaryTextFormat.HexUpper,
+                isSensitive: true,
+                ref writer
+            )
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteEncoded_UndefinedFormatWithStructWriter_ThrowsBeforeGetSpan()
+    {
+        var buffer = new char[16];
+        var writer = new ArrayStructWriter<char>(buffer);
+        byte[] bytes = [0xFB, 0xFF, 0x01];
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteEncoded(bytes, (BinaryTextFormat)42, ref writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    [Fact]
+    public void WriteEncoded_SequenceWithUndefinedFormatAndStructWriter_ThrowsBeforeGetSpan()
+    {
+        var buffer = new char[16];
+        var writer = new ArrayStructWriter<char>(buffer);
+        var bytes = CreateOneElementSegments<byte>([1, 2, 3]);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteEncoded(
+                bytes,
+                (BinaryTextFormat)42,
+                isSensitive: true,
+                ref writer
+            )
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    [Fact]
+    public void WriteEncoded_RefStructWriterTooSmall_ThrowsBeforeWriting()
+    {
+        var buffer = new char[4];
+        var writer = new FixedSpanBufferWriter<char>(buffer);
+        byte[] bytes = [0xFB, 0xFF, 0x01];
+        InvalidOperationException? exception = null;
+
+        try
+        {
+            BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexUpper, ref writer);
+        }
+        catch (InvalidOperationException ex)
+        {
+            exception = ex;
+        }
+
+        Assert.NotNull(exception);
+        Assert.Equal(0, writer.WrittenCount);
+    }
+
     #endregion
+
+    private struct ArrayStructWriter<T>(T[] buffer) : IBufferWriter<T>
+    {
+        public int WrittenCount { get; private set; }
+
+        public int GetSpanCount { get; private set; }
+
+        public int AdvanceCount { get; private set; }
+
+        public void Advance(int count)
+        {
+            AdvanceCount++;
+            WrittenCount += count;
+        }
+
+        public Memory<T> GetMemory(int sizeHint = 0) => throw new NotSupportedException();
+
+        public Span<T> GetSpan(int sizeHint = 0)
+        {
+            GetSpanCount++;
+            return buffer.AsSpan(WrittenCount);
+        }
+    }
 
     private sealed class RecordingBufferWriter<T> : IBufferWriter<T>
     {
