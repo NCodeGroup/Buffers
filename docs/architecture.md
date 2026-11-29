@@ -74,9 +74,10 @@ depends on Nerdbank.Streams, whose `Sequence<T>` the pooled buffer writers retur
 
 ## Build and Release
 
-`ci.yml` builds, tests and packs every pull request. CodeQL scans the C# code and the workflows through GitHub's code
-scanning default setup. Merging a release's pull request makes `tag-release.yml` run `ci.yml` again on the merged
-commit and, once it passes, tag that commit, signed with gitsign, and publish the GitHub release, then start
+`ci.yml` builds, tests and packs every pull request. CodeQL scans the C# code and the workflows through
+`.github/workflows/codeql.yml`, on every pull request, a fork's too. Merging a release's pull request makes
+`tag-release.yml` run `ci.yml` again on the merged commit and, once it passes, tag that commit, signed with gitsign, and
+publish the GitHub release, then start
 `publish.yml`, which tests and packs the tagged commit, pushes to nuget.org through trusted publishing after a
 maintainer approves, and then attaches provenance and opens the baseline pull request (project-template
 [ADR-0026](decisions/project-template/0026-tests-gate-coverage-at-the-gold-thresholds-and-a-release-waits-for-them.md),

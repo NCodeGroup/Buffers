@@ -67,10 +67,10 @@ attack surface is its public API.
 - **Tests:** unit and FsCheck property tests cover zeroing, including of a buffer the pool hands out again, pool
   reuse, writer bounds and encodings; the gate fails under 98% line or branch coverage (`./build/Test-Coverage.ps1`).
 - **Static analysis:** the .NET analyzers at `latest-recommended` with warnings as errors, banned-API analyzers, and
-  CodeQL through GitHub's code scanning default setup, for C# and GitHub Actions with the extended query suite, on
-  every pull request into `main`, every push to `main` and weekly. The `main` ruleset blocks a pull request that adds a
-  CodeQL security alert of any severity or a CodeQL error or warning. Default setup is a repository setting, not a
-  workflow file: read with `gh api repos/NCodeGroup/Buffers/code-scanning/default-setup` and
+  CodeQL through `.github/workflows/codeql.yml`, for C# and GitHub Actions with the `security-extended` queries, on
+  every pull request into `main`, a fork's too, every push to `main`, the merge queue and weekly
+  ([ADR-0044](decisions/project-template/0044-a-fork-pull-request-merges-without-a-bypass.md)). The `main` ruleset
+  blocks a pull request that adds a CodeQL security alert of any severity or a CodeQL error or warning: read with
   `gh api repos/NCodeGroup/Buffers/rulesets/26229931` on 2026-11-17.
 - **Review:** every change reaches `main` through a pull request with required CI, resolved review threads and an
   approval, which NCode Review gives a clean pull request and a maintainer gives a bot's; force pushes and deletion
