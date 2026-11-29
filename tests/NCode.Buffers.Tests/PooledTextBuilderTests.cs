@@ -47,6 +47,19 @@ public class PooledTextBuilderTests
         }
     }
 
+    private readonly ref struct RefStructFormattable(int value) : ISpanFormattable
+    {
+        public string ToString(string? format, IFormatProvider? formatProvider) =>
+            value.ToString(format, formatProvider);
+
+        public bool TryFormat(
+            Span<char> destination,
+            out int charsWritten,
+            ReadOnlySpan<char> format,
+            IFormatProvider? provider
+        ) => value.TryFormat(destination, out charsWritten, format, provider);
+    }
+
     #region Constructor Tests
 
     [Fact]
@@ -211,6 +224,19 @@ public class PooledTextBuilderTests
         var built = builder.ToString();
 
         Assert.Equal("3.50", built);
+    }
+
+    [Fact]
+    public void Append_RefStructValue_AppendsItsText()
+    {
+        Span<char> initial = stackalloc char[8];
+        using var builder = new PooledTextBuilder(initial, isSensitive: false);
+        var value = new RefStructFormattable(42);
+
+        builder.Append(value);
+        var built = builder.ToString();
+
+        Assert.Equal("42", built);
     }
 
     [Fact]

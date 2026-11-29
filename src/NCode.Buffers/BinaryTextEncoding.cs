@@ -4,21 +4,26 @@
 using System.Buffers;
 using System.Buffers.Text;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using JetBrains.Annotations;
 
 namespace NCode.Buffers;
 
 /// <summary>
-/// Provides methods that convert between binary data and its text representation using rented buffers.
+/// Provides methods that convert between binary data and its text representation, into rented buffers or a caller's
+/// writer of any type, ref structs included.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each method validates the <see cref="BinaryTextFormat"/> before it rents anything, so an undefined format
-/// throws without renting a buffer. When decoding throws, the rented buffer is disposed before the exception leaves.
+/// Each method validates its arguments before it rents anything or asks a writer for memory, so a null writer or an
+/// undefined <see cref="BinaryTextFormat"/> throws with nothing rented and the writer untouched. When decoding throws,
+/// the rented buffer is disposed, or the span the writer handed out is zeroed, before the exception leaves.
 /// </para>
 /// <para>
 /// When <c>isSensitive</c> is <see langword="true"/>, the buffer is rented from <see cref="SecureMemoryPool{T}"/>
-/// and securely zeroed when the owner is disposed.
+/// and securely zeroed when the owner is disposed. The <c>WriteEncoded</c> and <c>WriteDecoded</c> overloads that take
+/// a <see cref="ReadOnlySequence{T}"/> use <c>isSensitive</c> only for the buffer that joins a sequence of more than
+/// one segment, which is zeroed before they return.
 /// </para>
 /// </remarks>
 [PublicAPI]
@@ -215,6 +220,407 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Decodes the text in the format, and writes the bytes to the writer.
+    /// </summary>
+    /// <param name="text">The text to decode.</param>
+    /// <param name="format">The text format of <paramref name="text"/>.</param>
+    /// <param name="writer">The writer that receives the decoded bytes.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="text"/> is not valid in the given format.
+    /// The writer is not advanced, and the span it handed out is zeroed first.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the largest length the text can decode to, and advanced once.
+    /// Hexadecimal decoding accepts both uppercase and lowercase digits for either hexadecimal format.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+    /// var count = BinaryTextEncoding.WriteDecoded("FBFF01", BinaryTextFormat.HexUpper, writer);
+    /// </code>
+    /// </example>
+    public static int WriteDecoded(
+        ReadOnlySpan<char> text,
+        BinaryTextFormat format,
+        IBufferWriter<byte> writer
+    )
+    {
+        return WriteDecoded(text, format, ref writer);
+    }
+
+    /// <summary>
+    /// Decodes the text in the format, and writes the bytes to the writer.
+    /// </summary>
+    /// <typeparam name="TWriter">
+    /// The type of the writer, which may be a ref struct such as <see cref="FixedSpanBufferWriter{T}"/>
+    /// or a mutable struct.
+    /// </typeparam>
+    /// <param name="text">The text to decode.</param>
+    /// <param name="format">The text format of <paramref name="text"/>.</param>
+    /// <param name="writer">
+    /// The writer that receives the decoded bytes, passed by reference so a struct writer keeps its position.
+    /// </param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="text"/> is not valid in the given format.
+    /// The writer is not advanced, and the span it handed out is zeroed first.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the largest length the text can decode to, and advanced once.
+    /// A writer that can't hand out a span long enough, such as a <see cref="FixedSpanBufferWriter{T}"/>
+    /// with too little free capacity, throws its own exception before anything is decoded.
+    /// Hexadecimal decoding accepts both uppercase and lowercase digits for either hexadecimal format.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; buffer = stackalloc byte[16];
+    /// var writer = buffer.GetFixedBufferWriter();
+    /// var count = BinaryTextEncoding.WriteDecoded("FBFF01", BinaryTextFormat.HexUpper, ref writer);
+    /// </code>
+    /// </example>
+    public static int WriteDecoded<TWriter>(
+        ReadOnlySpan<char> text,
+        BinaryTextFormat format,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
+
+        ValidateFormat(format);
+
+        return DecodeTo(text, format, ref writer);
+    }
+
+    /// <summary>
+    /// Decodes the text in the format, and writes the bytes to the writer.
+    /// </summary>
+    /// <param name="text">The text to decode, in one or more segments.</param>
+    /// <param name="format">The text format of <paramref name="text"/>.</param>
+    /// <param name="isSensitive">
+    /// When <see langword="true"/> and <paramref name="text"/> has more than one segment, the segments are joined
+    /// in a buffer rented from <see cref="SecureMemoryPool{T}"/> and securely zeroed before the method returns.
+    /// </param>
+    /// <param name="writer">The writer that receives the decoded bytes.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="text"/> is not valid in the given format.
+    /// The writer is not advanced, and the span it handed out is zeroed first.
+    /// </exception>
+    /// <exception cref="OverflowException">
+    /// Thrown when <paramref name="text"/> has more than one segment and is longer than <see cref="int.MaxValue"/>
+    /// characters.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the largest length the text can decode to, and advanced once.
+    /// Hexadecimal decoding accepts both uppercase and lowercase digits for either hexadecimal format.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+    /// var text = new ReadOnlySequence&lt;char&gt;("-_8B".AsMemory());
+    /// var count = BinaryTextEncoding.WriteDecoded(text, BinaryTextFormat.Base64UrlStrict, isSensitive: true, writer);
+    /// </code>
+    /// </example>
+    public static int WriteDecoded(
+        ReadOnlySequence<char> text,
+        BinaryTextFormat format,
+        bool isSensitive,
+        IBufferWriter<byte> writer
+    )
+    {
+        return WriteDecoded(text, format, isSensitive, ref writer);
+    }
+
+    /// <summary>
+    /// Decodes the text in the format, and writes the bytes to the writer.
+    /// </summary>
+    /// <typeparam name="TWriter">
+    /// The type of the writer, which may be a ref struct such as <see cref="FixedSpanBufferWriter{T}"/>
+    /// or a mutable struct.
+    /// </typeparam>
+    /// <param name="text">The text to decode, in one or more segments.</param>
+    /// <param name="format">The text format of <paramref name="text"/>.</param>
+    /// <param name="isSensitive">
+    /// When <see langword="true"/> and <paramref name="text"/> has more than one segment, the segments are joined
+    /// in a buffer rented from <see cref="SecureMemoryPool{T}"/> and securely zeroed before the method returns.
+    /// </param>
+    /// <param name="writer">
+    /// The writer that receives the decoded bytes, passed by reference so a struct writer keeps its position.
+    /// </param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="text"/> is not valid in the given format.
+    /// The writer is not advanced, and the span it handed out is zeroed first.
+    /// </exception>
+    /// <exception cref="OverflowException">
+    /// Thrown when <paramref name="text"/> has more than one segment and is longer than <see cref="int.MaxValue"/>
+    /// characters.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the largest length the text can decode to, and advanced once.
+    /// A writer that can't hand out a span long enough, such as a <see cref="FixedSpanBufferWriter{T}"/>
+    /// with too little free capacity, throws its own exception before anything is decoded.
+    /// Hexadecimal decoding accepts both uppercase and lowercase digits for either hexadecimal format.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; buffer = stackalloc byte[16];
+    /// var writer = buffer.GetFixedBufferWriter();
+    /// var text = new ReadOnlySequence&lt;char&gt;("-_8B".AsMemory());
+    /// var count = BinaryTextEncoding.WriteDecoded(
+    ///     text,
+    ///     BinaryTextFormat.Base64UrlStrict,
+    ///     isSensitive: true,
+    ///     ref writer
+    /// );
+    /// </code>
+    /// </example>
+    public static int WriteDecoded<TWriter>(
+        ReadOnlySequence<char> text,
+        BinaryTextFormat format,
+        bool isSensitive,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
+
+        ValidateFormat(format);
+
+        using var lease = text.GetSpanLease(isSensitive);
+        return DecodeTo(lease.Span, format, ref writer);
+    }
+
+    /// <summary>
+    /// Encodes the bytes as text in the format, and writes the text to the writer.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <param name="writer">The writer that receives the encoded text.</param>
+    /// <returns>The number of characters written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the encoded length, and advanced once.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreateContiguousBufferWriter&lt;char&gt;(isSensitive: true);
+    /// var key = SHA256.HashData("data"u8);
+    /// var count = BinaryTextEncoding.WriteEncoded(key, BinaryTextFormat.Base64Url, writer);
+    /// </code>
+    /// </example>
+    public static int WriteEncoded(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        IBufferWriter<char> writer
+    )
+    {
+        return WriteEncoded(bytes, format, ref writer);
+    }
+
+    /// <summary>
+    /// Encodes the bytes as text in the format, and writes the text to the writer.
+    /// </summary>
+    /// <typeparam name="TWriter">
+    /// The type of the writer, which may be a ref struct such as <see cref="FixedSpanBufferWriter{T}"/>
+    /// or a mutable struct.
+    /// </typeparam>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <param name="writer">
+    /// The writer that receives the encoded text, passed by reference so a struct writer keeps its position.
+    /// </param>
+    /// <returns>The number of characters written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the encoded length, and advanced once.
+    /// A writer that can't hand out a span long enough, such as a <see cref="FixedSpanBufferWriter{T}"/>
+    /// with too little free capacity, throws its own exception before anything is written.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// Span&lt;char&gt; buffer = stackalloc char[64];
+    /// var writer = buffer.GetFixedBufferWriter();
+    /// var key = SHA256.HashData("data"u8);
+    /// var count = BinaryTextEncoding.WriteEncoded(key, BinaryTextFormat.HexLower, ref writer);
+    /// </code>
+    /// </example>
+    public static int WriteEncoded<TWriter>(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<char>, allows ref struct
+    {
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
+
+        ValidateFormat(format);
+
+        return EncodeTo(bytes, format, ref writer);
+    }
+
+    /// <summary>
+    /// Encodes the bytes as text in the format, and writes the text to the writer.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode, in one or more segments.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <param name="isSensitive">
+    /// When <see langword="true"/> and <paramref name="bytes"/> has more than one segment, the segments are joined
+    /// in a buffer rented from <see cref="SecureMemoryPool{T}"/> and securely zeroed before the method returns.
+    /// </param>
+    /// <param name="writer">The writer that receives the encoded text.</param>
+    /// <returns>The number of characters written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="OverflowException">
+    /// Thrown when <paramref name="bytes"/> has more than one segment and is longer than <see cref="int.MaxValue"/>
+    /// bytes.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the encoded length, and advanced once.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreateContiguousBufferWriter&lt;char&gt;(isSensitive: true);
+    /// var bytes = new ReadOnlySequence&lt;byte&gt;(SHA256.HashData("data"u8));
+    /// var count = BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, isSensitive: true, writer);
+    /// </code>
+    /// </example>
+    public static int WriteEncoded(
+        ReadOnlySequence<byte> bytes,
+        BinaryTextFormat format,
+        bool isSensitive,
+        IBufferWriter<char> writer
+    )
+    {
+        return WriteEncoded(bytes, format, isSensitive, ref writer);
+    }
+
+    /// <summary>
+    /// Encodes the bytes as text in the format, and writes the text to the writer.
+    /// </summary>
+    /// <typeparam name="TWriter">
+    /// The type of the writer, which may be a ref struct such as <see cref="FixedSpanBufferWriter{T}"/>
+    /// or a mutable struct.
+    /// </typeparam>
+    /// <param name="bytes">The bytes to encode, in one or more segments.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <param name="isSensitive">
+    /// When <see langword="true"/> and <paramref name="bytes"/> has more than one segment, the segments are joined
+    /// in a buffer rented from <see cref="SecureMemoryPool{T}"/> and securely zeroed before the method returns.
+    /// </param>
+    /// <param name="writer">
+    /// The writer that receives the encoded text, passed by reference so a struct writer keeps its position.
+    /// </param>
+    /// <returns>The number of characters written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="OverflowException">
+    /// Thrown when <paramref name="bytes"/> has more than one segment and is longer than <see cref="int.MaxValue"/>
+    /// bytes.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the encoded length, and advanced once.
+    /// A writer that can't hand out a span long enough, such as a <see cref="FixedSpanBufferWriter{T}"/>
+    /// with too little free capacity, throws its own exception before anything is written.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// Span&lt;char&gt; buffer = stackalloc char[64];
+    /// var writer = buffer.GetFixedBufferWriter();
+    /// var bytes = new ReadOnlySequence&lt;byte&gt;(SHA256.HashData("data"u8));
+    /// var count = BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.Base64Url, isSensitive: true, ref writer);
+    /// </code>
+    /// </example>
+    public static int WriteEncoded<TWriter>(
+        ReadOnlySequence<byte> bytes,
+        BinaryTextFormat format,
+        bool isSensitive,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<char>, allows ref struct
+    {
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
+
+        ValidateFormat(format);
+
+        using var lease = bytes.GetSpanLease(isSensitive);
+        return EncodeTo(lease.Span, format, ref writer);
+    }
+
+    /// <summary>
     /// Throws when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, so that nothing is rented for it.
     /// </summary>
     /// <param name="format">The format to validate.</param>
@@ -227,6 +633,66 @@ public static class BinaryTextEncoding
                 format,
                 "The format is not a BinaryTextFormat value."
             );
+    }
+
+    /// <summary>
+    /// Encodes the bytes into a span that <paramref name="writer"/> hands out, and advances the writer by the
+    /// encoded length.
+    /// </summary>
+    /// <typeparam name="TWriter">The type of the writer, which may be a ref struct.</typeparam>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="writer">The writer that receives the encoded text.</param>
+    /// <returns>The number of characters written to <paramref name="writer"/>.</returns>
+    private static int EncodeTo<TWriter>(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<char>, allows ref struct
+    {
+        var length = GetEncodedLength(bytes.Length, format);
+        var destination = writer.GetSpan(length)[..length];
+        var written = Encode(bytes, format, destination);
+        writer.Advance(written);
+        return written;
+    }
+
+    /// <summary>
+    /// Decodes the text into a span that <paramref name="writer"/> hands out, and advances the writer by the
+    /// decoded length.
+    /// </summary>
+    /// <typeparam name="TWriter">The type of the writer, which may be a ref struct.</typeparam>
+    /// <param name="text">The text to decode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="writer">The writer that receives the decoded bytes.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>.</returns>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="text"/> is not valid in the given format.
+    /// The whole span the writer handed out is zeroed, and the writer is not advanced.
+    /// </exception>
+    private static int DecodeTo<TWriter>(
+        ReadOnlySpan<char> text,
+        BinaryTextFormat format,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        var maxLength = GetMaxDecodedLength(text.Length, format);
+        var span = writer.GetSpan(maxLength);
+        int written;
+        try
+        {
+            written = Decode(text, format, span[..maxLength]);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(span);
+            throw;
+        }
+
+        writer.Advance(written);
+        return written;
     }
 
     /// <summary>

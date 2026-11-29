@@ -45,7 +45,10 @@ public static class Secret
     /// needs a second copy.
     /// </summary>
     /// <typeparam name="T">The unmanaged value type of the elements.</typeparam>
-    /// <typeparam name="TState">The type of the state passed to the action.</typeparam>
+    /// <typeparam name="TState">
+    /// The type of the state passed to the action, which may be a ref struct such as a
+    /// <see cref="ReadOnlySpan{T}"/>.
+    /// </typeparam>
     /// <param name="length">The number of elements in the secret.</param>
     /// <param name="state">The state passed to <paramref name="action"/>.</param>
     /// <param name="action">The action that fills the secret's buffer.</param>
@@ -75,6 +78,7 @@ public static class Secret
         SpanAction<T, TState> action
     )
         where T : unmanaged
+        where TState : allows ref struct
     {
         ArgumentOutOfRangeException.ThrowIfNegative(length);
         ArgumentNullException.ThrowIfNull(action);

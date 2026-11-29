@@ -1,6 +1,6 @@
 # 1027. Text, Base64, hex and random helpers rent their output and return its owner
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1033)
 - **Date:** 2026-11-19
 - **Deciders:** NCode Group
 

@@ -1869,7 +1869,7 @@
       "signatures": [
         "public static class BinaryTextEncoding"
       ],
-      "summary": "Converts between binary data and its text representation in a `BinaryTextFormat`, using rented buffers that hold exactly the result.",
+      "summary": "Converts between binary data and its text representation in a `BinaryTextFormat`, into rented buffers that hold exactly the result or into a caller's writer of any type, ref structs included.",
       "constraint": null,
       "throws": null,
       "page": "/guides/encode-a-secret/",
@@ -1914,6 +1914,52 @@
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.RentEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Memory<char> text) -> System.Buffers.IMemoryOwner<char>!",
         "static NCode.Buffers.BinaryTextEncoding.RentEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Span<char> text) -> System.Buffers.IMemoryOwner<char>!"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-write-decoded",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "WriteDecoded",
+      "signatures": [
+        "public static int WriteDecoded(ReadOnlySpan<char> text, BinaryTextFormat format, IBufferWriter<byte> writer)",
+        "public static int WriteDecoded(ReadOnlySequence<char> text, BinaryTextFormat format, bool isSensitive, IBufferWriter<byte> writer)",
+        "public static int WriteDecoded<TWriter>(ReadOnlySpan<char> text, BinaryTextFormat format, ref TWriter writer) where TWriter : IBufferWriter<byte>, allows ref struct",
+        "public static int WriteDecoded<TWriter>(ReadOnlySequence<char> text, BinaryTextFormat format, bool isSensitive, ref TWriter writer) where TWriter : IBufferWriter<byte>, allows ref struct"
+      ],
+      "summary": "Decodes `text` in the given format, from a span or a `ReadOnlySequence<char>`, into a caller's `IBufferWriter<byte>`, with one `GetSpan` and one `Advance`, and returns the number of bytes written. A multi-segment sequence is joined once in a rented buffer, zeroed when `isSensitive` is true. Invalid text leaves the writer unadvanced and zeroes the span it handed out. An overload takes a writer of any type by `ref`, ref structs such as `FixedSpanBufferWriter<T>` included.",
+      "constraint": null,
+      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `text` is not valid in the given format.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.WriteDecoded",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.WriteDecoded(System.Buffers.ReadOnlySequence<char> text, NCode.Buffers.BinaryTextFormat format, bool isSensitive, System.Buffers.IBufferWriter<byte>! writer) -> int",
+        "static NCode.Buffers.BinaryTextEncoding.WriteDecoded(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int",
+        "static NCode.Buffers.BinaryTextEncoding.WriteDecoded<TWriter>(System.Buffers.ReadOnlySequence<char> text, NCode.Buffers.BinaryTextFormat format, bool isSensitive, ref TWriter writer) -> int",
+        "static NCode.Buffers.BinaryTextEncoding.WriteDecoded<TWriter>(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-write-encoded",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "WriteEncoded",
+      "signatures": [
+        "public static int WriteEncoded(ReadOnlySpan<byte> bytes, BinaryTextFormat format, IBufferWriter<char> writer)",
+        "public static int WriteEncoded(ReadOnlySequence<byte> bytes, BinaryTextFormat format, bool isSensitive, IBufferWriter<char> writer)",
+        "public static int WriteEncoded<TWriter>(ReadOnlySpan<byte> bytes, BinaryTextFormat format, ref TWriter writer) where TWriter : IBufferWriter<char>, allows ref struct",
+        "public static int WriteEncoded<TWriter>(ReadOnlySequence<byte> bytes, BinaryTextFormat format, bool isSensitive, ref TWriter writer) where TWriter : IBufferWriter<char>, allows ref struct"
+      ],
+      "summary": "Encodes `bytes` in the given format, from a span or a `ReadOnlySequence<byte>`, into a caller's `IBufferWriter<char>`, with one `GetSpan` and one `Advance`, and returns the number of characters written. A multi-segment sequence is joined once in a rented buffer, zeroed when `isSensitive` is true. An overload takes a writer of any type by `ref`, ref structs such as `FixedSpanBufferWriter<T>` included.",
+      "constraint": null,
+      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.WriteEncoded",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.WriteEncoded(System.Buffers.ReadOnlySequence<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, System.Buffers.IBufferWriter<char>! writer) -> int",
+        "static NCode.Buffers.BinaryTextEncoding.WriteEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<char>! writer) -> int",
+        "static NCode.Buffers.BinaryTextEncoding.WriteEncoded<TWriter>(System.Buffers.ReadOnlySequence<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, ref TWriter writer) -> int",
+        "static NCode.Buffers.BinaryTextEncoding.WriteEncoded<TWriter>(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int"
       ]
     },
     {
@@ -2155,7 +2201,7 @@
       "signatures": [
         "public void Append(char value)",
         "public void Append(ReadOnlySpan<char> value)",
-        "public void Append<T>(T value, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable"
+        "public void Append<T>(T value, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable, allows ref struct"
       ],
       "summary": "Appends a character, a span of characters, or the text that formats a value, growing the buffer when needed. A value formats straight into the buffer, so no `string` is made. A span may be the builder's own `WrittenSpan`, because the builder copies it before it releases the old buffer.",
       "constraint": null,
@@ -2260,7 +2306,7 @@
       "member": "Create",
       "signatures": [
         "public static Secret<T> Create<T>(ReadOnlySpan<T> value) where T : unmanaged",
-        "public static Secret<T> Create<T, TState>(int length, TState state, SpanAction<T, TState> action) where T : unmanaged"
+        "public static Secret<T> Create<T, TState>(int length, TState state, SpanAction<T, TState> action) where T : unmanaged where TState : allows ref struct"
       ],
       "summary": "Creates a `Secret<T>` in a sensitive buffer, either as a copy of `value` or of `length` elements that `action` fills in place, so the value never needs a second copy. The caller must dispose the secret, and still owns `value`. When `action` throws, the buffer is zeroed and returned, and the exception is rethrown.",
       "constraint": "unmanaged",

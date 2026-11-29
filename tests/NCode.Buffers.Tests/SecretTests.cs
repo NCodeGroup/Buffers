@@ -97,6 +97,22 @@ public class SecretTests
     }
 
     [Fact]
+    public void Create_WithSpanState_PassesTheSpanToTheAction()
+    {
+        ReadOnlySpan<byte> source = [1, 2, 3];
+
+        using var secret = Secret.Create<byte, ReadOnlySpan<byte>>(
+            3,
+            source,
+            static (span, state) => state.CopyTo(span)
+        );
+        var value = secret.Reveal().ToArray();
+
+        Assert.Equal(3, secret.Length);
+        Assert.Equal<byte>([1, 2, 3], value);
+    }
+
+    [Fact]
     public void Create_WithAction_NegativeLength_ThrowsArgumentOutOfRangeException()
     {
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>

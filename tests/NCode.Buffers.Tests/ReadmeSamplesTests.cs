@@ -192,6 +192,54 @@ public class ReadmeSamplesTests
         Assert.Equal("fbff01", encoded);
     }
 
+    [Fact]
+    public void WriteBinaryText_WriteEncodedThenDecoded_RoundTrips()
+    {
+        // begin-snippet: WriteBinaryText
+        // Encode bytes as Base64url into one writer, then decode the text into another.
+        using var textWriter = BufferFactory.CreateContiguousBufferWriter<char>(isSensitive: true);
+        var charCount = BinaryTextEncoding.WriteEncoded(
+            [0xFB, 0xFF, 0x01],
+            BinaryTextFormat.Base64Url,
+            textWriter
+        );
+        using var bytesWriter = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+        var byteCount = BinaryTextEncoding.WriteDecoded(
+            textWriter.WrittenSpan,
+            BinaryTextFormat.Base64UrlStrict,
+            bytesWriter
+        );
+        // end-snippet
+
+        var encoded = textWriter.WrittenSpan.ToString();
+        var decoded = bytesWriter.AsReadOnlySequence.ToArray();
+
+        Assert.Equal(4, charCount);
+        Assert.Equal(3, byteCount);
+        Assert.Equal("-_8B", encoded);
+        Assert.Equal([0xFB, 0xFF, 0x01], decoded);
+    }
+
+    [Fact]
+    public void WriteBinaryTextToSpan_WriteEncodedIntoAStackBuffer_WritesTheText()
+    {
+        // begin-snippet: WriteBinaryTextToSpan
+        // Encode bytes as hex into a stack buffer: pass the ref struct writer by ref.
+        Span<char> buffer = stackalloc char[6];
+        var writer = buffer.GetFixedBufferWriter();
+        var count = BinaryTextEncoding.WriteEncoded(
+            [0xFB, 0xFF, 0x01],
+            BinaryTextFormat.HexUpper,
+            ref writer
+        );
+        // end-snippet
+
+        var text = writer.WrittenSpan.ToString();
+
+        Assert.Equal(6, count);
+        Assert.Equal("FBFF01", text);
+    }
+
     #endregion
 
     #region Buffer Writer Tests
