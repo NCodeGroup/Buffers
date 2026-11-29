@@ -26,8 +26,8 @@ whitespace between.
 
 - The names and the argument order mirror `RentEncoded` and `RentDecoded`: the input, the format, `isSensitive` on the
   sequence overloads, then the writer.
-- The writer is a plain `IBufferWriter<T>`, as `System.Text.EncodingExtensions.GetBytes(Encoding, ReadOnlySpan<char>,
-  IBufferWriter<byte>)` takes, and, as
+- The writer is a plain `IBufferWriter<T>`, as
+  `System.Text.EncodingExtensions.GetBytes(Encoding, ReadOnlySpan<char>, IBufferWriter<byte>)` takes, and, as
   [ADR-1034](1034-the-public-api-takes-every-kind-of-memory-destination-ref-structs-included.md) says, each overload
   has a generic twin that takes `ref TWriter writer` where `TWriter : IBufferWriter<T>, allows ref struct`, for a ref
   struct writer such as `FixedSpanBufferWriter<T>`, a struct writer, or a caller's span through
