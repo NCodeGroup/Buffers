@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Buffers;
 using System.Security.Cryptography;
 
 namespace NCode.Buffers.Tests;
@@ -10,6 +11,51 @@ namespace NCode.Buffers.Tests;
 [Collection(nameof(BinaryTextEncodingTests))]
 public class BinaryTextEncodingTests
 {
+    public static TheoryData<BinaryTextFormat, int> FormatsAndLengths
+    {
+        get
+        {
+            var data = new TheoryData<BinaryTextFormat, int>();
+            foreach (var format in Enum.GetValues<BinaryTextFormat>())
+            {
+                foreach (var length in new[] { 0, 1, 2, 3, 64 })
+                {
+                    data.Add(format, length);
+                }
+            }
+
+            return data;
+        }
+    }
+
+    private static ReadOnlySequence<T> CreateSequence<T>(params ReadOnlyMemory<T>[] segments)
+    {
+        var first = new MemorySegment<T>(segments[0]);
+        var last = first;
+        for (var i = 1; i < segments.Length; i++)
+        {
+            last = last.Append(segments[i]);
+        }
+
+        return new ReadOnlySequence<T>(first, 0, last, last.Memory.Length);
+    }
+
+    private static ReadOnlySequence<T> CreateOneElementSegments<T>(T[] values)
+    {
+        if (values.Length == 0)
+        {
+            return ReadOnlySequence<T>.Empty;
+        }
+
+        var segments = new ReadOnlyMemory<T>[values.Length];
+        for (var i = 0; i < values.Length; i++)
+        {
+            segments[i] = values.AsMemory(i, 1);
+        }
+
+        return CreateSequence(segments);
+    }
+
     #region RentDecoded Tests
 
     [Theory]
@@ -418,4 +464,197 @@ public class BinaryTextEncodingTests
     }
 
     #endregion
+
+    #region WriteEncoded Tests
+
+    [Theory]
+    [InlineData("+/8B", BinaryTextFormat.Base64)]
+    [InlineData("-_8B", BinaryTextFormat.Base64Url)]
+    [InlineData("-_8B", BinaryTextFormat.Base64UrlStrict)]
+    [InlineData("FBFF01", BinaryTextFormat.HexUpper)]
+    [InlineData("fbff01", BinaryTextFormat.HexLower)]
+    public void WriteEncoded_KnownBytes_WritesTheExactText(string expected, BinaryTextFormat format)
+    {
+        var writer = new ArrayBufferWriter<char>();
+
+        var count = BinaryTextEncoding.WriteEncoded([0xFB, 0xFF, 0x01], format, writer);
+
+        Assert.Equal(expected.Length, count);
+        Assert.Equal(expected, writer.WrittenSpan.ToString());
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteEncoded_Span_AppendsWhatRentEncodedReturns(BinaryTextFormat format, int length)
+    {
+        var bytes = RandomNumberGenerator.GetBytes(length);
+
+        using var owner = BinaryTextEncoding.RentEncoded(
+            bytes,
+            format,
+            isSensitive: false,
+            out Span<char> text
+        );
+
+        var expected = text.ToString();
+        var writer = new ArrayBufferWriter<char>();
+        writer.Write("xy".AsSpan());
+
+        var count = BinaryTextEncoding.WriteEncoded(bytes, format, writer);
+
+        Assert.Equal(expected.Length, count);
+        Assert.Equal("xy" + expected, writer.WrittenSpan.ToString());
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteEncoded_SingleSegmentSequence_AppendsWhatRentEncodedReturns(
+        BinaryTextFormat format,
+        int length
+    )
+    {
+        var bytes = RandomNumberGenerator.GetBytes(length);
+
+        using var owner = BinaryTextEncoding.RentEncoded(
+            bytes,
+            format,
+            isSensitive: false,
+            out Span<char> text
+        );
+
+        var expected = text.ToString();
+        var writer = new ArrayBufferWriter<char>();
+        writer.Write("xy".AsSpan());
+
+        var count = BinaryTextEncoding.WriteEncoded(
+            new ReadOnlySequence<byte>(bytes),
+            format,
+            isSensitive: false,
+            writer
+        );
+
+        Assert.Equal(expected.Length, count);
+        Assert.Equal("xy" + expected, writer.WrittenSpan.ToString());
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteEncoded_MultiSegmentSequence_AppendsWhatRentEncodedReturns(
+        BinaryTextFormat format,
+        int length
+    )
+    {
+        var bytes = RandomNumberGenerator.GetBytes(length);
+
+        using var owner = BinaryTextEncoding.RentEncoded(
+            bytes,
+            format,
+            isSensitive: false,
+            out Span<char> text
+        );
+
+        var expected = text.ToString();
+        var writer = new ArrayBufferWriter<char>();
+        writer.Write("xy".AsSpan());
+
+        var count = BinaryTextEncoding.WriteEncoded(
+            CreateOneElementSegments(bytes),
+            format,
+            isSensitive: true,
+            writer
+        );
+
+        Assert.Equal(expected.Length, count);
+        Assert.Equal("xy" + expected, writer.WrittenSpan.ToString());
+    }
+
+    [Fact]
+    public void WriteEncoded_CallsGetSpanAndAdvanceOnce()
+    {
+        var writer = new RecordingBufferWriter<char>();
+
+        BinaryTextEncoding.WriteEncoded([0xFB, 0xFF, 0x01], BinaryTextFormat.HexUpper, writer);
+
+        Assert.Equal(1, writer.GetSpanCount);
+        Assert.Equal(1, writer.AdvanceCount);
+    }
+
+    [Fact]
+    public void WriteEncoded_NullWriter_ThrowsArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteEncoded([0xFB, 0xFF, 0x01], BinaryTextFormat.HexUpper, null!)
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteEncoded_SequenceWithNullWriter_ThrowsArgumentNullException()
+    {
+        var bytes = CreateOneElementSegments<byte>([1, 2, 3]);
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteEncoded(
+                bytes,
+                BinaryTextFormat.HexUpper,
+                isSensitive: true,
+                null!
+            )
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteEncoded_UndefinedFormat_ThrowsBeforeGetSpan()
+    {
+        var writer = new RecordingBufferWriter<char>();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteEncoded([0xFB, 0xFF, 0x01], (BinaryTextFormat)42, writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    [Fact]
+    public void WriteEncoded_SequenceWithUndefinedFormat_ThrowsBeforeGetSpan()
+    {
+        var writer = new RecordingBufferWriter<char>();
+        var bytes = CreateOneElementSegments<byte>([1, 2, 3]);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteEncoded(bytes, (BinaryTextFormat)42, isSensitive: true, writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    #endregion
+
+    private sealed class RecordingBufferWriter<T> : IBufferWriter<T>
+    {
+        private readonly ArrayBufferWriter<T> _inner = new();
+
+        public int GetSpanCount { get; private set; }
+
+        public int AdvanceCount { get; private set; }
+
+        public void Advance(int count)
+        {
+            AdvanceCount++;
+            _inner.Advance(count);
+        }
+
+        public Memory<T> GetMemory(int sizeHint = 0) => throw new NotSupportedException();
+
+        public Span<T> GetSpan(int sizeHint = 0)
+        {
+            GetSpanCount++;
+            return _inner.GetSpan(sizeHint);
+        }
+    }
 }
