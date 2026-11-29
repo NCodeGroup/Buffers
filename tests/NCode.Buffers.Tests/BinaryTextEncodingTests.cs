@@ -358,16 +358,19 @@ public class BinaryTextEncodingTests
 
         var count = BinaryTextEncoding.WriteDecoded(text, format, writer);
 
+        var written = writer.WrittenSpan.ToArray();
         Assert.Equal(3, count);
-        Assert.Equal<byte>([0xFB, 0xFF, 0x01], writer.WrittenSpan.ToArray());
+        Assert.Equal<byte>([0xFB, 0xFF, 0x01], written);
     }
 
     [Theory]
     [MemberData(nameof(FormatsAndLengths))]
     public void WriteDecoded_Span_AppendsWhatRentDecodedReturns(BinaryTextFormat format, int length)
     {
+        var source = RandomNumberGenerator.GetBytes(length);
+
         using var encodedOwner = BinaryTextEncoding.RentEncoded(
-            RandomNumberGenerator.GetBytes(length),
+            source,
             format,
             isSensitive: false,
             out Span<char> encoded
@@ -388,9 +391,12 @@ public class BinaryTextEncodingTests
 
         var count = BinaryTextEncoding.WriteDecoded(text, format, writer);
 
+        var prefix = writer.WrittenSpan[..2].ToArray();
+        var decoded = writer.WrittenSpan[2..].ToArray();
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
         Assert.Equal(expected.Length, count);
-        Assert.Equal("xy"u8.ToArray(), writer.WrittenSpan[..2].ToArray());
-        Assert.Equal(expected, writer.WrittenSpan[2..].ToArray());
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(expected, decoded);
     }
 
     [Theory]
@@ -400,8 +406,10 @@ public class BinaryTextEncodingTests
         int length
     )
     {
+        var source = RandomNumberGenerator.GetBytes(length);
+
         using var encodedOwner = BinaryTextEncoding.RentEncoded(
-            RandomNumberGenerator.GetBytes(length),
+            source,
             format,
             isSensitive: false,
             out Span<char> encoded
@@ -419,17 +427,16 @@ public class BinaryTextEncodingTests
         var expected = bytes.ToArray();
         var writer = new ArrayBufferWriter<byte>();
         writer.Write("xy"u8);
+        var sequence = new ReadOnlySequence<char>(text.AsMemory());
 
-        var count = BinaryTextEncoding.WriteDecoded(
-            new ReadOnlySequence<char>(text.AsMemory()),
-            format,
-            isSensitive: false,
-            writer
-        );
+        var count = BinaryTextEncoding.WriteDecoded(sequence, format, isSensitive: false, writer);
 
+        var prefix = writer.WrittenSpan[..2].ToArray();
+        var decoded = writer.WrittenSpan[2..].ToArray();
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
         Assert.Equal(expected.Length, count);
-        Assert.Equal("xy"u8.ToArray(), writer.WrittenSpan[..2].ToArray());
-        Assert.Equal(expected, writer.WrittenSpan[2..].ToArray());
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(expected, decoded);
     }
 
     [Theory]
@@ -439,8 +446,10 @@ public class BinaryTextEncodingTests
         int length
     )
     {
+        var source = RandomNumberGenerator.GetBytes(length);
+
         using var encodedOwner = BinaryTextEncoding.RentEncoded(
-            RandomNumberGenerator.GetBytes(length),
+            source,
             format,
             isSensitive: false,
             out Span<char> encoded
@@ -458,17 +467,17 @@ public class BinaryTextEncodingTests
         var expected = bytes.ToArray();
         var writer = new ArrayBufferWriter<byte>();
         writer.Write("xy"u8);
+        var chars = text.ToCharArray();
+        var sequence = CreateOneElementSegments(chars);
 
-        var count = BinaryTextEncoding.WriteDecoded(
-            CreateOneElementSegments(text.ToCharArray()),
-            format,
-            isSensitive: true,
-            writer
-        );
+        var count = BinaryTextEncoding.WriteDecoded(sequence, format, isSensitive: true, writer);
 
+        var prefix = writer.WrittenSpan[..2].ToArray();
+        var decoded = writer.WrittenSpan[2..].ToArray();
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
         Assert.Equal(expected.Length, count);
-        Assert.Equal("xy"u8.ToArray(), writer.WrittenSpan[..2].ToArray());
-        Assert.Equal(expected, writer.WrittenSpan[2..].ToArray());
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(expected, decoded);
     }
 
     [Fact]
@@ -492,9 +501,9 @@ public class BinaryTextEncodingTests
         string expectedHex
     )
     {
-        var sequence = CreateSequence(
-            segments.Split('|').Select(segment => segment.AsMemory()).ToArray()
-        );
+        var parts = segments.Split('|');
+        var memories = parts.Select(segment => segment.AsMemory()).ToArray();
+        var sequence = CreateSequence(memories);
         var writer = new ArrayBufferWriter<byte>();
 
         BinaryTextEncoding.WriteDecoded(
@@ -504,7 +513,9 @@ public class BinaryTextEncodingTests
             writer
         );
 
-        Assert.Equal(Convert.FromHexString(expectedHex), writer.WrittenSpan.ToArray());
+        var expected = Convert.FromHexString(expectedHex);
+        var written = writer.WrittenSpan.ToArray();
+        Assert.Equal(expected, written);
     }
 
     [Theory]
@@ -516,9 +527,9 @@ public class BinaryTextEncodingTests
         string segments
     )
     {
-        var sequence = CreateSequence(
-            segments.Split('|').Select(segment => segment.AsMemory()).ToArray()
-        );
+        var parts = segments.Split('|');
+        var memories = parts.Select(segment => segment.AsMemory()).ToArray();
+        var sequence = CreateSequence(memories);
         var writer = new ArrayBufferWriter<byte>();
 
         var exception = Assert.Throws<FormatException>(() =>
@@ -553,8 +564,11 @@ public class BinaryTextEncodingTests
         Assert.Throws<FormatException>(() => BinaryTextEncoding.WriteDecoded(text, format, writer));
 
         Assert.Equal(2, writer.WrittenCount);
-        Assert.Equal("xy"u8.ToArray(), buffer[..2]);
-        Assert.Equal(-1, buffer.AsSpan(2).IndexOfAnyExcept((byte)0));
+        var prefix = buffer[..2];
+        var firstNonZero = buffer.AsSpan(2).IndexOfAnyExcept((byte)0);
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(-1, firstNonZero);
     }
 
     [Theory]
@@ -580,16 +594,18 @@ public class BinaryTextEncodingTests
             BinaryTextEncoding.WriteDecoded(text, BinaryTextFormat.Base64UrlStrict, writer)
         );
 
+        var firstNonZero = buffer.AsSpan(2).IndexOfAnyExcept((byte)0);
         Assert.Equal(expectedMessage, exception.Message);
         Assert.Equal(2, writer.WrittenCount);
-        Assert.Equal(-1, buffer.AsSpan(2).IndexOfAnyExcept((byte)0));
+        Assert.Equal(-1, firstNonZero);
     }
 
     [Fact]
     public void WriteDecoded_InvalidMultiSegmentTextWhenSensitive_ReturnsTheZeroedRental()
     {
         SecureMemoryPool<char>.Shared.MemoryQueue.Clear();
-        var sequence = CreateOneElementSegments("4141ZZ".ToCharArray());
+        var chars = "4141ZZ".ToCharArray();
+        var sequence = CreateOneElementSegments(chars);
         var writer = new ArrayBufferWriter<byte>();
 
         Assert.Throws<FormatException>(() =>
@@ -623,7 +639,8 @@ public class BinaryTextEncodingTests
     [Fact]
     public void WriteDecoded_SequenceWithNullWriter_ThrowsArgumentNullException()
     {
-        var sequence = CreateOneElementSegments("FBFF01".ToCharArray());
+        var chars = "FBFF01".ToCharArray();
+        var sequence = CreateOneElementSegments(chars);
 
         var exception = Assert.Throws<ArgumentNullException>(() =>
             BinaryTextEncoding.WriteDecoded(
@@ -653,7 +670,8 @@ public class BinaryTextEncodingTests
     [Fact]
     public void WriteDecoded_SequenceWithUndefinedFormat_ThrowsBeforeGetSpan()
     {
-        var sequence = CreateOneElementSegments("FBFF01".ToCharArray());
+        var chars = "FBFF01".ToCharArray();
+        var sequence = CreateOneElementSegments(chars);
         var writer = new RecordingBufferWriter<byte>();
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
@@ -806,8 +824,9 @@ public class BinaryTextEncodingTests
 
         var count = BinaryTextEncoding.WriteEncoded([0xFB, 0xFF, 0x01], format, writer);
 
+        var written = writer.WrittenSpan.ToString();
         Assert.Equal(expected.Length, count);
-        Assert.Equal(expected, writer.WrittenSpan.ToString());
+        Assert.Equal(expected, written);
     }
 
     [Theory]
@@ -829,8 +848,9 @@ public class BinaryTextEncodingTests
 
         var count = BinaryTextEncoding.WriteEncoded(bytes, format, writer);
 
+        var written = writer.WrittenSpan.ToString();
         Assert.Equal(expected.Length, count);
-        Assert.Equal("xy" + expected, writer.WrittenSpan.ToString());
+        Assert.Equal("xy" + expected, written);
     }
 
     [Theory]
@@ -853,15 +873,13 @@ public class BinaryTextEncodingTests
         var writer = new ArrayBufferWriter<char>();
         writer.Write("xy".AsSpan());
 
-        var count = BinaryTextEncoding.WriteEncoded(
-            new ReadOnlySequence<byte>(bytes),
-            format,
-            isSensitive: false,
-            writer
-        );
+        var sequence = new ReadOnlySequence<byte>(bytes);
 
+        var count = BinaryTextEncoding.WriteEncoded(sequence, format, isSensitive: false, writer);
+
+        var written = writer.WrittenSpan.ToString();
         Assert.Equal(expected.Length, count);
-        Assert.Equal("xy" + expected, writer.WrittenSpan.ToString());
+        Assert.Equal("xy" + expected, written);
     }
 
     [Theory]
@@ -884,15 +902,13 @@ public class BinaryTextEncodingTests
         var writer = new ArrayBufferWriter<char>();
         writer.Write("xy".AsSpan());
 
-        var count = BinaryTextEncoding.WriteEncoded(
-            CreateOneElementSegments(bytes),
-            format,
-            isSensitive: true,
-            writer
-        );
+        var sequence = CreateOneElementSegments(bytes);
 
+        var count = BinaryTextEncoding.WriteEncoded(sequence, format, isSensitive: true, writer);
+
+        var written = writer.WrittenSpan.ToString();
         Assert.Equal(expected.Length, count);
-        Assert.Equal("xy" + expected, writer.WrittenSpan.ToString());
+        Assert.Equal("xy" + expected, written);
     }
 
     [Fact]

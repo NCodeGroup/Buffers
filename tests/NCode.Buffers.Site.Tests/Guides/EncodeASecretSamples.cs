@@ -145,11 +145,9 @@ public class EncodeASecretSamples
         );
         // end-snippet
 
+        var key = keyWriter.AsReadOnlySequence.ToArray();
         Assert.Equal(4, keyLength);
-        SecretAssert.Equal(
-            [0xFB, 0xFF, 0xFE, 0x01],
-            keyWriter.AsReadOnlySequence.ToArray()
-        );
+        SecretAssert.Equal([0xFB, 0xFF, 0xFE, 0x01], key);
     }
 
     [Fact]
