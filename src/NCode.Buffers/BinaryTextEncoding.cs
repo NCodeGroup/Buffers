@@ -215,6 +215,77 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Encodes the bytes as text in the format, and writes the text to the writer.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <param name="writer">The writer that receives the encoded text.</param>
+    /// <returns>The number of characters written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="writer"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.</exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the encoded length, and advanced once.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/> created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreateContiguousBufferWriter&lt;char&gt;(isSensitive: true);
+    /// var key = SHA256.HashData("data"u8);
+    /// var count = BinaryTextEncoding.WriteEncoded(key, BinaryTextFormat.Base64Url, writer);
+    /// </code>
+    /// </example>
+    public static int WriteEncoded(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        IBufferWriter<char> writer
+    )
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ValidateFormat(format);
+
+        return EncodeTo(bytes, format, writer);
+    }
+
+    /// <summary>
+    /// Encodes the bytes as text in the format, and writes the text to the writer.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode, in one or more segments.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <param name="isSensitive">
+    /// When <see langword="true"/> and <paramref name="bytes"/> has more than one segment, the segments are joined
+    /// in a buffer rented from <see cref="SecureMemoryPool{T}"/> and securely zeroed before the method returns.
+    /// </param>
+    /// <param name="writer">The writer that receives the encoded text.</param>
+    /// <returns>The number of characters written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="writer"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.</exception>
+    /// <exception cref="OverflowException">Thrown when <paramref name="bytes"/> has more than one segment and is longer than <see cref="int.MaxValue"/> bytes.</exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the encoded length, and advanced once.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/> created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreateContiguousBufferWriter&lt;char&gt;(isSensitive: true);
+    /// var bytes = new ReadOnlySequence&lt;byte&gt;(SHA256.HashData("data"u8));
+    /// var count = BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, isSensitive: true, writer);
+    /// </code>
+    /// </example>
+    public static int WriteEncoded(
+        ReadOnlySequence<byte> bytes,
+        BinaryTextFormat format,
+        bool isSensitive,
+        IBufferWriter<char> writer
+    )
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ValidateFormat(format);
+
+        using var lease = bytes.GetSpanLease(isSensitive);
+        return EncodeTo(lease.Span, format, writer);
+    }
+
+    /// <summary>
     /// Throws when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, so that nothing is rented for it.
     /// </summary>
     /// <param name="format">The format to validate.</param>
@@ -227,6 +298,26 @@ public static class BinaryTextEncoding
                 format,
                 "The format is not a BinaryTextFormat value."
             );
+    }
+
+    /// <summary>
+    /// Encodes the bytes into a span that <paramref name="writer"/> hands out, and advances the writer by the encoded length.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="writer">The writer that receives the encoded text.</param>
+    /// <returns>The number of characters written to <paramref name="writer"/>.</returns>
+    private static int EncodeTo(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        IBufferWriter<char> writer
+    )
+    {
+        var length = GetEncodedLength(bytes.Length, format);
+        var destination = writer.GetSpan(length)[..length];
+        var written = Encode(bytes, format, destination);
+        writer.Advance(written);
+        return written;
     }
 
     /// <summary>
