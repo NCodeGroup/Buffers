@@ -443,6 +443,21 @@ var byteCount = BinaryTextEncoding.WriteDecoded(
 ```
 <!-- endSnippet -->
 
+Each also takes a writer of any type by `ref`, so a ref struct writer such as `FixedSpanBufferWriter<T>` works too, and so does a span through `GetFixedBufferWriter()`:
+
+<!-- snippet: WriteBinaryTextToSpan -->
+```cs
+// Encode bytes as hex into a stack buffer: pass the ref struct writer by ref.
+Span<char> buffer = stackalloc char[6];
+var writer = buffer.GetFixedBufferWriter();
+var count = BinaryTextEncoding.WriteEncoded(
+    [0xFB, 0xFF, 0x01],
+    BinaryTextFormat.HexUpper,
+    ref writer
+);
+```
+<!-- endSnippet -->
+
 ### Secret holder
 
 #### Secret&lt;T&gt;

@@ -220,6 +220,26 @@ public class ReadmeSamplesTests
         Assert.Equal([0xFB, 0xFF, 0x01], decoded);
     }
 
+    [Fact]
+    public void WriteBinaryTextToSpan_WriteEncodedIntoAStackBuffer_WritesTheText()
+    {
+        // begin-snippet: WriteBinaryTextToSpan
+        // Encode bytes as hex into a stack buffer: pass the ref struct writer by ref.
+        Span<char> buffer = stackalloc char[6];
+        var writer = buffer.GetFixedBufferWriter();
+        var count = BinaryTextEncoding.WriteEncoded(
+            [0xFB, 0xFF, 0x01],
+            BinaryTextFormat.HexUpper,
+            ref writer
+        );
+        // end-snippet
+
+        var text = writer.WrittenSpan.ToString();
+
+        Assert.Equal(6, count);
+        Assert.Equal("FBFF01", text);
+    }
+
     #endregion
 
     #region Buffer Writer Tests
