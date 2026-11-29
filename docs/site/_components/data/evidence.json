@@ -666,6 +666,9 @@
     "SiteEncodeSecretStrictBase64Url": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
     },
+    "SiteEncodeSecretWriteToWriter": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
+    },
     "SiteGrowUsual": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/GrowAContiguousSecretSamples.cs"
     },
@@ -1247,6 +1250,12 @@
       "branch": "main",
       "kind": "documented",
       "label": "ADR-1031"
+    },
+    "Adr1033": {
+      "file": "docs/decisions/1033-binary-text-helpers-write-to-a-callers-buffer-writer.md",
+      "branch": "main",
+      "kind": "documented",
+      "label": "ADR-1033"
     },
     "SecureMemoryPool.PageSize": {
       "file": "src/NCode.Buffers/SecureMemoryPool.cs",
@@ -2210,6 +2219,16 @@
         151
       ],
       "match": "public static IMemoryOwner<char> RentEncoded("
+    },
+    "Api.BinaryTextEncoding.WriteEncoded": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.WriteEncoded"
+    },
+    "Api.BinaryTextEncoding.WriteDecoded": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.WriteDecoded"
     },
     "Api.ContiguousBufferWriter": {
       "file": "src/NCode.Buffers/ContiguousBufferWriter.cs",
