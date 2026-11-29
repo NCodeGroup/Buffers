@@ -254,10 +254,7 @@ public static class BinaryTextEncoding
         IBufferWriter<byte> writer
     )
     {
-        ArgumentNullException.ThrowIfNull(writer);
-        ValidateFormat(format);
-
-        return DecodeTo(text, format, ref writer);
+        return WriteDecoded(text, format, ref writer);
     }
 
     /// <summary>
@@ -360,11 +357,7 @@ public static class BinaryTextEncoding
         IBufferWriter<byte> writer
     )
     {
-        ArgumentNullException.ThrowIfNull(writer);
-        ValidateFormat(format);
-
-        using var lease = text.GetSpanLease(isSensitive);
-        return DecodeTo(lease.Span, format, ref writer);
+        return WriteDecoded(text, format, isSensitive, ref writer);
     }
 
     /// <summary>
@@ -469,10 +462,7 @@ public static class BinaryTextEncoding
         IBufferWriter<char> writer
     )
     {
-        ArgumentNullException.ThrowIfNull(writer);
-        ValidateFormat(format);
-
-        return EncodeTo(bytes, format, ref writer);
+        return WriteEncoded(bytes, format, ref writer);
     }
 
     /// <summary>
@@ -566,11 +556,7 @@ public static class BinaryTextEncoding
         IBufferWriter<char> writer
     )
     {
-        ArgumentNullException.ThrowIfNull(writer);
-        ValidateFormat(format);
-
-        using var lease = bytes.GetSpanLease(isSensitive);
-        return EncodeTo(lease.Span, format, ref writer);
+        return WriteEncoded(bytes, format, isSensitive, ref writer);
     }
 
     /// <summary>
