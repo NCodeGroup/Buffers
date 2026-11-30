@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Package validation compares each package with the published 5.6.1 package.
 - `code-review.yml` keeps its NCode Review v1.7.0 pin without the cooldown exception ADR-0009 needed while that version was under three days old ([#138](https://github.com/NCodeGroup/Buffers/issues/138), [ADR-0009](docs/decisions/project-template/0009-new-dependency-versions-wait-a-cooldown.md)).
+- The project follows project-template v0.154.0: the template's `tools/Set-RepositoryBaseline.ps1 -Repo NCodeGroup/Buffers` derives the repository's required checks from its `.copier-answers.yml`, `AGENTS.md` Landing section and default-branch workflows, `.template/Update-Project.ps1` prints that command after each update, and CI's `Markdown checks` job leaves out Markdown files under a `vendor/` folder ([ADR-0068](docs/decisions/project-template/0068-a-repositorys-answers-are-its-manifest-and-the-baseline-needs-only-its-name.md)).
 
 ## [5.6.1] - 2026-11-30
 
