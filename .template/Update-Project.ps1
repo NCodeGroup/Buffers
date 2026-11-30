@@ -1059,12 +1059,13 @@ function Get-CodeQLWorkflow {
     $found | Sort-Object
 }
 
-# The repository's own dev container: each configuration Codespaces and VS Code's Dev Containers read, .devcontainer.json,
-# .devcontainer/devcontainer.json and .devcontainer/<folder>/devcontainer.json, sorted, as Configs; and as Files, when there
-# is one, the files of the template's dev container the repository lacks, other than those it deleted, which $Deleted
-# names. A repository with a configuration of its own keeps it alone, without those files beside it (the template's
-# ADR-0062), so Files is what to leave out; it is empty without a configuration.
-# tools/adopt/Adoption.psm1 has a deliberate copy of this function for the template's Adopt-Project.ps1. Change both together; tests/Test-UpdateNotes.ps1 runs both copies through the same cases.
+# The repository's own dev container: each configuration Codespaces and VS Code's Dev Containers read,
+# .devcontainer.json, .devcontainer/devcontainer.json and .devcontainer/<folder>/devcontainer.json, sorted, as Configs;
+# and as Files, when there is one, the files of the template's dev container the repository lacks, other than those it
+# deleted, which $Deleted names. A repository with a configuration of its own keeps it alone, without those files beside
+# it (the template's ADR-0062), so Files is what to leave out; it is empty without a configuration.
+# tools/adopt/Adoption.psm1 has a deliberate copy of this function for the template's Adopt-Project.ps1. Change both
+# together; tests/Test-UpdateNotes.ps1 runs both copies through the same cases.
 function Get-DevContainerLeftOut([string[]]$Deleted = @()) {
     $configs = @(@(
             if (Test-Path -LiteralPath .devcontainer.json -PathType Leaf) { '.devcontainer.json' }
@@ -1431,7 +1432,8 @@ try {
     if ((Get-Answer 'nuget_package') -eq 'true' -and -not "$(Get-Answer 'repository')".Trim() -and -not $Data.ContainsKey('repository')) {
         if ($originRepository) { $Data['repository'] = $originRepository }
     }
-    # The workflows and a library's README badges name the default branch (the template's ADR-0060): take it from origin/HEAD when the answers and -Data have none. Main is copier.yml's default, which the answers don't record.
+    # The workflows and a library's README badges name the default branch (the template's ADR-0060): take it from
+    # origin/HEAD when the answers and -Data have none. Main is copier.yml's default, which the answers don't record.
     if (-not "$(Get-Answer 'default_branch')".Trim() -and -not $Data.ContainsKey('default_branch')) {
         $defaultBranch = Get-DefaultBranch
         if ($defaultBranch -and $defaultBranch -cne 'main') { $Data['default_branch'] = $defaultBranch }
@@ -1570,7 +1572,8 @@ try {
         $codeqlWorkflows = @(Get-CodeQLWorkflow)
         $codeqlLeftOut = $codeqlWorkflows.Count -gt 0 -and -not (Test-Path -LiteralPath .github/workflows/codeql.yml) -and '.github/workflows/codeql.yml' -notin @($deleted)
         if ($codeqlLeftOut) { $copierArgs += '--exclude', '/.github/workflows/codeql.yml' }
-        # A project with a dev container of its own keeps it alone, without the template's dev container files beside it (the template's ADR-0062).
+        # A project with a dev container of its own keeps it alone, without the template's dev container files
+        # beside it (the template's ADR-0062).
         $devContainer = Get-DevContainerLeftOut @($deleted)
         foreach ($file in $devContainer.Files) { $copierArgs += '--exclude', "/$file" }
         # A file the project owns, merged or template-owned, stays as it is; its template change is shown below.
@@ -1584,9 +1587,10 @@ try {
             if (Test-Path -LiteralPath $full) { [IO.File]::WriteAllText($full, [IO.File]::ReadAllText($full).TrimEnd("`r", "`n") + $keptLines[$file]) }
         }
 
-        # Each block the template owns in a library's README.md and package readmes is the template's, and every other line
-        # the project's (the template's ADR-0055 and ADR-0061): render each again from the answers. -Render adds no block: a
-        # file without the markers is left as it is, and so is one with only one of them; Get-ReadmeNote names what it lacks.
+        # Each block the template owns in a library's README.md and package readmes is the template's, and every other
+        # line the project's (the template's ADR-0055 and ADR-0061): render each again from the answers. -Render adds no
+        # block: a file without the markers is left as it is, and so is one with only one of them; Get-ReadmeNote names
+        # what it lacks.
         $readmeCheck = Join-Path $project '.template/Test-Readme.ps1'
         if (Test-Path -LiteralPath $readmeCheck) {
             $actions = $env:GITHUB_ACTIONS
