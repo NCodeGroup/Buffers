@@ -78,9 +78,8 @@ depends on Nerdbank.Streams, whose `Sequence<T>` the pooled buffer writers retur
 `.github/workflows/codeql.yml`, on every pull request, a fork's too. Merging a release's pull request
 makes `tag-release.yml` run `ci.yml` again on the merged commit and, once it passes, tag that commit,
 signed with gitsign, and publish the GitHub release, then start `publish.yml`, which tests and packs
-the tagged commit, pushes to nuget.org through trusted publishing from the `nuget` environment,
-which takes release tags only, and then
-attaches provenance and opens the baseline pull request (project-template
+the tagged commit, pushes to nuget.org through trusted publishing from the `nuget` environment, which
+takes release tags only, and then attaches provenance and opens the baseline pull request (project-template
 [ADR-0026](decisions/project-template/0026-tests-gate-coverage-at-the-gold-thresholds-and-a-release-waits-for-them.md),
 [ADR-0028](decisions/project-template/0028-github-releases-are-immutable-and-their-tags-signed.md) and
 [ADR-0151](decisions/project-template/0151-release-follow-ups-are-jobs-publish-calls.md)).

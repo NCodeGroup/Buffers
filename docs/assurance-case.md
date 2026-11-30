@@ -79,10 +79,9 @@ attack surface is its public API.
   errors in CI.
 - **Release integrity (R7):** packages are built deterministically with Source Link from a tagged commit on `main`,
   pushed through nuget.org trusted publishing with no stored key from the `nuget` environment, which takes release
-  tags only, signed by nuget.org, and
-  each GitHub release carries a Sigstore-signed provenance attestation and an SBOM. A release is tagged only once CI
-  passes again on its commit, and its tag is signed with gitsign. [SECURITY.md](../SECURITY.md#verify-a-package)
-  says how to verify each.
+  tags only, signed by nuget.org, and each GitHub release carries a Sigstore-signed provenance attestation and an
+  SBOM. A release is tagged only once CI passes again on its commit, and its tag is signed with gitsign.
+  [SECURITY.md](../SECURITY.md#verify-a-package) says how to verify each.
 - **Response:** [SECURITY.md](../SECURITY.md) defines private reporting, coordinated disclosure and credit.
 
 ## Security Reviews
