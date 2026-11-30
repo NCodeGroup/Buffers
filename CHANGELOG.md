@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Package validation compares each package with the published 5.6.1 package.
+- `code-review.yml` keeps its NCode Review v1.7.0 pin without the cooldown exception ADR-0009 needed while that version was under three days old ([#138](https://github.com/NCodeGroup/Buffers/issues/138), [ADR-0009](docs/decisions/project-template/0009-new-dependency-versions-wait-a-cooldown.md)).
 
 ## [5.6.1] - 2026-11-30
 
