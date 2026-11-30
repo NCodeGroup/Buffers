@@ -2879,7 +2879,7 @@
       "id": "R7",
       "anchor": "a-package-you-can-check",
       "title": "A package you can check",
-      "claim": "A package is built in CI from a tagged commit of this repository and pushed to nuget.org through trusted publishing after a maintainer approves. `SECURITY.md` lists the checks you can run on a package you downloaded.",
+      "claim": "A package is built in CI from a tagged commit of this repository and pushed to nuget.org through trusted publishing from the `nuget` environment, which takes release tags only. `SECURITY.md` lists the checks you can run on a package you downloaded.",
       "kind": "process",
       "sources": [
         "VerifyAPackage",

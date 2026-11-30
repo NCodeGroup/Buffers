@@ -7,7 +7,7 @@ NCode.Buffers belongs to NCode Group, the `NCodeGroup` organization on GitHub, a
 
 | Role | Who | Responsibilities |
 | --- | --- | --- |
-| Maintainer | @polewskm | Sets direction, triages issues, reviews and merges pull requests, approves each publication in the `nuget` environment, answers vulnerability reports, owns the repository's settings and the nuget.org package |
+| Maintainer | @polewskm | Sets direction, triages issues, reviews and merges pull requests, answers vulnerability reports, owns the repository's settings and the nuget.org package |
 | Contributor | Anyone | Opens issues, and a pull request a maintainer asked for on its issue, under [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) |
 | Automation | `ncode-review[bot]`, `ncode-review-approver[bot]`, Dependabot, GitHub Actions | Reviews and approves a clean pull request, as `ncode-review-approver[bot]` where NCode Review's approver is set up, whose approval meets the ruleset's required approval ([ADR-0036](docs/decisions/project-template/0036-a-required-approval-is-met-by-ncode-reviews-approver-app.md)), proposes dependency updates, runs CI, tags and publishes releases; never merges a pull request except the pin bump `code-review-auto-merge.yml` merges once the required checks pass and, where the ruleset requires an approval, it is approved: by `ncode-review-approver[bot]` after a clean review where NCode Review's approver is set up ([ADR-0041](docs/decisions/project-template/0041-ncode-review-reviews-and-approves-dependabots-pull-requests.md)), else by a maintainer |
 
@@ -27,8 +27,8 @@ Everyone with write access submits only work they have the right to submit under
 ## Releases
 
 Versions follow Semantic Versioning. A release is tagged and published when its pull request merges, and its packages
-reach nuget.org only after a maintainer approves the `nuget` environment. [SECURITY.md](SECURITY.md) says how to verify a
-package.
+reach nuget.org from a release tag whose commit the default branch holds, through the `nuget` environment, which takes
+release tags only and waits for no approval. [SECURITY.md](SECURITY.md) says how to verify a package.
 
 ## Continuity
 

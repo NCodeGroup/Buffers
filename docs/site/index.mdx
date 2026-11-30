@@ -252,8 +252,9 @@ Not sure which type you need? [Which buffer?](/start/which-buffer/) asks at most
 - **Analysis.** Warnings are errors. The library's own code cannot call a lenient text encoding or rent from a pool
   without saying whether the buffer holds a secret: an analyzer rejects both. <Proof source="WarningsAsErrors" />
   <Proof source="BannedEncoding" /> <Proof source="BannedBuffers" />
-- **Releases.** A package is built in CI from a tagged commit and pushed to nuget.org through trusted publishing after
-  a maintainer approves. `SECURITY.md` lists the checks you can run on a package you downloaded. <Proof claim="R7" />
+- **Releases.** A package is built in CI from a tagged commit and pushed to nuget.org through trusted publishing from
+  the `nuget` environment, which takes release tags only. `SECURITY.md` lists the checks you can run on a package you
+  downloaded. <Proof claim="R7" />
 - **Decisions.** The reasons behind the design are on record, one short file each, in
   [docs/decisions](https://github.com/NCodeGroup/Buffers/tree/main/docs/decisions).
 

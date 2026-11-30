@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.1] - 2026-11-30
+
 ### Changed
 
 - Package validation compares each package with the published 5.6.0 package.
+- The package readme opens with the template's package header block, the package id and the CI, target framework, documentation and license badges, which nuget.org renders, and `README.md`'s `## Project` list opens with the template's list block ([ADR-0061](docs/decisions/project-template/0061-a-librarys-package-readmes-and-project-list-are-template-owned-blocks.md)).
+- The project follows project-template v0.153.0: CI fails a gap in the READMEs' template blocks, checks every relative link in the repository's Markdown files in a `Markdown checks` job, and fails a pull request that adds a dependency with a known vulnerability (`dependency-review.yml`); `merge-gate.yml` checks the merge gate, `AGENTS.md`'s Landing section names the `merge` key, set to `person`, and a dev container (`.devcontainer/`) sets up a GitHub Codespace with the project's tools; packages publish from the `nuget` environment, which takes release tags only, with no approval after the merge, as `GOVERNANCE.md`, `SECURITY.md`, `CONTRIBUTING.md` and the documentation site say ([ADR-0062](docs/decisions/project-template/0062-a-projects-dev-container-is-set-up-as-copilots-runner-is.md), [ADR-0063](docs/decisions/project-template/0063-the-default-branch-is-always-deployable-and-the-merge-gate-is-the-only-gate.md), [ADR-0064](docs/decisions/project-template/0064-the-merge-gate-keeps-defects-off-the-default-branch-and-is-held-to-that-all-the-time.md), [ADR-0065](docs/decisions/project-template/0065-under-merge-auto-an-agent-lands-a-clean-pull-request-through-auto-merge.md), [ADR-0135](docs/decisions/project-template/0135-packages-are-published-from-a-github-release-through-trusted-publishing.md)).
 
 ## [5.6.0] - 2026-11-29
 
@@ -46,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The project follows project-template v0.108.0: `/run-issues-all-in` runs a whole set of issues as one plan and one draft pull request, `/best-practices` reports OpenSSF Scorecard results and answers for the default branch, and `build/Update-Baseline.ps1` removes baseline suppressions when it raises the baseline to a new major version ([ADR-0032](docs/decisions/project-template/0032-a-plan-is-released-only-when-it-changes-what-a-release-ships.md), [ADR-0033](docs/decisions/project-template/0033-an-all-in-run-lifts-the-autopilots-limits-on-the-maintainers-word.md), [ADR-0153](docs/decisions/project-template/0153-best-practices-reports-scorecard-and-answers-for-the-default-branch.md)).
+- The project follows project-template v0.108.0: `/run-issues-all-in` runs a whole set of issues as one plan and one draft pull request, `/best-practices` reports OpenSSF Scorecard results and answers for the default branch, and `build/Update-Baseline.ps1` removes baseline suppressions when it raises the baseline to a new major version ([ADR-0032](docs/decisions/project-template/0032-a-plan-is-released-only-when-it-changes-what-a-release-ships.md), [ADR-0033](docs/decisions/project-template/0033-an-all-in-run-lifts-the-autopilots-limits-on-the-maintainers-word.md), [ADR-0037](docs/decisions/project-template/0037-best-practices-reports-scorecard-and-answers-for-the-default-branch.md)).
 - Package validation compares each package with the published 5.3.2 package.
 - The documentation of `BinaryTextFormat.Base64Url` says that decoding also accepts `=` padding and whitespace, and the README and the documentation site's guides to turning a secret between text and bytes and to reading a secret without a string name `Base64UrlStrict` ([#123](https://github.com/NCodeGroup/Buffers/issues/123)).
 
@@ -319,7 +323,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First release after consolidating several projects into NCode.Buffers.
 
-[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.6.0...HEAD
+[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.6.1...HEAD
+[5.6.1]: https://github.com/NCodeGroup/Buffers/compare/v5.6.0...v5.6.1
 [5.6.0]: https://github.com/NCodeGroup/Buffers/compare/v5.5.0...v5.6.0
 [5.5.0]: https://github.com/NCodeGroup/Buffers/compare/v5.4.0...v5.5.0
 [5.4.0]: https://github.com/NCodeGroup/Buffers/compare/v5.3.2...v5.4.0

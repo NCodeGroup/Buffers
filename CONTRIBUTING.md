@@ -4,6 +4,8 @@ Issues and discussion are welcome, and code is by invitation while the design se
 
 ## Prerequisites
 
+A GitHub Codespace or a dev container has Git, PowerShell 7 and the .NET SDK and runtimes: [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) installs them when it is created. Without one, install:
+
 - Git, and PowerShell 7 (`pwsh`): every command here runs from the repository root in PowerShell 7.
 - The .NET SDK that [global.json](global.json) selects, and the runtime of each older .NET a test project targets, which `./build/Get-TestRuntimes.ps1` names. `./build/Install-Dotnet.ps1` installs both beside the .NET that runs `dotnet`, or into the folder `-InstallDir` names; run it as an administrator, or with `sudo`, when .NET is installed system-wide.
 - For the documentation site only: [NCodeGroup/docs](https://github.com/NCodeGroup/docs) cloned into a folder named `docs` beside the main checkout and set up as its README says, and Node.js on `PATH`, at the version its `.node-version` names.
@@ -117,6 +119,6 @@ Most changes here are planned and executed with coding agents: a frontier model 
 
 ## Maintainers and Scope
 
-NCode Group maintains NCode.Buffers: they review pull requests, merge them and publish releases, with the roles [GOVERNANCE.md](GOVERNANCE.md) lists. A published GitHub release starts `.github/workflows/publish.yml`, whose packages reach nuget.org through trusted publishing after a maintainer approves the `nuget` environment. NCode.Buffers covers what [README.md](README.md) describes; a change outside that starts as an issue, where the maintainers say whether it fits.
+NCode Group maintains NCode.Buffers: they review pull requests, merge them and publish releases, with the roles [GOVERNANCE.md](GOVERNANCE.md) lists. A published GitHub release starts `.github/workflows/publish.yml`, whose packages reach nuget.org through trusted publishing from the `nuget` environment, which takes release tags only, with no approval after the merge. NCode.Buffers covers what [README.md](README.md) describes; a change outside that starts as an issue, where the maintainers say whether it fits.
 
 By contributing, you agree that your contribution is licensed under the project's license, [Apache-2.0](LICENSE.txt).
