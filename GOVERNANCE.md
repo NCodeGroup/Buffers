@@ -27,8 +27,9 @@ Everyone with write access submits only work they have the right to submit under
 ## Releases
 
 Versions follow Semantic Versioning. A release is tagged and published when its pull request merges, and its packages
-reach nuget.org from a release tag whose commit the default branch holds, through the `nuget` environment, which takes
-release tags only and waits for no approval. [SECURITY.md](SECURITY.md) says how to verify a package.
+reach nuget.org from a release tag whose commit the default branch or a protected release line holds, through the
+`nuget` environment, which takes release tags only and waits for no approval. [SECURITY.md](SECURITY.md) says how to
+verify a package.
 
 ## Continuity
 
