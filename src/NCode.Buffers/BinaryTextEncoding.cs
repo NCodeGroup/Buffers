@@ -44,6 +44,21 @@ public static class BinaryTextEncoding
         "The text is not strict Base64url: its length leaves one character over, or its last character has unused bits set.";
 
     /// <summary>
+    /// The message of the <see cref="FormatException"/> thrown for text that is not valid Base64.
+    /// </summary>
+    internal const string InvalidBase64Message = "The text is not valid Base64.";
+
+    /// <summary>
+    /// The message of the <see cref="FormatException"/> thrown for text that is not valid lenient Base64url.
+    /// </summary>
+    internal const string InvalidBase64UrlMessage = "The text is not valid Base64url.";
+
+    /// <summary>
+    /// The message of the <see cref="FormatException"/> thrown for text that is not valid hexadecimal.
+    /// </summary>
+    internal const string InvalidHexMessage = "The text is not valid hexadecimal.";
+
+    /// <summary>
     /// Gets the characters that strict Base64url text may contain.
     /// </summary>
     private static SearchValues<char> Base64UrlAlphabet { get; } =
@@ -734,11 +749,20 @@ public static class BinaryTextEncoding
         {
             case BinaryTextFormat.Base64:
                 if (!Convert.TryFromBase64Chars(text, destination, out var base64Written))
-                    throw new FormatException("The text is not valid Base64.");
+                    throw new FormatException(InvalidBase64Message);
                 return base64Written;
 
             case BinaryTextFormat.Base64Url:
-                return Base64Url.DecodeFromChars(text, destination);
+                var lenientStatus = Base64Url.DecodeFromChars(
+                    text,
+                    destination,
+                    out _,
+                    out var lenientWritten,
+                    isFinalBlock: true
+                );
+                if (lenientStatus != OperationStatus.Done)
+                    throw new FormatException(InvalidBase64UrlMessage);
+                return lenientWritten;
 
             case BinaryTextFormat.Base64UrlStrict:
                 if (text.ContainsAnyExcept(Base64UrlAlphabet))
@@ -757,7 +781,7 @@ public static class BinaryTextEncoding
             default:
                 var status = Convert.FromHexString(text, destination, out _, out var hexWritten);
                 if (status != OperationStatus.Done)
-                    throw new FormatException("The text is not valid hexadecimal.");
+                    throw new FormatException(InvalidHexMessage);
                 return hexWritten;
         }
     }

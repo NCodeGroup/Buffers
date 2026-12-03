@@ -28,6 +28,65 @@ public class BinaryTextEncodingTests
         }
     }
 
+    private static (
+        string Text,
+        BinaryTextFormat Format,
+        string Message
+    )[] InvalidTextCases { get; } =
+    [
+        ("+/8*", BinaryTextFormat.Base64, BinaryTextEncoding.InvalidBase64Message),
+        ("AQ==AQ==", BinaryTextFormat.Base64, BinaryTextEncoding.InvalidBase64Message),
+        ("A===", BinaryTextFormat.Base64, BinaryTextEncoding.InvalidBase64Message),
+        ("AQ=", BinaryTextFormat.Base64, BinaryTextEncoding.InvalidBase64Message),
+        ("QUJD\u00e9", BinaryTextFormat.Base64, BinaryTextEncoding.InvalidBase64Message),
+        ("-_8*", BinaryTextFormat.Base64Url, BinaryTextEncoding.InvalidBase64UrlMessage),
+        ("A", BinaryTextFormat.Base64Url, BinaryTextEncoding.InvalidBase64UrlMessage),
+        (
+            "AA==",
+            BinaryTextFormat.Base64UrlStrict,
+            BinaryTextEncoding.StrictBase64UrlAlphabetMessage
+        ),
+        (
+            "A A",
+            BinaryTextFormat.Base64UrlStrict,
+            BinaryTextEncoding.StrictBase64UrlAlphabetMessage
+        ),
+        (
+            "+/8B",
+            BinaryTextFormat.Base64UrlStrict,
+            BinaryTextEncoding.StrictBase64UrlAlphabetMessage
+        ),
+        (
+            "-_8\u00e9",
+            BinaryTextFormat.Base64UrlStrict,
+            BinaryTextEncoding.StrictBase64UrlAlphabetMessage
+        ),
+        ("AR", BinaryTextFormat.Base64UrlStrict, BinaryTextEncoding.StrictBase64UrlLengthMessage),
+        (
+            "AAAAA",
+            BinaryTextFormat.Base64UrlStrict,
+            BinaryTextEncoding.StrictBase64UrlLengthMessage
+        ),
+        ("FBF", BinaryTextFormat.HexUpper, BinaryTextEncoding.InvalidHexMessage),
+        ("ZZ", BinaryTextFormat.HexLower, BinaryTextEncoding.InvalidHexMessage),
+        ("4141ZZ", BinaryTextFormat.HexUpper, BinaryTextEncoding.InvalidHexMessage),
+        ("FB  FF", BinaryTextFormat.HexLower, BinaryTextEncoding.InvalidHexMessage),
+    ];
+
+    public static TheoryData<string, BinaryTextFormat, string> InvalidTextsAndMessages
+    {
+        get
+        {
+            var data = new TheoryData<string, BinaryTextFormat, string>();
+            foreach (var (text, format, message) in InvalidTextCases)
+            {
+                data.Add(text, format, message);
+            }
+
+            return data;
+        }
+    }
+
     private static ReadOnlySequence<T> CreateSequence<T>(params ReadOnlyMemory<T>[] segments)
     {
         var first = new MemorySegment<T>(segments[0]);
@@ -342,6 +401,27 @@ public class BinaryTextEncodingTests
         Assert.Equal(-1, firstNonZero);
     }
 
+    [Theory]
+    [MemberData(nameof(InvalidTextsAndMessages))]
+    public void RentDecoded_InvalidText_ThrowsTheFormatsMessage(
+        string text,
+        BinaryTextFormat format,
+        string expectedMessage
+    )
+    {
+        var exception = Assert.Throws<FormatException>(() =>
+        {
+            using var owner = BinaryTextEncoding.RentDecoded(
+                text,
+                format,
+                isSensitive: true,
+                out Span<byte> _
+            );
+        });
+
+        Assert.Equal(expectedMessage, exception.Message);
+    }
+
     #endregion
 
     #region WriteDecoded Tests
@@ -599,6 +679,24 @@ public class BinaryTextEncodingTests
         Assert.Equal(expectedMessage, exception.Message);
         Assert.Equal(2, writer.WrittenCount);
         Assert.Equal(-1, firstNonZero);
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidTextsAndMessages))]
+    public void WriteDecoded_InvalidText_ThrowsTheFormatsMessage(
+        string text,
+        BinaryTextFormat format,
+        string expectedMessage
+    )
+    {
+        var writer = new ArrayBufferWriter<byte>();
+
+        var exception = Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.WriteDecoded(text, format, writer)
+        );
+
+        Assert.Equal(expectedMessage, exception.Message);
+        Assert.Equal(0, writer.WrittenCount);
     }
 
     [Fact]
