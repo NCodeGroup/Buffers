@@ -833,6 +833,104 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Encodes the bytes into the caller's span, when the span is long enough.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="destination">The span that receives the encoded text.</param>
+    /// <param name="charsWritten">
+    /// The number of characters written to <paramref name="destination"/>, or 0 when the method returns
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the text fits in <paramref name="destination"/>; otherwise,
+    /// <see langword="false"/>, and <paramref name="destination"/> is left as it was.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// <paramref name="destination"/> is left as it was.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// Span&lt;char&gt; text = stackalloc char[64];
+    /// var success = BinaryTextEncoding.TryEncode(SHA256.HashData("data"u8), BinaryTextFormat.HexLower, text, out var count);
+    /// </code>
+    /// </example>
+    public static bool TryEncode(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        Span<char> destination,
+        out int charsWritten
+    )
+    {
+        ValidateFormat(format);
+
+        var length = GetEncodedLengthCore(bytes.Length, format);
+        if (destination.Length < length)
+        {
+            charsWritten = 0;
+            return false;
+        }
+
+        charsWritten = Encode(bytes, format, destination[..length]);
+        return true;
+    }
+
+    /// <summary>
+    /// Decodes the text into the caller's span, when the span is long enough.
+    /// </summary>
+    /// <param name="text">The text to decode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="destination">The span that receives the decoded bytes.</param>
+    /// <param name="bytesWritten">
+    /// The number of bytes written to <paramref name="destination"/>, or 0 when the method returns
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the decoded bytes fit in <paramref name="destination"/>; otherwise,
+    /// <see langword="false"/>, and <paramref name="destination"/> is left as it was.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// <paramref name="destination"/> is left as it was.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="text"/> is not valid in <paramref name="format"/>, whatever the length of
+    /// <paramref name="destination"/>. <paramref name="destination"/> is zeroed first.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; bytes = stackalloc byte[3];
+    /// using var lifetime = bytes.GetSecureLifetime();
+    /// var success = BinaryTextEncoding.TryDecode("-_8B", BinaryTextFormat.Base64UrlStrict, bytes, out var count);
+    /// </code>
+    /// </example>
+    public static bool TryDecode(
+        ReadOnlySpan<char> text,
+        BinaryTextFormat format,
+        Span<byte> destination,
+        out int bytesWritten
+    )
+    {
+        ValidateFormat(format);
+
+        if (!TryValidate(text, format, out var length))
+        {
+            CryptographicOperations.ZeroMemory(destination);
+            throw CreateInvalidTextException(format, text.ContainsAnyExcept(Base64UrlAlphabet));
+        }
+
+        if (destination.Length < length)
+        {
+            bytesWritten = 0;
+            return false;
+        }
+
+        bytesWritten = DecodeToFit(text, format, destination);
+        return true;
+    }
+
+    /// <summary>
     /// Throws when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, so that nothing is rented for it.
     /// </summary>
     /// <param name="format">The format to validate.</param>
@@ -978,6 +1076,60 @@ public static class BinaryTextEncoding
 
         decodedLength = count / 4 * 3 - padding;
         return true;
+    }
+
+    /// <summary>
+    /// Creates the exception that decoding invalid text in the format throws.
+    /// </summary>
+    /// <param name="format">
+    /// The text format, which is a defined <see cref="BinaryTextFormat"/> value.
+    /// The method reads every value it has no arm for as hexadecimal.
+    /// </param>
+    /// <param name="isOutsideBase64UrlAlphabet">
+    /// <see langword="true"/> when the text has a character outside the Base64url alphabet, which decides the message
+    /// for <see cref="BinaryTextFormat.Base64UrlStrict"/>.
+    /// </param>
+    /// <returns>The <see cref="FormatException"/> with the message of the format.</returns>
+    private static FormatException CreateInvalidTextException(
+        BinaryTextFormat format,
+        bool isOutsideBase64UrlAlphabet
+    ) =>
+        format switch
+        {
+            BinaryTextFormat.Base64 => new FormatException(InvalidBase64Message),
+            BinaryTextFormat.Base64Url => new FormatException(InvalidBase64UrlMessage),
+            BinaryTextFormat.Base64UrlStrict => new FormatException(
+                isOutsideBase64UrlAlphabet
+                    ? StrictBase64UrlAlphabetMessage
+                    : StrictBase64UrlLengthMessage
+            ),
+            _ => new FormatException(InvalidHexMessage),
+        };
+
+    /// <summary>
+    /// Decodes valid text into <paramref name="destination"/>, which is at least as long as the decoded bytes.
+    /// </summary>
+    /// <param name="text">The valid text to decode.</param>
+    /// <param name="format">
+    /// The text format, which is a defined <see cref="BinaryTextFormat"/> value.
+    /// The method reads every value it has no arm for as hexadecimal.
+    /// </param>
+    /// <param name="destination">The buffer that receives the decoded bytes.</param>
+    /// <returns>The number of bytes written to <paramref name="destination"/>.</returns>
+    private static int DecodeToFit(
+        ReadOnlySpan<char> text,
+        BinaryTextFormat format,
+        Span<byte> destination
+    )
+    {
+        var maxLength = GetMaxDecodedLengthCore(text.Length, format);
+        if (destination.Length >= maxLength)
+            return Decode(text, format, destination[..maxLength]);
+
+        using var owner = BufferFactory.Rent(maxLength, isSensitive: true, out Span<byte> scratch);
+        var written = Decode(text, format, scratch);
+        scratch[..written].CopyTo(destination);
+        return written;
     }
 
     /// <summary>
