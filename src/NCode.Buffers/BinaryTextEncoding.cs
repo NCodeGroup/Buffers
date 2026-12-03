@@ -931,6 +931,109 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Encodes the bytes into the caller's span as UTF-8 text, when the span is long enough.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="utf8Destination">The span that receives the UTF-8 bytes of the encoded text.</param>
+    /// <param name="bytesWritten">
+    /// The number of bytes written to <paramref name="utf8Destination"/>, or 0 when the method returns
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the text fits in <paramref name="utf8Destination"/>; otherwise,
+    /// <see langword="false"/>, and <paramref name="utf8Destination"/> is left as it was.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// <paramref name="utf8Destination"/> is left as it was.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; utf8 = stackalloc byte[64];
+    /// var success = BinaryTextEncoding.TryEncodeUtf8(SHA256.HashData("data"u8), BinaryTextFormat.HexLower, utf8, out var count);
+    /// </code>
+    /// </example>
+    public static bool TryEncodeUtf8(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        Span<byte> utf8Destination,
+        out int bytesWritten
+    )
+    {
+        ValidateFormat(format);
+
+        var length = GetEncodedLengthCore(bytes.Length, format);
+        if (utf8Destination.Length < length)
+        {
+            bytesWritten = 0;
+            return false;
+        }
+
+        bytesWritten = EncodeUtf8(bytes, format, utf8Destination[..length]);
+        return true;
+    }
+
+    /// <summary>
+    /// Decodes UTF-8 text into the caller's span, when the span is long enough.
+    /// The text is copied into a rented buffer of characters, which is zeroed when it is returned.
+    /// </summary>
+    /// <param name="utf8Text">The UTF-8 bytes of the text to decode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="destination">The span that receives the decoded bytes.</param>
+    /// <param name="bytesWritten">
+    /// The number of bytes written to <paramref name="destination"/>, or 0 when the method returns
+    /// <see langword="false"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the decoded bytes fit in <paramref name="destination"/>; otherwise,
+    /// <see langword="false"/>, and <paramref name="destination"/> is left as it was.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// <paramref name="destination"/> is left as it was.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="utf8Text"/> is not valid in <paramref name="format"/>, whatever the length of
+    /// <paramref name="destination"/>. <paramref name="destination"/> is zeroed first.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; bytes = stackalloc byte[3];
+    /// using var lifetime = bytes.GetSecureLifetime();
+    /// var success = BinaryTextEncoding.TryDecodeUtf8("-_8B"u8, BinaryTextFormat.Base64UrlStrict, bytes, out var count);
+    /// </code>
+    /// </example>
+    public static bool TryDecodeUtf8(
+        ReadOnlySpan<byte> utf8Text,
+        BinaryTextFormat format,
+        Span<byte> destination,
+        out int bytesWritten
+    )
+    {
+        ValidateFormat(format);
+
+        if (!TryValidateUtf8(utf8Text, format, out var length))
+        {
+            CryptographicOperations.ZeroMemory(destination);
+            throw CreateInvalidTextException(
+                format,
+                utf8Text.ContainsAnyExcept(Base64UrlAlphabetUtf8)
+            );
+        }
+
+        if (destination.Length < length)
+        {
+            bytesWritten = 0;
+            return false;
+        }
+
+        using var owner = RentWidened(utf8Text, out var text);
+        bytesWritten = DecodeToFit(text, format, destination);
+        return true;
+    }
+
+    /// <summary>
     /// Throws when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, so that nothing is rented for it.
     /// </summary>
     /// <param name="format">The format to validate.</param>
@@ -1331,5 +1434,66 @@ public static class BinaryTextEncoding
                 Debug.Assert(lowerSuccess);
                 return lowerWritten;
         }
+    }
+
+    /// <summary>
+    /// Encodes the bytes into the UTF-8 bytes of the text in <paramref name="utf8Destination"/>.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">
+    /// The text format, which is a defined <see cref="BinaryTextFormat"/> value.
+    /// The switch reads every value it has no arm for as lowercase hexadecimal.
+    /// </param>
+    /// <param name="utf8Destination">The buffer that receives the UTF-8 bytes of the encoded text.</param>
+    /// <returns>The number of bytes written to <paramref name="utf8Destination"/>.</returns>
+    private static int EncodeUtf8(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        Span<byte> utf8Destination
+    )
+    {
+        switch (format)
+        {
+            case BinaryTextFormat.Base64:
+                var status = Base64.EncodeToUtf8(bytes, utf8Destination, out _, out var written);
+                Debug.Assert(status == OperationStatus.Done);
+                return written;
+
+            case BinaryTextFormat.Base64Url:
+            case BinaryTextFormat.Base64UrlStrict:
+                return Base64Url.EncodeToUtf8(bytes, utf8Destination);
+
+            case BinaryTextFormat.HexUpper:
+                var upperSuccess = Convert.TryToHexString(
+                    bytes,
+                    utf8Destination,
+                    out var upperWritten
+                );
+                Debug.Assert(upperSuccess);
+                return upperWritten;
+
+            default:
+                var lowerSuccess = Convert.TryToHexStringLower(
+                    bytes,
+                    utf8Destination,
+                    out var lowerWritten
+                );
+                Debug.Assert(lowerSuccess);
+                return lowerWritten;
+        }
+    }
+
+    /// <summary>
+    /// Copies UTF-8 text into a rented sensitive buffer of characters, widening each byte to a character.
+    /// </summary>
+    /// <param name="utf8Text">The UTF-8 bytes of the text.</param>
+    /// <param name="text">The span of the rented buffer that holds the characters.</param>
+    /// <returns>The owner of the rented buffer, which zeroes it when disposed.</returns>
+    private static IMemoryOwner<char> RentWidened(ReadOnlySpan<byte> utf8Text, out Span<char> text)
+    {
+        var owner = BufferFactory.Rent(utf8Text.Length, isSensitive: true, out text);
+        for (var i = 0; i < utf8Text.Length; i++)
+            text[i] = (char)utf8Text[i];
+        return owner;
     }
 }
