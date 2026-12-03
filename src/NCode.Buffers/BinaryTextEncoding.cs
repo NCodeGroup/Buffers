@@ -4,6 +4,7 @@
 using System.Buffers;
 using System.Buffers.Text;
 using System.Diagnostics;
+using System.Numerics;
 using System.Security.Cryptography;
 using JetBrains.Annotations;
 
@@ -73,6 +74,24 @@ public static class BinaryTextEncoding
     /// </summary>
     private static SearchValues<char> Base64UrlAlphabet { get; } =
         SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
+
+    /// <summary>
+    /// Gets the UTF-8 bytes that strict Base64url text may contain.
+    /// </summary>
+    private static SearchValues<byte> Base64UrlAlphabetUtf8 { get; } =
+        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"u8);
+
+    /// <summary>
+    /// Gets the characters that hexadecimal text may contain.
+    /// </summary>
+    private static SearchValues<char> HexDigits { get; } =
+        SearchValues.Create("0123456789ABCDEFabcdef");
+
+    /// <summary>
+    /// Gets the UTF-8 bytes that hexadecimal text may contain.
+    /// </summary>
+    private static SearchValues<byte> HexDigitsUtf8 { get; } =
+        SearchValues.Create("0123456789ABCDEFabcdef"u8);
 
     /// <summary>
     /// Decodes the text into a rented buffer that holds exactly the decoded bytes.
@@ -760,6 +779,60 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Determines whether the decoding methods accept the text in the given format.
+    /// </summary>
+    /// <param name="text">The text to check.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>
+    /// <see langword="true"/> when the decoding methods accept <paramref name="text"/> in <paramref name="format"/>;
+    /// otherwise, <see langword="false"/>.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The method reads the text once and allocates nothing. It throws nothing for invalid text.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// var isValid = BinaryTextEncoding.IsValid("-_8B", BinaryTextFormat.Base64UrlStrict);
+    /// </code>
+    /// </example>
+    public static bool IsValid(ReadOnlySpan<char> text, BinaryTextFormat format)
+    {
+        ValidateFormat(format);
+
+        return TryValidate(text, format, out _);
+    }
+
+    /// <summary>
+    /// Determines whether the decoding methods accept the UTF-8 text in the given format.
+    /// </summary>
+    /// <param name="utf8Text">The UTF-8 bytes of the text to check.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>
+    /// <see langword="true"/> when the decoding methods accept <paramref name="utf8Text"/> in
+    /// <paramref name="format"/>; otherwise, <see langword="false"/>.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The method reads the text once and allocates nothing. It throws nothing for invalid text.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// var isValid = BinaryTextEncoding.IsValidUtf8("-_8B"u8, BinaryTextFormat.Base64UrlStrict);
+    /// </code>
+    /// </example>
+    public static bool IsValidUtf8(ReadOnlySpan<byte> utf8Text, BinaryTextFormat format)
+    {
+        ValidateFormat(format);
+
+        return TryValidateUtf8(utf8Text, format, out _);
+    }
+
+    /// <summary>
     /// Throws when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, so that nothing is rented for it.
     /// </summary>
     /// <param name="format">The format to validate.</param>
@@ -772,6 +845,139 @@ public static class BinaryTextEncoding
                 format,
                 "The format is not a BinaryTextFormat value."
             );
+    }
+
+    /// <summary>
+    /// Determines whether the text is valid in the format, and how many bytes it decodes to.
+    /// </summary>
+    /// <param name="text">The text to check.</param>
+    /// <param name="format">
+    /// The text format, which is a defined <see cref="BinaryTextFormat"/> value.
+    /// The method reads every value it has no arm for as hexadecimal.
+    /// </param>
+    /// <param name="decodedLength">The number of bytes the text decodes to when it is valid.</param>
+    /// <returns><see langword="true"/> when the text is valid in the format; otherwise, <see langword="false"/>.</returns>
+    private static bool TryValidate(
+        ReadOnlySpan<char> text,
+        BinaryTextFormat format,
+        out int decodedLength
+    )
+    {
+        switch (format)
+        {
+            case BinaryTextFormat.Base64:
+                return TryValidateBase64(text, out decodedLength);
+
+            case BinaryTextFormat.Base64Url:
+                return Base64Url.IsValid(text, out decodedLength);
+
+            case BinaryTextFormat.Base64UrlStrict:
+                if (text.ContainsAnyExcept(Base64UrlAlphabet))
+                {
+                    decodedLength = 0;
+                    return false;
+                }
+                return Base64Url.IsValid(text, out decodedLength);
+
+            default:
+                decodedLength = text.Length / 2;
+                return text.Length % 2 == 0 && !text.ContainsAnyExcept(HexDigits);
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the UTF-8 text is valid in the format, and how many bytes it decodes to.
+    /// </summary>
+    /// <param name="utf8Text">The UTF-8 bytes of the text to check.</param>
+    /// <param name="format">
+    /// The text format, which is a defined <see cref="BinaryTextFormat"/> value.
+    /// The method reads every value it has no arm for as hexadecimal.
+    /// </param>
+    /// <param name="decodedLength">The number of bytes the text decodes to when it is valid.</param>
+    /// <returns><see langword="true"/> when the text is valid in the format; otherwise, <see langword="false"/>.</returns>
+    private static bool TryValidateUtf8(
+        ReadOnlySpan<byte> utf8Text,
+        BinaryTextFormat format,
+        out int decodedLength
+    )
+    {
+        switch (format)
+        {
+            case BinaryTextFormat.Base64:
+                return TryValidateBase64(utf8Text, out decodedLength);
+
+            case BinaryTextFormat.Base64Url:
+                return Base64Url.IsValid(utf8Text, out decodedLength);
+
+            case BinaryTextFormat.Base64UrlStrict:
+                if (utf8Text.ContainsAnyExcept(Base64UrlAlphabetUtf8))
+                {
+                    decodedLength = 0;
+                    return false;
+                }
+                return Base64Url.IsValid(utf8Text, out decodedLength);
+
+            default:
+                decodedLength = utf8Text.Length / 2;
+                return utf8Text.Length % 2 == 0 && !utf8Text.ContainsAnyExcept(HexDigitsUtf8);
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the text is valid Base64 by the rules of <see cref="Convert.TryFromBase64Chars"/>, and how many
+    /// bytes it decodes to.
+    /// </summary>
+    /// <typeparam name="T">The type of an element of the text, which is <see cref="char"/> or <see cref="byte"/>.</typeparam>
+    /// <param name="text">The text to check.</param>
+    /// <param name="decodedLength">The number of bytes the text decodes to when it is valid.</param>
+    /// <returns><see langword="true"/> when the text is valid Base64; otherwise, <see langword="false"/>.</returns>
+    private static bool TryValidateBase64<T>(ReadOnlySpan<T> text, out int decodedLength)
+        where T : unmanaged, IBinaryInteger<T>
+    {
+        var count = 0;
+        var padding = 0;
+
+        foreach (var element in text)
+        {
+            int c = int.CreateTruncating(element);
+            switch (c)
+            {
+                case ' ':
+                case '\t':
+                case '\r':
+                case '\n':
+                    continue;
+
+                case '=':
+                    padding++;
+                    count++;
+                    continue;
+            }
+
+            var isAlphabet =
+                c
+                is (>= 'A' and <= 'Z')
+                    or (>= 'a' and <= 'z')
+                    or (>= '0' and <= '9')
+                    or '+'
+                    or '/';
+            if (padding > 0 || !isAlphabet)
+            {
+                decodedLength = 0;
+                return false;
+            }
+
+            count++;
+        }
+
+        if (count % 4 != 0 || padding > 2)
+        {
+            decodedLength = 0;
+            return false;
+        }
+
+        decodedLength = count / 4 * 3 - padding;
+        return true;
     }
 
     /// <summary>
