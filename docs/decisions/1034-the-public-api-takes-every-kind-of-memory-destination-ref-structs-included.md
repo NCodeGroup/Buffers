@@ -1,6 +1,6 @@
 # 1034. The public API takes every kind of memory destination, ref structs included
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1035)
 - **Date:** 2026-11-29
 - **Deciders:** NCode Group
 
