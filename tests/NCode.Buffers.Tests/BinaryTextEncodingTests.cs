@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Buffers;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -170,6 +172,11 @@ public class BinaryTextEncodingTests
             return false;
         }
     }
+
+    private static int TooLongToEncode(BinaryTextFormat format) =>
+        format is BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower
+            ? (int.MaxValue / 2) + 1
+            : 1_610_612_734;
 
     private static ReadOnlySequence<T> CreateSequence<T>(params ReadOnlyMemory<T>[] segments)
     {
@@ -1200,6 +1207,24 @@ public class BinaryTextEncodingTests
         Assert.Equal<byte>(expected, actualBytes);
     }
 
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void RentEncoded_BytesTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            ref var noElement = ref Unsafe.NullRef<byte>();
+            var bytes = MemoryMarshal.CreateReadOnlySpan(ref noElement, tooLong);
+            BinaryTextEncoding.RentEncoded(bytes, format, isSensitive: false, out Memory<char> _);
+        });
+
+        Assert.Equal("bytes", exception.ParamName);
+    }
+
     #endregion
 
     #region WriteEncoded Tests
@@ -1538,6 +1563,45 @@ public class BinaryTextEncodingTests
         }
 
         Assert.NotNull(exception);
+        Assert.Equal(0, writer.WrittenCount);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void WriteEncoded_BytesTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+        var writer = new ArrayBufferWriter<char>();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            ref var noElement = ref Unsafe.NullRef<byte>();
+            var bytes = MemoryMarshal.CreateReadOnlySpan(ref noElement, tooLong);
+            BinaryTextEncoding.WriteEncoded(bytes, format, writer);
+        });
+
+        Assert.Equal("bytes", exception.ParamName);
+        Assert.Equal(0, writer.WrittenCount);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void WriteEncoded_SequenceTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+        var writer = new ArrayBufferWriter<char>();
+        var manager = new NoMemoryManager(tooLong);
+        var bytes = new ReadOnlySequence<byte>(manager.Memory);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteEncoded(bytes, format, isSensitive: false, writer)
+        );
+
+        Assert.Equal("bytes", exception.ParamName);
         Assert.Equal(0, writer.WrittenCount);
     }
 
@@ -1912,6 +1976,25 @@ public class BinaryTextEncodingTests
         Assert.Equal(-1, firstChanged);
     }
 
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryEncode_BytesTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+        var destination = new char[4];
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            ref var noElement = ref Unsafe.NullRef<byte>();
+            var bytes = MemoryMarshal.CreateReadOnlySpan(ref noElement, tooLong);
+            BinaryTextEncoding.TryEncode(bytes, format, destination, out _);
+        });
+
+        Assert.Equal("bytes", exception.ParamName);
+    }
+
     #endregion
 
     #region TryDecode Tests
@@ -2150,6 +2233,25 @@ public class BinaryTextEncodingTests
 
         Assert.Equal("format", exception.ParamName);
         Assert.Equal(-1, firstChanged);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryEncodeUtf8_BytesTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+        var destination = new byte[4];
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            ref var noElement = ref Unsafe.NullRef<byte>();
+            var bytes = MemoryMarshal.CreateReadOnlySpan(ref noElement, tooLong);
+            BinaryTextEncoding.TryEncodeUtf8(bytes, format, destination, out _);
+        });
+
+        Assert.Equal("bytes", exception.ParamName);
     }
 
     #endregion
@@ -2491,6 +2593,26 @@ public class BinaryTextEncodingTests
         Assert.Equal(0, writer.GetSpanCount);
     }
 
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void WriteEncodedUtf8_BytesTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+        var writer = new ArrayBufferWriter<byte>();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            ref var noElement = ref Unsafe.NullRef<byte>();
+            var bytes = MemoryMarshal.CreateReadOnlySpan(ref noElement, tooLong);
+            BinaryTextEncoding.WriteEncodedUtf8(bytes, format, writer);
+        });
+
+        Assert.Equal("bytes", exception.ParamName);
+        Assert.Equal(0, writer.WrittenCount);
+    }
+
     #endregion
 
     #region WriteDecodedUtf8 Tests
@@ -2703,6 +2825,24 @@ public class BinaryTextEncodingTests
         Assert.Equal("format", exception.ParamName);
     }
 
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void EncodeToString_BytesTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            ref var noElement = ref Unsafe.NullRef<byte>();
+            var bytes = MemoryMarshal.CreateReadOnlySpan(ref noElement, tooLong);
+            BinaryTextEncoding.EncodeToString(bytes, format);
+        });
+
+        Assert.Equal("bytes", exception.ParamName);
+    }
+
     #endregion
 
     #region DecodeToArray Tests
@@ -2828,5 +2968,20 @@ public class BinaryTextEncodingTests
             GetSpanCount++;
             return _inner.GetSpan(sizeHint);
         }
+    }
+
+    private sealed class NoMemoryManager(int length) : MemoryManager<byte>
+    {
+        public override Span<byte> GetSpan()
+        {
+            ref var noElement = ref Unsafe.NullRef<byte>();
+            return MemoryMarshal.CreateSpan(ref noElement, length);
+        }
+
+        public override MemoryHandle Pin(int elementIndex = 0) => throw new NotSupportedException();
+
+        public override void Unpin() => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing) { }
     }
 }

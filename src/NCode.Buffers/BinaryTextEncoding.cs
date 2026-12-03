@@ -203,7 +203,10 @@ public static class BinaryTextEncoding
     /// An <see cref="IMemoryOwner{T}"/> that manages the lifetime of the rented buffer.
     /// Dispose this owner to return the buffer to the pool.
     /// </returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
+    /// </exception>
     /// <example>
     /// <code>
     /// var key = SHA256.HashData("data"u8);
@@ -240,7 +243,10 @@ public static class BinaryTextEncoding
     /// An <see cref="IMemoryOwner{T}"/> that manages the lifetime of the rented buffer.
     /// Dispose this owner to return the buffer to the pool.
     /// </returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
+    /// </exception>
     /// <example>
     /// <code>
     /// var key = SHA256.HashData("data"u8);
@@ -256,6 +262,8 @@ public static class BinaryTextEncoding
     )
     {
         ValidateFormat(format);
+        var maxByteCount = GetMaxEncodableByteCount(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
 
         var length = GetEncodedLengthCore(bytes.Length, format);
         var owner = BufferFactory.Rent(length, isSensitive, out text);
@@ -487,7 +495,8 @@ public static class BinaryTextEncoding
     /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// </exception>
     /// <remarks>
     /// The writer is asked once for a span of the encoded length, and advanced once.
@@ -527,7 +536,8 @@ public static class BinaryTextEncoding
     /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// </exception>
     /// <remarks>
     /// The writer is asked once for a span of the encoded length, and advanced once.
@@ -557,6 +567,8 @@ public static class BinaryTextEncoding
         }
 
         ValidateFormat(format);
+        var maxByteCount = GetMaxEncodableByteCount(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
 
         return EncodeTo(bytes, format, ref writer);
     }
@@ -576,7 +588,8 @@ public static class BinaryTextEncoding
     /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// </exception>
     /// <exception cref="OverflowException">
     /// Thrown when <paramref name="bytes"/> has more than one segment and is longer than <see cref="int.MaxValue"/>
@@ -625,7 +638,8 @@ public static class BinaryTextEncoding
     /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// </exception>
     /// <exception cref="OverflowException">
     /// Thrown when <paramref name="bytes"/> has more than one segment and is longer than <see cref="int.MaxValue"/>
@@ -660,6 +674,8 @@ public static class BinaryTextEncoding
         }
 
         ValidateFormat(format);
+        long maxByteCount = GetMaxEncodableByteCount(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
 
         using var lease = bytes.GetSpanLease(isSensitive);
         return EncodeTo(lease.Span, format, ref writer);
@@ -687,12 +703,8 @@ public static class BinaryTextEncoding
     {
         ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
         ValidateFormat(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(
-            byteCount,
-            format is BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower
-                ? MaxHexByteCount
-                : MaxBase64ByteCount
-        );
+        var maxByteCount = GetMaxEncodableByteCount(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(byteCount, maxByteCount);
 
         return GetEncodedLengthCore(byteCount, format);
     }
@@ -848,7 +860,8 @@ public static class BinaryTextEncoding
     /// <see langword="false"/>, and <paramref name="destination"/> is left as it was.
     /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// <paramref name="destination"/> is left as it was.
     /// </exception>
     /// <example>
@@ -865,6 +878,8 @@ public static class BinaryTextEncoding
     )
     {
         ValidateFormat(format);
+        var maxByteCount = GetMaxEncodableByteCount(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
 
         var length = GetEncodedLengthCore(bytes.Length, format);
         if (destination.Length < length)
@@ -947,7 +962,8 @@ public static class BinaryTextEncoding
     /// <see langword="false"/>, and <paramref name="utf8Destination"/> is left as it was.
     /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// <paramref name="utf8Destination"/> is left as it was.
     /// </exception>
     /// <example>
@@ -964,6 +980,8 @@ public static class BinaryTextEncoding
     )
     {
         ValidateFormat(format);
+        var maxByteCount = GetMaxEncodableByteCount(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
 
         var length = GetEncodedLengthCore(bytes.Length, format);
         if (utf8Destination.Length < length)
@@ -1044,7 +1062,8 @@ public static class BinaryTextEncoding
     /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// </exception>
     /// <remarks>
     /// The writer is asked once for a span of the encoded length, and advanced once.
@@ -1083,7 +1102,8 @@ public static class BinaryTextEncoding
     /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// </exception>
     /// <remarks>
     /// The writer is asked once for a span of the encoded length, and advanced once.
@@ -1112,6 +1132,8 @@ public static class BinaryTextEncoding
         }
 
         ValidateFormat(format);
+        var maxByteCount = GetMaxEncodableByteCount(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
 
         return EncodeUtf8To(bytes, format, ref writer);
     }
@@ -1219,7 +1241,8 @@ public static class BinaryTextEncoding
     /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
     /// <returns>The encoded text.</returns>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
+    /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// </exception>
     /// <remarks>
     /// Nothing zeroes the returned string, so use the method only for a public value, such as a thumbprint, a hash
@@ -1233,6 +1256,8 @@ public static class BinaryTextEncoding
     public static string EncodeToString(ReadOnlySpan<byte> bytes, BinaryTextFormat format)
     {
         ValidateFormat(format);
+        var maxByteCount = GetMaxEncodableByteCount(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
 
         return format switch
         {
@@ -1658,6 +1683,16 @@ public static class BinaryTextEncoding
                 Base64Url.GetEncodedLength(byteLength),
             _ => checked(byteLength * 2),
         };
+
+    /// <summary>
+    /// Gets the largest number of bytes whose text in the format fits in <see cref="int.MaxValue"/> characters.
+    /// </summary>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>The largest byte count the format can encode.</returns>
+    private static int GetMaxEncodableByteCount(BinaryTextFormat format) =>
+        format is BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower
+            ? MaxHexByteCount
+            : MaxBase64ByteCount;
 
     /// <summary>
     /// Encodes the bytes into <paramref name="destination"/>.
