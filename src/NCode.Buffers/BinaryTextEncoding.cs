@@ -1034,6 +1034,185 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Encodes the bytes as UTF-8 text in the format, and writes the text to the writer.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <param name="writer">The writer that receives the encoded UTF-8 text.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the encoded length, and advanced once.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+    /// var count = BinaryTextEncoding.WriteEncodedUtf8(SHA256.HashData("data"u8), BinaryTextFormat.Base64Url, writer);
+    /// </code>
+    /// </example>
+    public static int WriteEncodedUtf8(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        IBufferWriter<byte> writer
+    )
+    {
+        return WriteEncodedUtf8(bytes, format, ref writer);
+    }
+
+    /// <summary>
+    /// Encodes the bytes as UTF-8 text in the format, and writes the text to the writer.
+    /// </summary>
+    /// <typeparam name="TWriter">
+    /// The type of the writer, which may be a ref struct such as <see cref="FixedSpanBufferWriter{T}"/>
+    /// or a mutable struct.
+    /// </typeparam>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <param name="writer">
+    /// The writer that receives the encoded UTF-8 text, passed by reference so a struct writer keeps its position.
+    /// </param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the encoded length, and advanced once.
+    /// A writer that can't hand out a span long enough, such as a <see cref="FixedSpanBufferWriter{T}"/>
+    /// with too little free capacity, throws its own exception before anything is written.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; buffer = stackalloc byte[64];
+    /// var writer = buffer.GetFixedBufferWriter();
+    /// var count = BinaryTextEncoding.WriteEncodedUtf8(SHA256.HashData("data"u8), BinaryTextFormat.HexLower, ref writer);
+    /// </code>
+    /// </example>
+    public static int WriteEncodedUtf8<TWriter>(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
+
+        ValidateFormat(format);
+
+        return EncodeUtf8To(bytes, format, ref writer);
+    }
+
+    /// <summary>
+    /// Decodes the UTF-8 text in the format, and writes the bytes to the writer.
+    /// The text is copied into a rented buffer of characters, which is zeroed when it is returned.
+    /// </summary>
+    /// <param name="utf8Text">The UTF-8 bytes of the text to decode.</param>
+    /// <param name="format">The text format of <paramref name="utf8Text"/>.</param>
+    /// <param name="writer">The writer that receives the decoded bytes.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="utf8Text"/> is not valid in the given format.
+    /// The writer is not advanced, and the span it handed out is zeroed first.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the largest length the text can decode to, and advanced once.
+    /// Hexadecimal decoding accepts both uppercase and lowercase digits for either hexadecimal format.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var writer = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+    /// var count = BinaryTextEncoding.WriteDecodedUtf8("-_8B"u8, BinaryTextFormat.Base64UrlStrict, writer);
+    /// </code>
+    /// </example>
+    public static int WriteDecodedUtf8(
+        ReadOnlySpan<byte> utf8Text,
+        BinaryTextFormat format,
+        IBufferWriter<byte> writer
+    )
+    {
+        return WriteDecodedUtf8(utf8Text, format, ref writer);
+    }
+
+    /// <summary>
+    /// Decodes the UTF-8 text in the format, and writes the bytes to the writer.
+    /// The text is copied into a rented buffer of characters, which is zeroed when it is returned.
+    /// </summary>
+    /// <typeparam name="TWriter">
+    /// The type of the writer, which may be a ref struct such as <see cref="FixedSpanBufferWriter{T}"/>
+    /// or a mutable struct.
+    /// </typeparam>
+    /// <param name="utf8Text">The UTF-8 bytes of the text to decode.</param>
+    /// <param name="format">The text format of <paramref name="utf8Text"/>.</param>
+    /// <param name="writer">
+    /// The writer that receives the decoded bytes, passed by reference so a struct writer keeps its position.
+    /// </param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>, which it is advanced by.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// Thrown when <paramref name="writer"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="utf8Text"/> is not valid in the given format.
+    /// The writer is not advanced, and the span it handed out is zeroed first.
+    /// </exception>
+    /// <remarks>
+    /// The writer is asked once for a span of the largest length the text can decode to, and advanced once.
+    /// A writer that can't hand out a span long enough, such as a <see cref="FixedSpanBufferWriter{T}"/>
+    /// with too little free capacity, throws its own exception before anything is decoded.
+    /// Hexadecimal decoding accepts both uppercase and lowercase digits for either hexadecimal format.
+    /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
+    /// created with <c>isSensitive: true</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; buffer = stackalloc byte[16];
+    /// var writer = buffer.GetFixedBufferWriter();
+    /// var count = BinaryTextEncoding.WriteDecodedUtf8("FBFF01"u8, BinaryTextFormat.HexUpper, ref writer);
+    /// </code>
+    /// </example>
+    public static int WriteDecodedUtf8<TWriter>(
+        ReadOnlySpan<byte> utf8Text,
+        BinaryTextFormat format,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        if (writer is null)
+        {
+            throw new ArgumentNullException(nameof(writer));
+        }
+
+        ValidateFormat(format);
+
+        using var owner = RentWidened(utf8Text, out var text);
+        return DecodeTo(text, format, ref writer);
+    }
+
+    /// <summary>
     /// Throws when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, so that nothing is rented for it.
     /// </summary>
     /// <param name="format">The format to validate.</param>
@@ -1254,6 +1433,29 @@ public static class BinaryTextEncoding
         var length = GetEncodedLengthCore(bytes.Length, format);
         var destination = writer.GetSpan(length)[..length];
         var written = Encode(bytes, format, destination);
+        writer.Advance(written);
+        return written;
+    }
+
+    /// <summary>
+    /// Encodes the bytes as UTF-8 text into a span that <paramref name="writer"/> hands out, and advances the writer
+    /// by the encoded length.
+    /// </summary>
+    /// <typeparam name="TWriter">The type of the writer, which may be a ref struct.</typeparam>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="writer">The writer that receives the encoded UTF-8 text.</param>
+    /// <returns>The number of bytes written to <paramref name="writer"/>.</returns>
+    private static int EncodeUtf8To<TWriter>(
+        ReadOnlySpan<byte> bytes,
+        BinaryTextFormat format,
+        ref TWriter writer
+    )
+        where TWriter : IBufferWriter<byte>, allows ref struct
+    {
+        var length = GetEncodedLengthCore(bytes.Length, format);
+        var destination = writer.GetSpan(length)[..length];
+        var written = EncodeUtf8(bytes, format, destination);
         writer.Advance(written);
         return written;
     }
