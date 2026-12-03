@@ -97,3 +97,4 @@ override in `AGENTS.md`.
 | [ADR-1032](1032-the-site-samples-run-one-at-a-time.md) | The site samples run one at a time (amends 1010) | Accepted |
 | [ADR-1033](1033-binary-text-helpers-write-to-a-callers-buffer-writer.md) | Binary text helpers write to a caller's buffer writer (amends 1027) | Accepted |
 | [ADR-1034](1034-the-public-api-takes-every-kind-of-memory-destination-ref-structs-included.md) | The public API takes every kind of memory destination, ref structs included | Accepted |
+| [ADR-1035](1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md) | Binary text helpers cover spans, UTF-8 text, validation, sizing, and strings and arrays for public values (amends 1027 and 1034) | Accepted |
