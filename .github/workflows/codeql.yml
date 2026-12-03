@@ -16,8 +16,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
   # No merge_group: GitHub doesn't apply the code-scanning rule to a merge queue group, and CodeQL isn't a required
-  # check, so the queue merges and deletes its gh-readonly-queue ref before the analysis uploads, failing the run on
-  # the merge commit (NCodeGroup/project-template#764). The push run analyzes that merge commit.
+  # check, so the queue can delete its ref before the analysis uploads. The push run analyzes the merge commit.
   schedule:
     - cron: '41 4 * * 3'
   workflow_dispatch:
