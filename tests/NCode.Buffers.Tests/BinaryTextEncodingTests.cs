@@ -2050,6 +2050,281 @@ public class BinaryTextEncodingTests
 
     #endregion
 
+    #region TryEncodeUtf8 Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryEncodeUtf8_EveryLengthUpTo256_WritesWhatRentEncodedReturns(
+        BinaryTextFormat format
+    )
+    {
+        for (var length = 0; length <= 256; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            using var owner = BinaryTextEncoding.RentEncoded(
+                bytes,
+                format,
+                isSensitive: false,
+                out Span<char> expected
+            );
+            var destination = new byte[expected.Length];
+            destination.AsSpan().Fill(0xEE);
+
+            var result = BinaryTextEncoding.TryEncodeUtf8(
+                bytes,
+                format,
+                destination,
+                out var bytesWritten
+            );
+
+            Assert.True(result);
+            Assert.Equal(expected.Length, bytesWritten);
+            Assert.Equal(
+                expected.ToString(),
+                Encoding.ASCII.GetString(destination[..bytesWritten])
+            );
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryEncodeUtf8_DestinationOneShort_ReturnsFalseAndWritesNothing(
+        BinaryTextFormat format
+    )
+    {
+        for (var length = 1; length <= 64; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            var encodedLength = BinaryTextEncoding.GetEncodedLength(length, format);
+            var destination = new byte[encodedLength - 1];
+            destination.AsSpan().Fill(0xEE);
+
+            var result = BinaryTextEncoding.TryEncodeUtf8(
+                bytes,
+                format,
+                destination,
+                out var bytesWritten
+            );
+
+            Assert.False(result);
+            Assert.Equal(0, bytesWritten);
+            Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+        }
+    }
+
+    [Fact]
+    public void TryEncodeUtf8_UndefinedFormat_ThrowsBeforeWriting()
+    {
+        var destination = new byte[16];
+        destination.AsSpan().Fill(0xEE);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryEncodeUtf8(
+                new byte[] { 1, 2, 3 },
+                (BinaryTextFormat)42,
+                destination,
+                out _
+            )
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+    }
+
+    #endregion
+
+    #region TryDecodeUtf8 Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryDecodeUtf8_EveryLengthUpTo256_WritesWhatRentDecodedReturns(
+        BinaryTextFormat format
+    )
+    {
+        for (var length = 0; length <= 256; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            using var encoded = BinaryTextEncoding.RentEncoded(
+                bytes,
+                format,
+                isSensitive: false,
+                out Span<char> text
+            );
+            var utf8Text = Encoding.UTF8.GetBytes(text.ToString());
+            var destination = new byte[length];
+            destination.AsSpan().Fill(0xEE);
+
+            var result = BinaryTextEncoding.TryDecodeUtf8(
+                utf8Text,
+                format,
+                destination,
+                out var written
+            );
+
+            Assert.True(result);
+            Assert.Equal(length, written);
+            Assert.Equal(bytes, destination);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryDecodeUtf8_EveryTextUpToFourCharacters_MatchesRentDecoded(
+        BinaryTextFormat format
+    )
+    {
+        foreach (var text in TextsUpToFourCharacters())
+        {
+            var utf8Text = Encoding.UTF8.GetBytes(text);
+            var accepts = RentDecodedAccepts(text, format);
+            if (!accepts)
+            {
+                Assert.Throws<FormatException>(() =>
+                    BinaryTextEncoding.TryDecodeUtf8(utf8Text, format, new byte[4], out _)
+                );
+                continue;
+            }
+
+            using var owner = BinaryTextEncoding.RentDecoded(
+                text,
+                format,
+                isSensitive: false,
+                out Span<byte> expected
+            );
+            var destination = new byte[expected.Length];
+            destination.AsSpan().Fill(0xEE);
+
+            var result = BinaryTextEncoding.TryDecodeUtf8(
+                utf8Text,
+                format,
+                destination,
+                out var written
+            );
+
+            Assert.True(result, text);
+            Assert.True(written == expected.Length, text);
+            Assert.True(expected.SequenceEqual(destination), text);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(LenientTexts))]
+    public void TryDecodeUtf8_LenientText_WritesWhatRentDecodedReturns(
+        string text,
+        BinaryTextFormat format
+    )
+    {
+        using var owner = BinaryTextEncoding.RentDecoded(
+            text,
+            format,
+            isSensitive: false,
+            out Span<byte> expected
+        );
+        var utf8Text = Encoding.UTF8.GetBytes(text);
+        var destination = new byte[expected.Length];
+        destination.AsSpan().Fill(0xEE);
+
+        var result = BinaryTextEncoding.TryDecodeUtf8(
+            utf8Text,
+            format,
+            destination,
+            out var written
+        );
+
+        Assert.True(result);
+        Assert.Equal(expected.Length, written);
+        Assert.True(expected.SequenceEqual(destination));
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryDecodeUtf8_DestinationOneShort_ReturnsFalseAndWritesNothing(
+        BinaryTextFormat format
+    )
+    {
+        for (var length = 1; length <= 64; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            using var encoded = BinaryTextEncoding.RentEncoded(
+                bytes,
+                format,
+                isSensitive: false,
+                out Span<char> text
+            );
+            var utf8Text = Encoding.UTF8.GetBytes(text.ToString());
+            var destination = new byte[length - 1];
+            destination.AsSpan().Fill(0xEE);
+
+            var result = BinaryTextEncoding.TryDecodeUtf8(
+                utf8Text,
+                format,
+                destination,
+                out var written
+            );
+
+            Assert.False(result);
+            Assert.Equal(0, written);
+            Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidTextsAndMessages))]
+    public void TryDecodeUtf8_InvalidText_ThrowsTheFormatsMessageAndZeroesTheDestination(
+        string text,
+        BinaryTextFormat format,
+        string expectedMessage
+    )
+    {
+        var utf8Text = Encoding.UTF8.GetBytes(text);
+        var destination = new byte[64];
+        destination.AsSpan().Fill(0xEE);
+
+        var exception = Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.TryDecodeUtf8(utf8Text, format, destination, out _)
+        );
+
+        Assert.Equal(expectedMessage, exception.Message);
+        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0));
+    }
+
+    [Fact]
+    public void TryDecodeUtf8_UndefinedFormat_ThrowsBeforeWriting()
+    {
+        var destination = new byte[16];
+        destination.AsSpan().Fill(0xEE);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryDecodeUtf8("AAAA"u8, (BinaryTextFormat)42, destination, out _)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+    }
+
+    [Fact]
+    public void TryDecodeUtf8_ValidText_ReturnsTheZeroedRental()
+    {
+        SecureMemoryPool<char>.Shared.MemoryQueue.Clear();
+        var destination = new byte[3];
+
+        var result = BinaryTextEncoding.TryDecodeUtf8(
+            "-_8B"u8,
+            BinaryTextFormat.Base64UrlStrict,
+            destination,
+            out _
+        );
+
+        Assert.True(result);
+        var isReturned = SecureMemoryPool<char>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<char> pageChars = page;
+        Assert.Equal(-1, pageChars.IndexOfAnyExcept('\0'));
+    }
+
+    #endregion
+
     private struct ArrayStructWriter<T>(T[] buffer) : IBufferWriter<T>
     {
         public int WrittenCount { get; private set; }
