@@ -28,6 +28,20 @@ public class BinaryTextEncodingTests
         }
     }
 
+    public static TheoryData<BinaryTextFormat> Formats
+    {
+        get
+        {
+            var data = new TheoryData<BinaryTextFormat>();
+            foreach (var format in Enum.GetValues<BinaryTextFormat>())
+            {
+                data.Add(format);
+            }
+
+            return data;
+        }
+    }
+
     private static (
         string Text,
         BinaryTextFormat Format,
@@ -1455,6 +1469,222 @@ public class BinaryTextEncodingTests
 
         Assert.NotNull(exception);
         Assert.Equal(0, writer.WrittenCount);
+    }
+
+    #endregion
+
+    #region GetEncodedLength Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void GetEncodedLength_EveryCountUpTo256_EqualsRentEncodedsLength(BinaryTextFormat format)
+    {
+        for (var count = 0; count <= 256; count++)
+        {
+            using var owner = BinaryTextEncoding.RentEncoded(
+                new byte[count],
+                format,
+                isSensitive: false,
+                out Span<char> text
+            );
+
+            var actual = BinaryTextEncoding.GetEncodedLength(count, format);
+
+            Assert.Equal(text.Length, actual);
+        }
+    }
+
+    [Theory]
+    [InlineData(BinaryTextFormat.Base64, 1_610_612_733, 2_147_483_644)]
+    [InlineData(BinaryTextFormat.Base64UrlStrict, 1_610_612_733, 2_147_483_644)]
+    [InlineData(BinaryTextFormat.HexLower, 1_073_741_823, 2_147_483_646)]
+    public void GetEncodedLength_LargestCount_ReturnsTheLength(
+        BinaryTextFormat format,
+        int byteCount,
+        int expected
+    )
+    {
+        var actual = BinaryTextEncoding.GetEncodedLength(byteCount, format);
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Theory]
+    [InlineData(BinaryTextFormat.Base64, 1_610_612_734)]
+    [InlineData(BinaryTextFormat.Base64Url, 1_610_612_734)]
+    [InlineData(BinaryTextFormat.HexUpper, 1_073_741_824)]
+    public void GetEncodedLength_CountWhoseTextPassesIntMaxValue_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format,
+        int byteCount
+    )
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.GetEncodedLength(byteCount, format)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    [Fact]
+    public void GetEncodedLength_NegativeCount_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.GetEncodedLength(-1, BinaryTextFormat.Base64)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    [Fact]
+    public void GetEncodedLength_UndefinedFormat_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.GetEncodedLength(3, (BinaryTextFormat)42)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+    }
+
+    #endregion
+
+    #region GetMaxDecodedLength Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void GetMaxDecodedLength_EveryTextUpTo256Bytes_IsAtLeastTheDecodedLength(
+        BinaryTextFormat format
+    )
+    {
+        for (var count = 0; count <= 256; count++)
+        {
+            using var encodedOwner = BinaryTextEncoding.RentEncoded(
+                RandomNumberGenerator.GetBytes(count),
+                format,
+                isSensitive: false,
+                out Span<char> text
+            );
+            using var decodedOwner = BinaryTextEncoding.RentDecoded(
+                text,
+                format,
+                isSensitive: false,
+                out Span<byte> decoded
+            );
+
+            var actual = BinaryTextEncoding.GetMaxDecodedLength(text.Length, format);
+
+            Assert.True(actual >= decoded.Length);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void GetMaxDecodedLength_IntMaxValue_ReturnsAPositiveLength(BinaryTextFormat format)
+    {
+        var actual = BinaryTextEncoding.GetMaxDecodedLength(int.MaxValue, format);
+
+        Assert.True(actual > 0);
+    }
+
+    [Fact]
+    public void GetMaxDecodedLength_NegativeLength_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.GetMaxDecodedLength(-1, BinaryTextFormat.Base64)
+        );
+
+        Assert.Equal("textLength", exception.ParamName);
+    }
+
+    [Fact]
+    public void GetMaxDecodedLength_UndefinedFormat_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.GetMaxDecodedLength(4, (BinaryTextFormat)42)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+    }
+
+    #endregion
+
+    #region GetDecodedLength Tests
+
+    [Theory]
+    [InlineData(BinaryTextFormat.Base64UrlStrict)]
+    [InlineData(BinaryTextFormat.HexUpper)]
+    [InlineData(BinaryTextFormat.HexLower)]
+    public void GetDecodedLength_EveryStrictOrHexTextUpTo256Bytes_EqualsTheByteCount(
+        BinaryTextFormat format
+    )
+    {
+        for (var count = 0; count <= 256; count++)
+        {
+            var textLength = BinaryTextEncoding.GetEncodedLength(count, format);
+
+            var actual = BinaryTextEncoding.GetDecodedLength(textLength, format);
+
+            Assert.Equal(count, actual);
+        }
+    }
+
+    [Theory]
+    [InlineData(
+        BinaryTextFormat.Base64UrlStrict,
+        1,
+        BinaryTextEncoding.StrictBase64UrlLengthMessage
+    )]
+    [InlineData(
+        BinaryTextFormat.Base64UrlStrict,
+        5,
+        BinaryTextEncoding.StrictBase64UrlLengthMessage
+    )]
+    [InlineData(BinaryTextFormat.HexUpper, 3, BinaryTextEncoding.InvalidHexMessage)]
+    [InlineData(BinaryTextFormat.HexLower, 1, BinaryTextEncoding.InvalidHexMessage)]
+    public void GetDecodedLength_LengthNoTextHas_ThrowsFormatException(
+        BinaryTextFormat format,
+        int textLength,
+        string message
+    )
+    {
+        var exception = Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.GetDecodedLength(textLength, format)
+        );
+
+        Assert.Equal(message, exception.Message);
+    }
+
+    [Theory]
+    [InlineData(BinaryTextFormat.Base64)]
+    [InlineData(BinaryTextFormat.Base64Url)]
+    public void GetDecodedLength_PaddedOrSpacedFormat_ThrowsArgumentException(
+        BinaryTextFormat format
+    )
+    {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            BinaryTextEncoding.GetDecodedLength(4, format)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+    }
+
+    [Fact]
+    public void GetDecodedLength_NegativeLength_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.GetDecodedLength(-1, BinaryTextFormat.HexUpper)
+        );
+
+        Assert.Equal("textLength", exception.ParamName);
+    }
+
+    [Fact]
+    public void GetDecodedLength_UndefinedFormat_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.GetDecodedLength(4, (BinaryTextFormat)42)
+        );
+
+        Assert.Equal("format", exception.ParamName);
     }
 
     #endregion
