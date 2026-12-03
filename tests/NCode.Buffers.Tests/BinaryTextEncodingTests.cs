@@ -133,7 +133,7 @@ public class BinaryTextEncodingTests
     {
         const string characters = "ABQw+/-_= \n\u00e9";
 
-        var texts = new List<string> { string.Empty };
+        List<string> texts = [string.Empty];
         var lengthStart = 0;
         for (var length = 1; length <= 4; length++)
         {
@@ -1627,8 +1627,9 @@ public class BinaryTextEncodingTests
     {
         for (var count = 0; count <= 256; count++)
         {
+            var bytes = RandomNumberGenerator.GetBytes(count);
             using var encodedOwner = BinaryTextEncoding.RentEncoded(
-                RandomNumberGenerator.GetBytes(count),
+                bytes,
                 format,
                 isSensitive: false,
                 out Span<char> text
@@ -1770,12 +1771,13 @@ public class BinaryTextEncodingTests
         foreach (var text in TextsUpToFourCharacters())
         {
             var accepts = RentDecodedAccepts(text, format);
+            var utf8Text = Encoding.UTF8.GetBytes(text);
 
-            Assert.True(BinaryTextEncoding.IsValid(text, format) == accepts, text);
-            Assert.True(
-                BinaryTextEncoding.IsValidUtf8(Encoding.UTF8.GetBytes(text), format) == accepts,
-                text
-            );
+            var isValid = BinaryTextEncoding.IsValid(text, format);
+            var isValidUtf8 = BinaryTextEncoding.IsValidUtf8(utf8Text, format);
+
+            Assert.True(isValid == accepts, text);
+            Assert.True(isValidUtf8 == accepts, text);
         }
     }
 
@@ -1783,16 +1785,26 @@ public class BinaryTextEncodingTests
     [MemberData(nameof(InvalidTexts))]
     public void IsValid_InvalidText_ReturnsFalse(string text, BinaryTextFormat format)
     {
-        Assert.False(BinaryTextEncoding.IsValid(text, format));
-        Assert.False(BinaryTextEncoding.IsValidUtf8(Encoding.UTF8.GetBytes(text), format));
+        var utf8Text = Encoding.UTF8.GetBytes(text);
+
+        var isValid = BinaryTextEncoding.IsValid(text, format);
+        var isValidUtf8 = BinaryTextEncoding.IsValidUtf8(utf8Text, format);
+
+        Assert.False(isValid);
+        Assert.False(isValidUtf8);
     }
 
     [Theory]
     [MemberData(nameof(LenientTexts))]
     public void IsValid_LenientText_ReturnsTrue(string text, BinaryTextFormat format)
     {
-        Assert.True(BinaryTextEncoding.IsValid(text, format));
-        Assert.True(BinaryTextEncoding.IsValidUtf8(Encoding.UTF8.GetBytes(text), format));
+        var utf8Text = Encoding.UTF8.GetBytes(text);
+
+        var isValid = BinaryTextEncoding.IsValid(text, format);
+        var isValidUtf8 = BinaryTextEncoding.IsValidUtf8(utf8Text, format);
+
+        Assert.True(isValid);
+        Assert.True(isValidUtf8);
     }
 
     [Fact]
@@ -1812,8 +1824,10 @@ public class BinaryTextEncodingTests
     [Fact]
     public void IsValidUtf8_UndefinedFormat_ThrowsArgumentOutOfRangeException()
     {
+        var utf8Text = "AAAA"u8.ToArray();
+
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            BinaryTextEncoding.IsValidUtf8("AAAA"u8.ToArray(), (BinaryTextFormat)42)
+            BinaryTextEncoding.IsValidUtf8(utf8Text, (BinaryTextFormat)42)
         );
 
         Assert.Equal("format", exception.ParamName);
@@ -1846,9 +1860,12 @@ public class BinaryTextEncodingTests
                 out var charsWritten
             );
 
+            var expectedText = expected.ToString();
+            var actualText = new string(destination);
+
             Assert.True(result);
             Assert.Equal(expected.Length, charsWritten);
-            Assert.Equal(expected.ToString(), new string(destination));
+            Assert.Equal(expectedText, actualText);
         }
     }
 
@@ -1870,9 +1887,11 @@ public class BinaryTextEncodingTests
                 out var charsWritten
             );
 
+            var firstChanged = destination.AsSpan().IndexOfAnyExcept('x');
+
             Assert.False(result);
             Assert.Equal(0, charsWritten);
-            Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept('x'));
+            Assert.Equal(-1, firstChanged);
         }
     }
 
@@ -1881,18 +1900,16 @@ public class BinaryTextEncodingTests
     {
         var destination = new char[16];
         destination.AsSpan().Fill('x');
+        byte[] bytes = [1, 2, 3];
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            BinaryTextEncoding.TryEncode(
-                new byte[] { 1, 2, 3 },
-                (BinaryTextFormat)42,
-                destination,
-                out _
-            )
+            BinaryTextEncoding.TryEncode(bytes, (BinaryTextFormat)42, destination, out _)
         );
 
+        var firstChanged = destination.AsSpan().IndexOfAnyExcept('x');
+
         Assert.Equal("format", exception.ParamName);
-        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept('x'));
+        Assert.Equal(-1, firstChanged);
     }
 
     #endregion
@@ -1948,10 +1965,11 @@ public class BinaryTextEncodingTests
             destination.AsSpan().Fill(0xEE);
 
             var result = BinaryTextEncoding.TryDecode(text, format, destination, out var written);
+            var isEqual = expected.SequenceEqual(destination);
 
             Assert.True(result, text);
             Assert.True(written == expected.Length, text);
-            Assert.True(expected.SequenceEqual(destination), text);
+            Assert.True(isEqual, text);
         }
     }
 
@@ -1972,10 +1990,11 @@ public class BinaryTextEncodingTests
         destination.AsSpan().Fill(0xEE);
 
         var result = BinaryTextEncoding.TryDecode(text, format, destination, out var written);
+        var isEqual = expected.SequenceEqual(destination);
 
         Assert.True(result);
         Assert.Equal(expected.Length, written);
-        Assert.True(expected.SequenceEqual(destination));
+        Assert.True(isEqual);
     }
 
     [Theory]
@@ -1995,10 +2014,11 @@ public class BinaryTextEncodingTests
             destination.AsSpan().Fill(0xEE);
 
             var result = BinaryTextEncoding.TryDecode(text, format, destination, out var written);
+            var firstChanged = destination.AsSpan().IndexOfAnyExcept((byte)0xEE);
 
             Assert.False(result);
             Assert.Equal(0, written);
-            Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+            Assert.Equal(-1, firstChanged);
         }
     }
 
@@ -2017,20 +2037,19 @@ public class BinaryTextEncodingTests
             BinaryTextEncoding.TryDecode(text, format, destination, out _)
         );
 
+        var firstNonZero = destination.AsSpan().IndexOfAnyExcept((byte)0);
+
         Assert.Equal(expectedMessage, exception.Message);
-        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0));
+        Assert.Equal(-1, firstNonZero);
     }
 
     [Fact]
     public void TryDecode_InvalidTextAndShortDestination_ThrowsFormatException()
     {
+        byte[] destination = [];
+
         Assert.Throws<FormatException>(() =>
-            BinaryTextEncoding.TryDecode(
-                "-_8*",
-                BinaryTextFormat.Base64Url,
-                Array.Empty<byte>(),
-                out _
-            )
+            BinaryTextEncoding.TryDecode("-_8*", BinaryTextFormat.Base64Url, destination, out _)
         );
     }
 
@@ -2044,8 +2063,10 @@ public class BinaryTextEncodingTests
             BinaryTextEncoding.TryDecode("AAAA", (BinaryTextFormat)42, destination, out _)
         );
 
+        var firstChanged = destination.AsSpan().IndexOfAnyExcept((byte)0xEE);
+
         Assert.Equal("format", exception.ParamName);
-        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+        Assert.Equal(-1, firstChanged);
     }
 
     #endregion
@@ -2077,12 +2098,12 @@ public class BinaryTextEncodingTests
                 out var bytesWritten
             );
 
+            var expectedText = expected.ToString();
+            var actualText = Encoding.ASCII.GetString(destination[..bytesWritten]);
+
             Assert.True(result);
             Assert.Equal(expected.Length, bytesWritten);
-            Assert.Equal(
-                expected.ToString(),
-                Encoding.ASCII.GetString(destination[..bytesWritten])
-            );
+            Assert.Equal(expectedText, actualText);
         }
     }
 
@@ -2106,9 +2127,11 @@ public class BinaryTextEncodingTests
                 out var bytesWritten
             );
 
+            var firstChanged = destination.AsSpan().IndexOfAnyExcept((byte)0xEE);
+
             Assert.False(result);
             Assert.Equal(0, bytesWritten);
-            Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+            Assert.Equal(-1, firstChanged);
         }
     }
 
@@ -2117,18 +2140,16 @@ public class BinaryTextEncodingTests
     {
         var destination = new byte[16];
         destination.AsSpan().Fill(0xEE);
+        byte[] bytes = [1, 2, 3];
 
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            BinaryTextEncoding.TryEncodeUtf8(
-                new byte[] { 1, 2, 3 },
-                (BinaryTextFormat)42,
-                destination,
-                out _
-            )
+            BinaryTextEncoding.TryEncodeUtf8(bytes, (BinaryTextFormat)42, destination, out _)
         );
 
+        var firstChanged = destination.AsSpan().IndexOfAnyExcept((byte)0xEE);
+
         Assert.Equal("format", exception.ParamName);
-        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+        Assert.Equal(-1, firstChanged);
     }
 
     #endregion
@@ -2150,7 +2171,8 @@ public class BinaryTextEncodingTests
                 isSensitive: false,
                 out Span<char> text
             );
-            var utf8Text = Encoding.UTF8.GetBytes(text.ToString());
+            var textString = text.ToString();
+            var utf8Text = Encoding.UTF8.GetBytes(textString);
             var destination = new byte[length];
             destination.AsSpan().Fill(0xEE);
 
@@ -2201,9 +2223,11 @@ public class BinaryTextEncodingTests
                 out var written
             );
 
+            var isEqual = expected.SequenceEqual(destination);
+
             Assert.True(result, text);
             Assert.True(written == expected.Length, text);
-            Assert.True(expected.SequenceEqual(destination), text);
+            Assert.True(isEqual, text);
         }
     }
 
@@ -2231,9 +2255,11 @@ public class BinaryTextEncodingTests
             out var written
         );
 
+        var isEqual = expected.SequenceEqual(destination);
+
         Assert.True(result);
         Assert.Equal(expected.Length, written);
-        Assert.True(expected.SequenceEqual(destination));
+        Assert.True(isEqual);
     }
 
     [Theory]
@@ -2251,7 +2277,8 @@ public class BinaryTextEncodingTests
                 isSensitive: false,
                 out Span<char> text
             );
-            var utf8Text = Encoding.UTF8.GetBytes(text.ToString());
+            var textString = text.ToString();
+            var utf8Text = Encoding.UTF8.GetBytes(textString);
             var destination = new byte[length - 1];
             destination.AsSpan().Fill(0xEE);
 
@@ -2262,9 +2289,11 @@ public class BinaryTextEncodingTests
                 out var written
             );
 
+            var firstChanged = destination.AsSpan().IndexOfAnyExcept((byte)0xEE);
+
             Assert.False(result);
             Assert.Equal(0, written);
-            Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+            Assert.Equal(-1, firstChanged);
         }
     }
 
@@ -2284,8 +2313,10 @@ public class BinaryTextEncodingTests
             BinaryTextEncoding.TryDecodeUtf8(utf8Text, format, destination, out _)
         );
 
+        var firstNonZero = destination.AsSpan().IndexOfAnyExcept((byte)0);
+
         Assert.Equal(expectedMessage, exception.Message);
-        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0));
+        Assert.Equal(-1, firstNonZero);
     }
 
     [Fact]
@@ -2298,8 +2329,10 @@ public class BinaryTextEncodingTests
             BinaryTextEncoding.TryDecodeUtf8("AAAA"u8, (BinaryTextFormat)42, destination, out _)
         );
 
+        var firstChanged = destination.AsSpan().IndexOfAnyExcept((byte)0xEE);
+
         Assert.Equal("format", exception.ParamName);
-        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+        Assert.Equal(-1, firstChanged);
     }
 
     [Fact]
@@ -2320,7 +2353,8 @@ public class BinaryTextEncodingTests
         Assert.True(isReturned);
         Assert.NotNull(page);
         Span<char> pageChars = page;
-        Assert.Equal(-1, pageChars.IndexOfAnyExcept('\0'));
+        var firstChanged = pageChars.IndexOfAnyExcept('\0');
+        Assert.Equal(-1, firstChanged);
     }
 
     #endregion
@@ -2651,16 +2685,19 @@ public class BinaryTextEncodingTests
             );
 
             var result = BinaryTextEncoding.EncodeToString(bytes, format);
+            var expectedText = expected.ToString();
 
-            Assert.Equal(expected.ToString(), result);
+            Assert.Equal(expectedText, result);
         }
     }
 
     [Fact]
     public void EncodeToString_UndefinedFormat_ThrowsArgumentOutOfRangeException()
     {
+        byte[] bytes = [1, 2, 3];
+
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            BinaryTextEncoding.EncodeToString(new byte[] { 1, 2, 3 }, (BinaryTextFormat)42)
+            BinaryTextEncoding.EncodeToString(bytes, (BinaryTextFormat)42)
         );
 
         Assert.Equal("format", exception.ParamName);
@@ -2693,8 +2730,9 @@ public class BinaryTextEncodingTests
             );
 
             var result = BinaryTextEncoding.DecodeToArray(text, format);
+            var isEqual = expected.SequenceEqual(result);
 
-            Assert.True(expected.SequenceEqual(result));
+            Assert.True(isEqual);
             Assert.Equal(bytes, result);
         }
     }
@@ -2714,8 +2752,9 @@ public class BinaryTextEncodingTests
         );
 
         var result = BinaryTextEncoding.DecodeToArray(text, format);
+        var isEqual = expected.SequenceEqual(result);
 
-        Assert.True(expected.SequenceEqual(result));
+        Assert.True(isEqual);
     }
 
     [Theory]

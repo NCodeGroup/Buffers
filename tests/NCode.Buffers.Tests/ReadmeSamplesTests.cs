@@ -261,11 +261,13 @@ public class ReadmeSamplesTests
         );
         // end-snippet
 
+        var keyBytes = key.ToArray();
+
         Assert.True(isValid);
         Assert.Equal(3, length);
         Assert.True(isDecoded);
         Assert.Equal(3, count);
-        Assert.Equal(new byte[] { 0xFB, 0xFF, 0x01 }, key.ToArray());
+        Assert.Equal([0xFB, 0xFF, 0x01], keyBytes);
     }
 
     [Fact]
@@ -289,11 +291,15 @@ public class ReadmeSamplesTests
         );
         // end-snippet
 
+        var keySequenceBytes = keyWriter.AsReadOnlySequence.ToArray();
+        var expectedHex = Convert.ToHexStringLower(hash);
+        var actualHex = Encoding.UTF8.GetString(hex);
+
         Assert.Equal(3, keyLength);
-        Assert.Equal(new byte[] { 0xFB, 0xFF, 0x01 }, keyWriter.AsReadOnlySequence.ToArray());
+        Assert.Equal([0xFB, 0xFF, 0x01], keySequenceBytes);
         Assert.True(isEncoded);
         Assert.Equal(64, hexLength);
-        Assert.Equal(Convert.ToHexStringLower(hash), Encoding.UTF8.GetString(hex));
+        Assert.Equal(expectedHex, actualHex);
     }
 
     [Fact]
@@ -311,8 +317,10 @@ public class ReadmeSamplesTests
         );
         // end-snippet
 
+        var expectedHash = SHA256.HashData("data"u8);
+
         Assert.Equal(43, thumbprint.Length);
-        Assert.Equal(SHA256.HashData("data"u8), hash);
+        Assert.Equal(expectedHash, hash);
     }
 
     #endregion
