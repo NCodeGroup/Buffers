@@ -59,6 +59,16 @@ public static class BinaryTextEncoding
     internal const string InvalidHexMessage = "The text is not valid hexadecimal.";
 
     /// <summary>
+    /// The largest byte count whose Base64 or Base64url text fits in <see cref="int.MaxValue"/> characters.
+    /// </summary>
+    private const int MaxBase64ByteCount = 1_610_612_733;
+
+    /// <summary>
+    /// The largest byte count whose hexadecimal text fits in <see cref="int.MaxValue"/> characters.
+    /// </summary>
+    private const int MaxHexByteCount = int.MaxValue / 2;
+
+    /// <summary>
     /// Gets the characters that strict Base64url text may contain.
     /// </summary>
     private static SearchValues<char> Base64UrlAlphabet { get; } =
@@ -141,7 +151,7 @@ public static class BinaryTextEncoding
     {
         ValidateFormat(format);
 
-        var maxLength = GetMaxDecodedLength(text.Length, format);
+        var maxLength = GetMaxDecodedLengthCore(text.Length, format);
         var owner = BufferFactory.Rent(maxLength, isSensitive, out bytes);
         try
         {
@@ -227,7 +237,7 @@ public static class BinaryTextEncoding
     {
         ValidateFormat(format);
 
-        var length = GetEncodedLength(bytes.Length, format);
+        var length = GetEncodedLengthCore(bytes.Length, format);
         var owner = BufferFactory.Rent(length, isSensitive, out text);
         var written = Encode(bytes, format, text.Span);
         text = text[..written];
@@ -636,6 +646,120 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Gets the number of characters that bytes of the given length encode to in the format.
+    /// </summary>
+    /// <param name="byteCount">The number of bytes to encode.</param>
+    /// <param name="format">The text format to produce.</param>
+    /// <returns>
+    /// The number of characters of the encoded text, which is the size of the destination to encode into.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// Span&lt;char&gt; text = stackalloc char[BinaryTextEncoding.GetEncodedLength(32, BinaryTextFormat.Base64Url)];
+    /// </code>
+    /// </example>
+    public static int GetEncodedLength(int byteCount, BinaryTextFormat format)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
+        ValidateFormat(format);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(
+            byteCount,
+            format is BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower
+                ? MaxHexByteCount
+                : MaxBase64ByteCount
+        );
+
+        return GetEncodedLengthCore(byteCount, format);
+    }
+
+    /// <summary>
+    /// Gets the largest number of bytes that text of the given length decodes to in the format.
+    /// </summary>
+    /// <param name="textLength">The number of characters in the text.</param>
+    /// <param name="format">The text format of the text.</param>
+    /// <returns>
+    /// The size of a destination that holds the decoded bytes of any valid text of that length and format.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="textLength"/> is negative, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The text may decode to fewer bytes, such as Base64 text with padding or whitespace;
+    /// use the count that a decoding member returns.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// var maxLength = BinaryTextEncoding.GetMaxDecodedLength(8, BinaryTextFormat.Base64);
+    /// </code>
+    /// </example>
+    public static int GetMaxDecodedLength(int textLength, BinaryTextFormat format)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(textLength);
+        ValidateFormat(format);
+
+        return GetMaxDecodedLengthCore(textLength, format);
+    }
+
+    /// <summary>
+    /// Gets the exact number of bytes that text of the given length decodes to, for a format whose decoded length
+    /// depends on the text length alone.
+    /// </summary>
+    /// <param name="textLength">The number of characters in the text.</param>
+    /// <param name="format">
+    /// The text format of the text, which is <see cref="BinaryTextFormat.Base64UrlStrict"/>,
+    /// <see cref="BinaryTextFormat.HexUpper"/> or <see cref="BinaryTextFormat.HexLower"/>.
+    /// </param>
+    /// <returns>The number of bytes that the text decodes to.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="textLength"/> is negative, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// Thrown when <paramref name="format"/> is <see cref="BinaryTextFormat.Base64"/> or
+    /// <see cref="BinaryTextFormat.Base64Url"/>, whose decoded length depends on the padding and whitespace of the text.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when no text of that length is valid in the format: strict Base64url text one character over a whole
+    /// group, or hexadecimal text of an odd length.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; key = stackalloc byte[BinaryTextEncoding.GetDecodedLength(43, BinaryTextFormat.Base64UrlStrict)];
+    /// </code>
+    /// </example>
+    public static int GetDecodedLength(int textLength, BinaryTextFormat format)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(textLength);
+        ValidateFormat(format);
+
+        switch (format)
+        {
+            case BinaryTextFormat.Base64UrlStrict:
+                if (textLength % 4 == 1)
+                    throw new FormatException(StrictBase64UrlLengthMessage);
+                return Base64Url.GetMaxDecodedLength(textLength);
+
+            case BinaryTextFormat.HexUpper:
+            case BinaryTextFormat.HexLower:
+                if (textLength % 2 != 0)
+                    throw new FormatException(InvalidHexMessage);
+                return textLength / 2;
+
+            default:
+                throw new ArgumentException(
+                    "The decoded length of Base64 and Base64url text depends on its padding and whitespace; size the destination with GetMaxDecodedLength and use the count written.",
+                    nameof(format)
+                );
+        }
+    }
+
+    /// <summary>
     /// Throws when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, so that nothing is rented for it.
     /// </summary>
     /// <param name="format">The format to validate.</param>
@@ -666,7 +790,7 @@ public static class BinaryTextEncoding
     )
         where TWriter : IBufferWriter<char>, allows ref struct
     {
-        var length = GetEncodedLength(bytes.Length, format);
+        var length = GetEncodedLengthCore(bytes.Length, format);
         var destination = writer.GetSpan(length)[..length];
         var written = Encode(bytes, format, destination);
         writer.Advance(written);
@@ -693,7 +817,7 @@ public static class BinaryTextEncoding
     )
         where TWriter : IBufferWriter<byte>, allows ref struct
     {
-        var maxLength = GetMaxDecodedLength(text.Length, format);
+        var maxLength = GetMaxDecodedLengthCore(text.Length, format);
         var span = writer.GetSpan(maxLength);
         int written;
         try
@@ -719,7 +843,7 @@ public static class BinaryTextEncoding
     /// The switch reads every value it has no arm for as hexadecimal.
     /// </param>
     /// <returns>The size of the buffer to rent for decoding.</returns>
-    private static int GetMaxDecodedLength(int textLength, BinaryTextFormat format) =>
+    private static int GetMaxDecodedLengthCore(int textLength, BinaryTextFormat format) =>
         format switch
         {
             BinaryTextFormat.Base64 => Base64.GetMaxDecodedFromUtf8Length(textLength),
@@ -795,7 +919,7 @@ public static class BinaryTextEncoding
     /// The switch reads every value it has no arm for as hexadecimal.
     /// </param>
     /// <returns>The size of the buffer to rent for encoding.</returns>
-    private static int GetEncodedLength(int byteLength, BinaryTextFormat format) =>
+    private static int GetEncodedLengthCore(int byteLength, BinaryTextFormat format) =>
         format switch
         {
             BinaryTextFormat.Base64 => Base64.GetMaxEncodedToUtf8Length(byteLength),
