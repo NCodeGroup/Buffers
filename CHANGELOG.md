@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [NCodeGroup/project-template#731](https://github.com/NCodeGroup/project-template/issues/731),
   [NCodeGroup/project-template#739](https://github.com/NCodeGroup/project-template/issues/739)).
 
+### Fixed
+
+- CodeQL doesn't run in the merge queue, where its analysis outlived the queue's ref and failed its upload on the
+  merge commit; the code-scanning rule doesn't apply to a merge queue group, and the `push` run analyzes the merge
+  commit ([NCodeGroup/project-template#764](https://github.com/NCodeGroup/project-template/issues/764)).
+
 ## [5.6.1] - 2026-11-30
 
 ### Changed
