@@ -1821,6 +1821,235 @@ public class BinaryTextEncodingTests
 
     #endregion
 
+    #region TryEncode Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryEncode_EveryLengthUpTo256_WritesWhatRentEncodedReturns(BinaryTextFormat format)
+    {
+        for (var length = 0; length <= 256; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            using var owner = BinaryTextEncoding.RentEncoded(
+                bytes,
+                format,
+                isSensitive: false,
+                out Span<char> expected
+            );
+            var destination = new char[expected.Length];
+            destination.AsSpan().Fill('x');
+
+            var result = BinaryTextEncoding.TryEncode(
+                bytes,
+                format,
+                destination,
+                out var charsWritten
+            );
+
+            Assert.True(result);
+            Assert.Equal(expected.Length, charsWritten);
+            Assert.Equal(expected.ToString(), new string(destination));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryEncode_DestinationOneShort_ReturnsFalseAndWritesNothing(BinaryTextFormat format)
+    {
+        for (var length = 1; length <= 64; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            var encodedLength = BinaryTextEncoding.GetEncodedLength(length, format);
+            var destination = new char[encodedLength - 1];
+            destination.AsSpan().Fill('x');
+
+            var result = BinaryTextEncoding.TryEncode(
+                bytes,
+                format,
+                destination,
+                out var charsWritten
+            );
+
+            Assert.False(result);
+            Assert.Equal(0, charsWritten);
+            Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept('x'));
+        }
+    }
+
+    [Fact]
+    public void TryEncode_UndefinedFormat_ThrowsBeforeWriting()
+    {
+        var destination = new char[16];
+        destination.AsSpan().Fill('x');
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryEncode(
+                new byte[] { 1, 2, 3 },
+                (BinaryTextFormat)42,
+                destination,
+                out _
+            )
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept('x'));
+    }
+
+    #endregion
+
+    #region TryDecode Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryDecode_EveryLengthUpTo256_WritesWhatRentDecodedReturns(BinaryTextFormat format)
+    {
+        for (var length = 0; length <= 256; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            using var encoded = BinaryTextEncoding.RentEncoded(
+                bytes,
+                format,
+                isSensitive: false,
+                out Span<char> text
+            );
+            var destination = new byte[length];
+            destination.AsSpan().Fill(0xEE);
+
+            var result = BinaryTextEncoding.TryDecode(text, format, destination, out var written);
+
+            Assert.True(result);
+            Assert.Equal(length, written);
+            Assert.Equal(bytes, destination);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryDecode_EveryTextUpToFourCharacters_MatchesRentDecoded(BinaryTextFormat format)
+    {
+        foreach (var text in TextsUpToFourCharacters())
+        {
+            var accepts = RentDecodedAccepts(text, format);
+            if (!accepts)
+            {
+                Assert.Throws<FormatException>(() =>
+                    BinaryTextEncoding.TryDecode(text, format, new byte[4], out _)
+                );
+                continue;
+            }
+
+            using var owner = BinaryTextEncoding.RentDecoded(
+                text,
+                format,
+                isSensitive: false,
+                out Span<byte> expected
+            );
+            var destination = new byte[expected.Length];
+            destination.AsSpan().Fill(0xEE);
+
+            var result = BinaryTextEncoding.TryDecode(text, format, destination, out var written);
+
+            Assert.True(result, text);
+            Assert.True(written == expected.Length, text);
+            Assert.True(expected.SequenceEqual(destination), text);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(LenientTexts))]
+    public void TryDecode_LenientText_WritesWhatRentDecodedReturns(
+        string text,
+        BinaryTextFormat format
+    )
+    {
+        using var owner = BinaryTextEncoding.RentDecoded(
+            text,
+            format,
+            isSensitive: false,
+            out Span<byte> expected
+        );
+        var destination = new byte[expected.Length];
+        destination.AsSpan().Fill(0xEE);
+
+        var result = BinaryTextEncoding.TryDecode(text, format, destination, out var written);
+
+        Assert.True(result);
+        Assert.Equal(expected.Length, written);
+        Assert.True(expected.SequenceEqual(destination));
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryDecode_DestinationOneShort_ReturnsFalseAndWritesNothing(BinaryTextFormat format)
+    {
+        for (var length = 1; length <= 64; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            using var encoded = BinaryTextEncoding.RentEncoded(
+                bytes,
+                format,
+                isSensitive: false,
+                out Span<char> text
+            );
+            var destination = new byte[length - 1];
+            destination.AsSpan().Fill(0xEE);
+
+            var result = BinaryTextEncoding.TryDecode(text, format, destination, out var written);
+
+            Assert.False(result);
+            Assert.Equal(0, written);
+            Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidTextsAndMessages))]
+    public void TryDecode_InvalidText_ThrowsTheFormatsMessageAndZeroesTheDestination(
+        string text,
+        BinaryTextFormat format,
+        string expectedMessage
+    )
+    {
+        var destination = new byte[64];
+        destination.AsSpan().Fill(0xEE);
+
+        var exception = Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.TryDecode(text, format, destination, out _)
+        );
+
+        Assert.Equal(expectedMessage, exception.Message);
+        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0));
+    }
+
+    [Fact]
+    public void TryDecode_InvalidTextAndShortDestination_ThrowsFormatException()
+    {
+        Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.TryDecode(
+                "-_8*",
+                BinaryTextFormat.Base64Url,
+                Array.Empty<byte>(),
+                out _
+            )
+        );
+    }
+
+    [Fact]
+    public void TryDecode_UndefinedFormat_ThrowsBeforeWriting()
+    {
+        var destination = new byte[16];
+        destination.AsSpan().Fill(0xEE);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryDecode("AAAA", (BinaryTextFormat)42, destination, out _)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(-1, destination.AsSpan().IndexOfAnyExcept((byte)0xEE));
+    }
+
+    #endregion
+
     private struct ArrayStructWriter<T>(T[] buffer) : IBufferWriter<T>
     {
         public int WrittenCount { get; private set; }
