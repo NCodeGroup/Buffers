@@ -917,8 +917,9 @@ public static class BinaryTextEncoding
 
         if (!TryValidate(text, format, out var length))
         {
+            var isOutsideAlphabet = text.ContainsAnyExcept(Base64UrlAlphabet);
             CryptographicOperations.ZeroMemory(destination);
-            throw CreateInvalidTextException(format, text.ContainsAnyExcept(Base64UrlAlphabet));
+            throw CreateInvalidTextException(format, isOutsideAlphabet);
         }
 
         if (destination.Length < length)
@@ -1016,11 +1017,9 @@ public static class BinaryTextEncoding
 
         if (!TryValidateUtf8(utf8Text, format, out var length))
         {
+            var isOutsideAlphabet = utf8Text.ContainsAnyExcept(Base64UrlAlphabetUtf8);
             CryptographicOperations.ZeroMemory(destination);
-            throw CreateInvalidTextException(
-                format,
-                utf8Text.ContainsAnyExcept(Base64UrlAlphabetUtf8)
-            );
+            throw CreateInvalidTextException(format, isOutsideAlphabet);
         }
 
         if (destination.Length < length)
@@ -1246,7 +1245,7 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
-    /// Decodes the text in the format, and returns the bytes as a new array.
+    /// Decodes the text in the format, and returns the bytes as an array.
     /// </summary>
     /// <param name="text">The text to decode.</param>
     /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
@@ -1272,7 +1271,8 @@ public static class BinaryTextEncoding
 
         if (!TryValidate(text, format, out var decodedLength))
         {
-            throw CreateInvalidTextException(format, text.ContainsAnyExcept(Base64UrlAlphabet));
+            var isOutsideAlphabet = text.ContainsAnyExcept(Base64UrlAlphabet);
+            throw CreateInvalidTextException(format, isOutsideAlphabet);
         }
 
         var bytes = new byte[decodedLength];
