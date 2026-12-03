@@ -71,28 +71,49 @@ public static class BinaryTextEncoding
     private const int MaxHexByteCount = int.MaxValue / 2;
 
     /// <summary>
+    /// The characters strict Base64url text may contain.
+    /// </summary>
+    private const string Base64UrlAlphabetText =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+    /// <summary>
+    /// The characters hexadecimal text may contain.
+    /// </summary>
+    private const string HexDigitsText = "0123456789ABCDEFabcdef";
+
+    /// <summary>
     /// Gets the characters that strict Base64url text may contain.
     /// </summary>
     private static SearchValues<char> Base64UrlAlphabet { get; } =
-        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
+        SearchValues.Create(Base64UrlAlphabetText);
 
     /// <summary>
     /// Gets the UTF-8 bytes that strict Base64url text may contain.
     /// </summary>
     private static SearchValues<byte> Base64UrlAlphabetUtf8 { get; } =
-        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"u8);
+        CreateAsciiSearchValues(Base64UrlAlphabetText);
 
     /// <summary>
     /// Gets the characters that hexadecimal text may contain.
     /// </summary>
-    private static SearchValues<char> HexDigits { get; } =
-        SearchValues.Create("0123456789ABCDEFabcdef");
+    private static SearchValues<char> HexDigits { get; } = SearchValues.Create(HexDigitsText);
 
     /// <summary>
     /// Gets the UTF-8 bytes that hexadecimal text may contain.
     /// </summary>
     private static SearchValues<byte> HexDigitsUtf8 { get; } =
-        SearchValues.Create("0123456789ABCDEFabcdef"u8);
+        CreateAsciiSearchValues(HexDigitsText);
+
+    /// <summary>
+    /// Creates the search values of the ASCII bytes of the characters.
+    /// </summary>
+    /// <param name="characters">The ASCII characters to search for.</param>
+    /// <returns>The search values of the bytes of <paramref name="characters"/>.</returns>
+    private static SearchValues<byte> CreateAsciiSearchValues(string characters)
+    {
+        var bytes = SecureEncoding.ASCII.GetBytes(characters);
+        return SearchValues.Create(bytes);
+    }
 
     /// <summary>
     /// Decodes the text into a rented buffer that holds exactly the decoded bytes.
@@ -262,8 +283,7 @@ public static class BinaryTextEncoding
     )
     {
         ValidateFormat(format);
-        var maxByteCount = GetMaxEncodableByteCount(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
+        ThrowIfTooLongToEncode(bytes.Length, format, nameof(bytes));
 
         var length = GetEncodedLengthCore(bytes.Length, format);
         var owner = BufferFactory.Rent(length, isSensitive, out text);
@@ -567,8 +587,7 @@ public static class BinaryTextEncoding
         }
 
         ValidateFormat(format);
-        var maxByteCount = GetMaxEncodableByteCount(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
+        ThrowIfTooLongToEncode(bytes.Length, format, nameof(bytes));
 
         return EncodeTo(bytes, format, ref writer);
     }
@@ -666,8 +685,7 @@ public static class BinaryTextEncoding
         }
 
         ValidateFormat(format);
-        long maxByteCount = GetMaxEncodableByteCount(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
+        ThrowIfTooLongToEncode(bytes.Length, format, nameof(bytes));
 
         using var lease = bytes.GetSpanLease(isSensitive);
         return EncodeTo(lease.Span, format, ref writer);
@@ -695,8 +713,7 @@ public static class BinaryTextEncoding
     {
         ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
         ValidateFormat(format);
-        var maxByteCount = GetMaxEncodableByteCount(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(byteCount, maxByteCount);
+        ThrowIfTooLongToEncode(byteCount, format, nameof(byteCount));
 
         return GetEncodedLengthCore(byteCount, format);
     }
@@ -870,8 +887,7 @@ public static class BinaryTextEncoding
     )
     {
         ValidateFormat(format);
-        var maxByteCount = GetMaxEncodableByteCount(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
+        ThrowIfTooLongToEncode(bytes.Length, format, nameof(bytes));
 
         var length = GetEncodedLengthCore(bytes.Length, format);
         if (destination.Length < length)
@@ -924,7 +940,9 @@ public static class BinaryTextEncoding
 
         if (!TryValidate(text, format, out var length))
         {
-            var isOutsideAlphabet = text.ContainsAnyExcept(Base64UrlAlphabet);
+            var isOutsideAlphabet =
+                format is BinaryTextFormat.Base64UrlStrict
+                && text.ContainsAnyExcept(Base64UrlAlphabet);
             CryptographicOperations.ZeroMemory(destination);
             throw CreateInvalidTextException(format, isOutsideAlphabet);
         }
@@ -972,8 +990,7 @@ public static class BinaryTextEncoding
     )
     {
         ValidateFormat(format);
-        var maxByteCount = GetMaxEncodableByteCount(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
+        ThrowIfTooLongToEncode(bytes.Length, format, nameof(bytes));
 
         var length = GetEncodedLengthCore(bytes.Length, format);
         if (utf8Destination.Length < length)
@@ -1027,7 +1044,9 @@ public static class BinaryTextEncoding
 
         if (!TryValidateUtf8(utf8Text, format, out var length))
         {
-            var isOutsideAlphabet = utf8Text.ContainsAnyExcept(Base64UrlAlphabetUtf8);
+            var isOutsideAlphabet =
+                format is BinaryTextFormat.Base64UrlStrict
+                && utf8Text.ContainsAnyExcept(Base64UrlAlphabetUtf8);
             CryptographicOperations.ZeroMemory(destination);
             throw CreateInvalidTextException(format, isOutsideAlphabet);
         }
@@ -1124,8 +1143,7 @@ public static class BinaryTextEncoding
         }
 
         ValidateFormat(format);
-        var maxByteCount = GetMaxEncodableByteCount(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
+        ThrowIfTooLongToEncode(bytes.Length, format, nameof(bytes));
 
         return EncodeUtf8To(bytes, format, ref writer);
     }
@@ -1248,8 +1266,7 @@ public static class BinaryTextEncoding
     public static string EncodeToString(ReadOnlySpan<byte> bytes, BinaryTextFormat format)
     {
         ValidateFormat(format);
-        var maxByteCount = GetMaxEncodableByteCount(format);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(bytes.Length, maxByteCount, nameof(bytes));
+        ThrowIfTooLongToEncode(bytes.Length, format, nameof(bytes));
 
         return format switch
         {
@@ -1288,7 +1305,9 @@ public static class BinaryTextEncoding
 
         if (!TryValidate(text, format, out var decodedLength))
         {
-            var isOutsideAlphabet = text.ContainsAnyExcept(Base64UrlAlphabet);
+            var isOutsideAlphabet =
+                format is BinaryTextFormat.Base64UrlStrict
+                && text.ContainsAnyExcept(Base64UrlAlphabet);
             throw CreateInvalidTextException(format, isOutsideAlphabet);
         }
 
@@ -1677,14 +1696,26 @@ public static class BinaryTextEncoding
         };
 
     /// <summary>
-    /// Gets the largest number of bytes whose text in the format fits in <see cref="int.MaxValue"/> characters.
+    /// Throws when bytes of the given count encode to text longer than <see cref="int.MaxValue"/> characters.
     /// </summary>
+    /// <param name="byteCount">The number of bytes to encode.</param>
     /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
-    /// <returns>The largest byte count the format can encode.</returns>
-    private static int GetMaxEncodableByteCount(BinaryTextFormat format) =>
-        format is BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower
+    /// <param name="paramName">The name of the argument that holds the byte count.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the text of <paramref name="byteCount"/> bytes would be longer than <see cref="int.MaxValue"/>
+    /// characters.
+    /// </exception>
+    private static void ThrowIfTooLongToEncode(
+        long byteCount,
+        BinaryTextFormat format,
+        string paramName
+    )
+    {
+        long maxByteCount = format is BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower
             ? MaxHexByteCount
             : MaxBase64ByteCount;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(byteCount, maxByteCount, paramName);
+    }
 
     /// <summary>
     /// Encodes the bytes into <paramref name="destination"/>.
@@ -1784,13 +1815,17 @@ public static class BinaryTextEncoding
     /// Copies UTF-8 text into a rented sensitive buffer of characters, widening each byte to a character.
     /// </summary>
     /// <param name="utf8Text">The UTF-8 bytes of the text.</param>
-    /// <param name="text">The span of the rented buffer that holds the characters.</param>
+    /// <param name="text">The read-only span of the rented buffer that holds the characters.</param>
     /// <returns>The owner of the rented buffer, which zeroes it when disposed.</returns>
-    private static IMemoryOwner<char> RentWidened(ReadOnlySpan<byte> utf8Text, out Span<char> text)
+    private static IMemoryOwner<char> RentWidened(
+        ReadOnlySpan<byte> utf8Text,
+        out ReadOnlySpan<char> text
+    )
     {
-        var owner = BufferFactory.Rent(utf8Text.Length, isSensitive: true, out text);
+        var owner = BufferFactory.Rent(utf8Text.Length, isSensitive: true, out Span<char> buffer);
         for (var i = 0; i < utf8Text.Length; i++)
-            text[i] = (char)utf8Text[i];
+            buffer[i] = (char)utf8Text[i];
+        text = buffer;
         return owner;
     }
 }
