@@ -1908,7 +1908,7 @@
       ],
       "summary": "Encodes `bytes` in the given format into a rented buffer that holds exactly the encoded text, as a `Span<char>` or a `Memory<char>`. An undefined format throws before anything is rented.",
       "constraint": null,
-      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
       "source": "Api.BinaryTextEncoding.RentEncoded",
       "api": [
@@ -1952,7 +1952,7 @@
       ],
       "summary": "Encodes `bytes` in the given format, from a span or a `ReadOnlySequence<byte>`, into a caller's `IBufferWriter<char>`, with one `GetSpan` and one `Advance`, and returns the number of characters written. A multi-segment sequence is joined once in a rented buffer, zeroed when `isSensitive` is true. An overload takes a writer of any type by `ref`, ref structs such as `FixedSpanBufferWriter<T>` included.",
       "constraint": null,
-      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
       "source": "Api.BinaryTextEncoding.WriteEncoded",
       "api": [
@@ -2057,7 +2057,7 @@
       ],
       "summary": "Encodes `bytes` in the given format into a caller's span of characters and returns `true`, or returns `false` and writes nothing when the span is too short.",
       "constraint": null,
-      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
       "source": "Api.BinaryTextEncoding.TryEncode",
       "api": [
@@ -2074,7 +2074,7 @@
       ],
       "summary": "Encodes `bytes` in the given format into a caller's span of UTF-8 bytes and returns `true`, or returns `false` and writes nothing when the span is too short.",
       "constraint": null,
-      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
       "source": "Api.BinaryTextEncoding.TryEncodeUtf8",
       "api": [
@@ -2126,7 +2126,7 @@
       ],
       "summary": "Encodes `bytes` in the given format, from a span, into a caller's `IBufferWriter<byte>` as UTF-8 bytes, with one `GetSpan` and one `Advance`, and returns the number of UTF-8 bytes written. An overload takes a writer of any type by `ref`, ref structs such as `FixedSpanBufferWriter<T>` included.",
       "constraint": null,
-      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
       "source": "Api.BinaryTextEncoding.WriteEncodedUtf8",
       "api": [
@@ -2163,7 +2163,7 @@
       ],
       "summary": "Encodes `bytes` into a new `string`, which nothing zeroes: for public values, such as a thumbprint, a hash or an identifier.",
       "constraint": null,
-      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
       "source": "Api.BinaryTextEncoding.EncodeToString",
       "api": [

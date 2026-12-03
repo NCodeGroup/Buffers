@@ -591,10 +591,6 @@ public static class BinaryTextEncoding
     /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
     /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
     /// </exception>
-    /// <exception cref="OverflowException">
-    /// Thrown when <paramref name="bytes"/> has more than one segment and is longer than <see cref="int.MaxValue"/>
-    /// bytes.
-    /// </exception>
     /// <remarks>
     /// The writer is asked once for a span of the encoded length, and advanced once.
     /// The method zeroes nothing it writes; for a secret, pass a writer from <see cref="BufferFactory"/>
@@ -640,10 +636,6 @@ public static class BinaryTextEncoding
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value, or when
     /// <paramref name="bytes"/> is so long that its text would be longer than <see cref="int.MaxValue"/> characters.
-    /// </exception>
-    /// <exception cref="OverflowException">
-    /// Thrown when <paramref name="bytes"/> has more than one segment and is longer than <see cref="int.MaxValue"/>
-    /// bytes.
     /// </exception>
     /// <remarks>
     /// The writer is asked once for a span of the encoded length, and advanced once.
