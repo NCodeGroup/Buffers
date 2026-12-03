@@ -3,6 +3,7 @@
 
 using System.Buffers;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace NCode.Buffers.Tests;
 
@@ -98,6 +99,75 @@ public class BinaryTextEncodingTests
             }
 
             return data;
+        }
+    }
+
+    public static TheoryData<string, BinaryTextFormat> InvalidTexts
+    {
+        get
+        {
+            var data = new TheoryData<string, BinaryTextFormat>();
+            foreach (var (text, format, _) in InvalidTextCases)
+            {
+                data.Add(text, format);
+            }
+
+            return data;
+        }
+    }
+
+    public static TheoryData<string, BinaryTextFormat> LenientTexts =>
+        new()
+        {
+            { "+z/=", BinaryTextFormat.Base64 },
+            { "AQ ID\n", BinaryTextFormat.Base64 },
+            { "AQ==\t", BinaryTextFormat.Base64 },
+            { "AQ==", BinaryTextFormat.Base64Url },
+            { " AQ ID ", BinaryTextFormat.Base64Url },
+            { "gA=", BinaryTextFormat.Base64Url },
+            { "  ", BinaryTextFormat.Base64Url },
+            { "fbFF01", BinaryTextFormat.HexUpper },
+        };
+
+    private static List<string> TextsUpToFourCharacters()
+    {
+        const string characters = "ABQw+/-_= \n\u00e9";
+
+        var texts = new List<string> { string.Empty };
+        var lengthStart = 0;
+        for (var length = 1; length <= 4; length++)
+        {
+            var lengthEnd = texts.Count;
+            for (var i = lengthStart; i < lengthEnd; i++)
+            {
+                foreach (var character in characters)
+                {
+                    texts.Add(texts[i] + character);
+                }
+            }
+
+            lengthStart = lengthEnd;
+        }
+
+        return texts;
+    }
+
+    private static bool RentDecodedAccepts(string text, BinaryTextFormat format)
+    {
+        try
+        {
+            using var owner = BinaryTextEncoding.RentDecoded(
+                text,
+                format,
+                isSensitive: false,
+                out Span<byte> _
+            );
+
+            return true;
+        }
+        catch (FormatException)
+        {
+            return false;
         }
     }
 
@@ -1682,6 +1752,68 @@ public class BinaryTextEncodingTests
     {
         var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
             BinaryTextEncoding.GetDecodedLength(4, (BinaryTextFormat)42)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+    }
+
+    #endregion
+
+    #region IsValid Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void IsValid_EveryTextUpToFourCharacters_MatchesWhatRentDecodedAccepts(
+        BinaryTextFormat format
+    )
+    {
+        foreach (var text in TextsUpToFourCharacters())
+        {
+            var accepts = RentDecodedAccepts(text, format);
+
+            Assert.True(BinaryTextEncoding.IsValid(text, format) == accepts, text);
+            Assert.True(
+                BinaryTextEncoding.IsValidUtf8(Encoding.UTF8.GetBytes(text), format) == accepts,
+                text
+            );
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidTexts))]
+    public void IsValid_InvalidText_ReturnsFalse(string text, BinaryTextFormat format)
+    {
+        Assert.False(BinaryTextEncoding.IsValid(text, format));
+        Assert.False(BinaryTextEncoding.IsValidUtf8(Encoding.UTF8.GetBytes(text), format));
+    }
+
+    [Theory]
+    [MemberData(nameof(LenientTexts))]
+    public void IsValid_LenientText_ReturnsTrue(string text, BinaryTextFormat format)
+    {
+        Assert.True(BinaryTextEncoding.IsValid(text, format));
+        Assert.True(BinaryTextEncoding.IsValidUtf8(Encoding.UTF8.GetBytes(text), format));
+    }
+
+    [Fact]
+    public void IsValid_UndefinedFormat_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.IsValid("AAAA", (BinaryTextFormat)42)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+    }
+
+    #endregion
+
+    #region IsValidUtf8 Tests
+
+    [Fact]
+    public void IsValidUtf8_UndefinedFormat_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.IsValidUtf8("AAAA"u8.ToArray(), (BinaryTextFormat)42)
         );
 
         Assert.Equal("format", exception.ParamName);
