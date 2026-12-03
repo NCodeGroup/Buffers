@@ -1,16 +1,1 @@
 #nullable enable
-static NCode.Buffers.BinaryTextEncoding.DecodeToArray(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> byte[]!
-static NCode.Buffers.BinaryTextEncoding.EncodeToString(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format) -> string!
-static NCode.Buffers.BinaryTextEncoding.GetDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int
-static NCode.Buffers.BinaryTextEncoding.GetEncodedLength(int byteCount, NCode.Buffers.BinaryTextFormat format) -> int
-static NCode.Buffers.BinaryTextEncoding.GetMaxDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int
-static NCode.Buffers.BinaryTextEncoding.IsValid(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> bool
-static NCode.Buffers.BinaryTextEncoding.IsValidUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format) -> bool
-static NCode.Buffers.BinaryTextEncoding.TryDecode(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, System.Span<byte> destination, out int bytesWritten) -> bool
-static NCode.Buffers.BinaryTextEncoding.TryDecodeUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, System.Span<byte> destination, out int bytesWritten) -> bool
-static NCode.Buffers.BinaryTextEncoding.TryEncode(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Span<char> destination, out int charsWritten) -> bool
-static NCode.Buffers.BinaryTextEncoding.TryEncodeUtf8(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Span<byte> utf8Destination, out int bytesWritten) -> bool
-static NCode.Buffers.BinaryTextEncoding.WriteDecodedUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int
-static NCode.Buffers.BinaryTextEncoding.WriteDecodedUtf8<TWriter>(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int
-static NCode.Buffers.BinaryTextEncoding.WriteEncodedUtf8(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int
-static NCode.Buffers.BinaryTextEncoding.WriteEncodedUtf8<TWriter>(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int
