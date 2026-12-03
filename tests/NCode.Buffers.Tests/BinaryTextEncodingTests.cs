@@ -2325,6 +2325,313 @@ public class BinaryTextEncodingTests
 
     #endregion
 
+    #region WriteEncodedUtf8 Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void WriteEncodedUtf8_EveryLengthUpTo256_AppendsWhatRentEncodedReturns(
+        BinaryTextFormat format
+    )
+    {
+        for (var length = 0; length <= 256; length++)
+        {
+            var bytes = RandomNumberGenerator.GetBytes(length);
+            using var owner = BinaryTextEncoding.RentEncoded(
+                bytes,
+                format,
+                isSensitive: false,
+                out Span<char> text
+            );
+            var expected = text.ToString();
+            var writer = new ArrayBufferWriter<byte>();
+            writer.Write("xy"u8);
+
+            var count = BinaryTextEncoding.WriteEncodedUtf8(bytes, format, writer);
+
+            var prefix = writer.WrittenSpan[..2].ToArray();
+            var written = Encoding.ASCII.GetString(writer.WrittenSpan[2..]);
+            byte[] expectedPrefix = [(byte)'x', (byte)'y'];
+            Assert.Equal(expected.Length, count);
+            Assert.Equal(expectedPrefix, prefix);
+            Assert.Equal(expected, written);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteEncodedUtf8_SpanWithRefStructWriter_AppendsWhatRentEncodedReturns(
+        BinaryTextFormat format,
+        int length
+    )
+    {
+        var bytes = RandomNumberGenerator.GetBytes(length);
+
+        using var owner = BinaryTextEncoding.RentEncoded(
+            bytes,
+            format,
+            isSensitive: false,
+            out Span<char> text
+        );
+
+        var expected = text.ToString();
+        Span<byte> buffer = new byte[256];
+        var writer = new FixedSpanBufferWriter<byte>(buffer);
+        var prefixSpan = writer.GetSpan(2);
+        var prefixBytes = "xy"u8;
+        prefixBytes.CopyTo(prefixSpan);
+        writer.Advance(2);
+
+        var count = BinaryTextEncoding.WriteEncodedUtf8(bytes, format, ref writer);
+
+        var prefix = writer.WrittenSpan[..2].ToArray();
+        var written = Encoding.ASCII.GetString(writer.WrittenSpan[2..]);
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
+        Assert.Equal(expected.Length, count);
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(expected, written);
+    }
+
+    [Fact]
+    public void WriteEncodedUtf8_CallsGetSpanAndAdvanceOnce()
+    {
+        var writer = new RecordingBufferWriter<byte>();
+
+        BinaryTextEncoding.WriteEncodedUtf8([0xFB, 0xFF, 0x01], BinaryTextFormat.HexUpper, writer);
+
+        Assert.Equal(1, writer.GetSpanCount);
+        Assert.Equal(1, writer.AdvanceCount);
+    }
+
+    [Fact]
+    public void WriteEncodedUtf8_NullWriter_ThrowsArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteEncodedUtf8(
+                [0xFB, 0xFF, 0x01],
+                BinaryTextFormat.HexUpper,
+                null!
+            )
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteEncodedUtf8_NullRefWriter_ThrowsArgumentNullException()
+    {
+        IBufferWriter<byte> writer = null!;
+        byte[] bytes = [0xFB, 0xFF, 0x01];
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteEncodedUtf8(bytes, BinaryTextFormat.HexUpper, ref writer)
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteEncodedUtf8_UndefinedFormat_ThrowsBeforeGetSpan()
+    {
+        var writer = new RecordingBufferWriter<byte>();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteEncodedUtf8([0xFB, 0xFF, 0x01], (BinaryTextFormat)42, writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    [Fact]
+    public void WriteEncodedUtf8_UndefinedFormatWithStructWriter_ThrowsBeforeGetSpan()
+    {
+        var buffer = new byte[16];
+        var writer = new ArrayStructWriter<byte>(buffer);
+        byte[] bytes = [0xFB, 0xFF, 0x01];
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteEncodedUtf8(bytes, (BinaryTextFormat)42, ref writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    #endregion
+
+    #region WriteDecodedUtf8 Tests
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void WriteDecodedUtf8_EveryLengthUpTo256_AppendsWhatRentDecodedReturns(
+        BinaryTextFormat format
+    )
+    {
+        for (var length = 0; length <= 256; length++)
+        {
+            var source = RandomNumberGenerator.GetBytes(length);
+            using var encodedOwner = BinaryTextEncoding.RentEncoded(
+                source,
+                format,
+                isSensitive: false,
+                out Span<char> encoded
+            );
+            var text = encoded.ToString();
+            var utf8Text = Encoding.UTF8.GetBytes(text);
+            using var owner = BinaryTextEncoding.RentDecoded(
+                text,
+                format,
+                isSensitive: false,
+                out Span<byte> bytes
+            );
+            var expected = bytes.ToArray();
+            var writer = new ArrayBufferWriter<byte>();
+            writer.Write("xy"u8);
+
+            var count = BinaryTextEncoding.WriteDecodedUtf8(utf8Text, format, writer);
+
+            var prefix = writer.WrittenSpan[..2].ToArray();
+            var decoded = writer.WrittenSpan[2..].ToArray();
+            byte[] expectedPrefix = [(byte)'x', (byte)'y'];
+            Assert.Equal(expected.Length, count);
+            Assert.Equal(expectedPrefix, prefix);
+            Assert.Equal(expected, decoded);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void WriteDecodedUtf8_SpanWithRefStructWriter_AppendsWhatRentDecodedReturns(
+        BinaryTextFormat format,
+        int length
+    )
+    {
+        var source = RandomNumberGenerator.GetBytes(length);
+
+        using var encodedOwner = BinaryTextEncoding.RentEncoded(
+            source,
+            format,
+            isSensitive: false,
+            out Span<char> encoded
+        );
+
+        var text = encoded.ToString();
+        var utf8Text = Encoding.UTF8.GetBytes(text);
+
+        using var owner = BinaryTextEncoding.RentDecoded(
+            text,
+            format,
+            isSensitive: false,
+            out Span<byte> bytes
+        );
+
+        var expected = bytes.ToArray();
+        Span<byte> buffer = new byte[256];
+        var writer = new FixedSpanBufferWriter<byte>(buffer);
+        var prefixSpan = writer.GetSpan(2);
+        var prefixBytes = "xy"u8;
+        prefixBytes.CopyTo(prefixSpan);
+        writer.Advance(2);
+
+        var count = BinaryTextEncoding.WriteDecodedUtf8(utf8Text, format, ref writer);
+
+        var prefix = writer.WrittenSpan[..2].ToArray();
+        var decoded = writer.WrittenSpan[2..].ToArray();
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
+        Assert.Equal(expected.Length, count);
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(expected, decoded);
+    }
+
+    [Fact]
+    public void WriteDecodedUtf8_CallsGetSpanAndAdvanceOnce()
+    {
+        var writer = new RecordingBufferWriter<byte>();
+
+        BinaryTextEncoding.WriteDecodedUtf8("FBFF01"u8, BinaryTextFormat.HexUpper, writer);
+
+        Assert.Equal(1, writer.GetSpanCount);
+        Assert.Equal(1, writer.AdvanceCount);
+    }
+
+    [Fact]
+    public void WriteDecodedUtf8_NullWriter_ThrowsArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteDecodedUtf8("FBFF01"u8, BinaryTextFormat.HexUpper, null!)
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteDecodedUtf8_NullRefWriter_ThrowsArgumentNullException()
+    {
+        IBufferWriter<byte> writer = null!;
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BinaryTextEncoding.WriteDecodedUtf8("FBFF01"u8, BinaryTextFormat.HexUpper, ref writer)
+        );
+
+        Assert.Equal("writer", exception.ParamName);
+    }
+
+    [Fact]
+    public void WriteDecodedUtf8_UndefinedFormat_ThrowsBeforeGetSpan()
+    {
+        var writer = new RecordingBufferWriter<byte>();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteDecodedUtf8("FBFF01"u8, (BinaryTextFormat)42, writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    [Fact]
+    public void WriteDecodedUtf8_UndefinedFormatWithStructWriter_ThrowsBeforeGetSpan()
+    {
+        var buffer = new byte[16];
+        var writer = new ArrayStructWriter<byte>(buffer);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.WriteDecodedUtf8("FBFF01"u8, (BinaryTextFormat)42, ref writer)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(0, writer.GetSpanCount);
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidTextsAndMessages))]
+    public void WriteDecodedUtf8_InvalidText_ThrowsTheFormatsMessageAndLeavesNothingInTheWriter(
+        string text,
+        BinaryTextFormat format,
+        string expectedMessage
+    )
+    {
+        var utf8Text = Encoding.UTF8.GetBytes(text);
+        var buffer = new byte[64];
+        Array.Fill(buffer, (byte)0xEE);
+        var writer = new FixedMemoryBufferWriter<byte>(buffer);
+        writer.Write("xy"u8);
+
+        var exception = Assert.Throws<FormatException>(() =>
+            BinaryTextEncoding.WriteDecodedUtf8(utf8Text, format, writer)
+        );
+
+        Assert.Equal(expectedMessage, exception.Message);
+        Assert.Equal(2, writer.WrittenCount);
+        var prefix = buffer[..2];
+        var firstNonZero = buffer.AsSpan(2).IndexOfAnyExcept((byte)0);
+        byte[] expectedPrefix = [(byte)'x', (byte)'y'];
+        Assert.Equal(expectedPrefix, prefix);
+        Assert.Equal(-1, firstNonZero);
+    }
+
+    #endregion
+
     private struct ArrayStructWriter<T>(T[] buffer) : IBufferWriter<T>
     {
         public int WrittenCount { get; private set; }
