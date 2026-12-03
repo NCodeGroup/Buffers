@@ -660,10 +660,19 @@
     "SiteEncodeSecretRandomKey": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
     },
+    "SiteEncodeSecretCheckAndDecode": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
+    },
+    "SiteEncodeSecretPublicValue": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
+    },
     "SiteEncodeSecretRejectInvalid": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
     },
     "SiteEncodeSecretStrictBase64Url": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
+    },
+    "SiteEncodeSecretUtf8": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
     },
     "SiteEncodeSecretWriteToWriter": {
@@ -1262,6 +1271,12 @@
       "branch": "main",
       "kind": "documented",
       "label": "ADR-1034"
+    },
+    "Adr1035": {
+      "file": "docs/decisions/1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md",
+      "branch": "main",
+      "kind": "documented",
+      "label": "ADR-1035"
     },
     "SecureMemoryPool.PageSize": {
       "file": "src/NCode.Buffers/SecureMemoryPool.cs",
@@ -2235,6 +2250,71 @@
       "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
       "branch": "main",
       "label": "BinaryTextEncoding.WriteDecoded"
+    },
+    "Api.BinaryTextEncoding.IsValid": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.IsValid"
+    },
+    "Api.BinaryTextEncoding.IsValidUtf8": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.IsValidUtf8"
+    },
+    "Api.BinaryTextEncoding.GetEncodedLength": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.GetEncodedLength"
+    },
+    "Api.BinaryTextEncoding.GetMaxDecodedLength": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.GetMaxDecodedLength"
+    },
+    "Api.BinaryTextEncoding.GetDecodedLength": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.GetDecodedLength"
+    },
+    "Api.BinaryTextEncoding.TryEncode": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.TryEncode"
+    },
+    "Api.BinaryTextEncoding.TryDecode": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.TryDecode"
+    },
+    "Api.BinaryTextEncoding.TryEncodeUtf8": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.TryEncodeUtf8"
+    },
+    "Api.BinaryTextEncoding.TryDecodeUtf8": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.TryDecodeUtf8"
+    },
+    "Api.BinaryTextEncoding.WriteEncodedUtf8": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.WriteEncodedUtf8"
+    },
+    "Api.BinaryTextEncoding.WriteDecodedUtf8": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.WriteDecodedUtf8"
+    },
+    "Api.BinaryTextEncoding.EncodeToString": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.EncodeToString"
+    },
+    "Api.BinaryTextEncoding.DecodeToArray": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.DecodeToArray"
     },
     "Api.ContiguousBufferWriter": {
       "file": "src/NCode.Buffers/ContiguousBufferWriter.cs",
