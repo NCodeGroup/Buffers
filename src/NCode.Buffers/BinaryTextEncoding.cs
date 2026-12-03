@@ -11,8 +11,9 @@ using JetBrains.Annotations;
 namespace NCode.Buffers;
 
 /// <summary>
-/// Provides methods that convert between binary data and its text representation, into rented buffers or a caller's
-/// writer of any type, ref structs included.
+/// Provides methods that convert between binary data and its text representation, as characters or UTF-8 bytes: into
+/// rented buffers, a caller's span or a caller's writer of any type, ref structs included, or into a string or an
+/// array for a public value. Other methods validate text and size buffers.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -1210,6 +1211,73 @@ public static class BinaryTextEncoding
 
         using var owner = RentWidened(utf8Text, out var text);
         return DecodeTo(text, format, ref writer);
+    }
+
+    /// <summary>
+    /// Encodes the bytes in the format, and returns the text as a string.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>The encoded text.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// Nothing zeroes the returned string, so use the method only for a public value, such as a thumbprint, a hash
+    /// or an identifier. To encode a secret, use <c>RentEncoded</c>, <c>WriteEncoded</c> or <c>TryEncode</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// var thumbprint = BinaryTextEncoding.EncodeToString(SHA256.HashData("data"u8), BinaryTextFormat.Base64UrlStrict);
+    /// </code>
+    /// </example>
+    public static string EncodeToString(ReadOnlySpan<byte> bytes, BinaryTextFormat format)
+    {
+        ValidateFormat(format);
+
+        return format switch
+        {
+            BinaryTextFormat.Base64 => Convert.ToBase64String(bytes),
+            BinaryTextFormat.Base64Url or BinaryTextFormat.Base64UrlStrict =>
+                Base64Url.EncodeToString(bytes),
+            BinaryTextFormat.HexUpper => Convert.ToHexString(bytes),
+            _ => Convert.ToHexStringLower(bytes),
+        };
+    }
+
+    /// <summary>
+    /// Decodes the text in the format, and returns the bytes as a new array.
+    /// </summary>
+    /// <param name="text">The text to decode.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>The decoded bytes.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="format"/> is not a defined <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <exception cref="FormatException">
+    /// Thrown when <paramref name="text"/> is not valid in <paramref name="format"/>.
+    /// </exception>
+    /// <remarks>
+    /// Nothing zeroes the returned array, so use the method only for a public value, such as a thumbprint, a hash
+    /// or an identifier. To decode a secret, use <c>RentDecoded</c>, <c>WriteDecoded</c> or <c>TryDecode</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// byte[] hash = BinaryTextEncoding.DecodeToArray("fbff01", BinaryTextFormat.HexLower);
+    /// </code>
+    /// </example>
+    public static byte[] DecodeToArray(ReadOnlySpan<char> text, BinaryTextFormat format)
+    {
+        ValidateFormat(format);
+
+        if (!TryValidate(text, format, out var decodedLength))
+        {
+            throw CreateInvalidTextException(format, text.ContainsAnyExcept(Base64UrlAlphabet));
+        }
+
+        var bytes = new byte[decodedLength];
+        DecodeToFit(text, format, bytes);
+        return bytes;
     }
 
     /// <summary>

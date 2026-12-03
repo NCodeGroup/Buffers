@@ -1,4 +1,6 @@
 #nullable enable
+static NCode.Buffers.BinaryTextEncoding.DecodeToArray(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> byte[]!
+static NCode.Buffers.BinaryTextEncoding.EncodeToString(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format) -> string!
 static NCode.Buffers.BinaryTextEncoding.GetDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int
 static NCode.Buffers.BinaryTextEncoding.GetEncodedLength(int byteCount, NCode.Buffers.BinaryTextFormat format) -> int
 static NCode.Buffers.BinaryTextEncoding.GetMaxDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int
