@@ -111,11 +111,9 @@ var isEncoded = BinaryTextEncoding.TryEncodeUtf8(
 <!-- snippet: PublicBinaryText -->
 ```cs
 // A hash is public: keep its text as a string, and its bytes as an array.
-var thumbprint = BinaryTextEncoding.EncodeToString(
-    SHA256.HashData("data"u8),
-    BinaryTextFormat.Base64UrlStrict
-);
-byte[] hash = BinaryTextEncoding.DecodeToArray(
+var hash = SHA256.HashData("data"u8);
+var thumbprint = BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
+byte[] decodedHash = BinaryTextEncoding.DecodeToArray(
     thumbprint,
     BinaryTextFormat.Base64UrlStrict
 );

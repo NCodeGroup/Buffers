@@ -212,18 +212,19 @@ public class EncodeASecretSamples
     {
         // begin-snippet: SiteEncodeSecretPublicValue
         // A thumbprint is public, so its text is a string and its bytes an array.
+        var hash = SHA256.HashData("-__-AQ"u8);
         var thumbprint = BinaryTextEncoding.EncodeToString(
-            SHA256.HashData("-__-AQ"u8),
+            hash,
             BinaryTextFormat.Base64UrlStrict
         );
-        byte[] hash = BinaryTextEncoding.DecodeToArray(
+        byte[] decodedHash = BinaryTextEncoding.DecodeToArray(
             thumbprint,
             BinaryTextFormat.Base64UrlStrict
         );
         // end-snippet
 
         Assert.Equal(43, thumbprint.Length);
-        Assert.Equal(32, hash.Length);
+        Assert.Equal(32, decodedHash.Length);
     }
 
     [Fact]

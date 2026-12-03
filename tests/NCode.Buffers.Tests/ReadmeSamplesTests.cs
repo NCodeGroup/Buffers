@@ -307,11 +307,9 @@ public class ReadmeSamplesTests
     {
         // begin-snippet: PublicBinaryText
         // A hash is public: keep its text as a string, and its bytes as an array.
-        var thumbprint = BinaryTextEncoding.EncodeToString(
-            SHA256.HashData("data"u8),
-            BinaryTextFormat.Base64UrlStrict
-        );
-        byte[] hash = BinaryTextEncoding.DecodeToArray(
+        var hash = SHA256.HashData("data"u8);
+        var thumbprint = BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
+        byte[] decodedHash = BinaryTextEncoding.DecodeToArray(
             thumbprint,
             BinaryTextFormat.Base64UrlStrict
         );
@@ -320,7 +318,7 @@ public class ReadmeSamplesTests
         var expectedHash = SHA256.HashData("data"u8);
 
         Assert.Equal(43, thumbprint.Length);
-        Assert.Equal(expectedHash, hash);
+        Assert.Equal(expectedHash, decodedHash);
     }
 
     #endregion

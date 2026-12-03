@@ -876,7 +876,8 @@ public static class BinaryTextEncoding
     /// <example>
     /// <code>
     /// Span&lt;char&gt; text = stackalloc char[64];
-    /// var success = BinaryTextEncoding.TryEncode(SHA256.HashData("data"u8), BinaryTextFormat.HexLower, text, out var count);
+    /// var hash = SHA256.HashData("data"u8);
+    /// var success = BinaryTextEncoding.TryEncode(hash, BinaryTextFormat.HexLower, text, out var count);
     /// </code>
     /// </example>
     public static bool TryEncode(
@@ -979,7 +980,8 @@ public static class BinaryTextEncoding
     /// <example>
     /// <code>
     /// Span&lt;byte&gt; utf8 = stackalloc byte[64];
-    /// var success = BinaryTextEncoding.TryEncodeUtf8(SHA256.HashData("data"u8), BinaryTextFormat.HexLower, utf8, out var count);
+    /// var hash = SHA256.HashData("data"u8);
+    /// var success = BinaryTextEncoding.TryEncodeUtf8(hash, BinaryTextFormat.HexLower, utf8, out var count);
     /// </code>
     /// </example>
     public static bool TryEncodeUtf8(
@@ -1084,7 +1086,8 @@ public static class BinaryTextEncoding
     /// <example>
     /// <code>
     /// using var writer = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
-    /// var count = BinaryTextEncoding.WriteEncodedUtf8(SHA256.HashData("data"u8), BinaryTextFormat.Base64Url, writer);
+    /// var hash = SHA256.HashData("data"u8);
+    /// var count = BinaryTextEncoding.WriteEncodedUtf8(hash, BinaryTextFormat.Base64Url, writer);
     /// </code>
     /// </example>
     public static int WriteEncodedUtf8(
@@ -1127,7 +1130,8 @@ public static class BinaryTextEncoding
     /// <code>
     /// Span&lt;byte&gt; buffer = stackalloc byte[64];
     /// var writer = buffer.GetFixedBufferWriter();
-    /// var count = BinaryTextEncoding.WriteEncodedUtf8(SHA256.HashData("data"u8), BinaryTextFormat.HexLower, ref writer);
+    /// var hash = SHA256.HashData("data"u8);
+    /// var count = BinaryTextEncoding.WriteEncodedUtf8(hash, BinaryTextFormat.HexLower, ref writer);
     /// </code>
     /// </example>
     public static int WriteEncodedUtf8<TWriter>(
@@ -1260,7 +1264,8 @@ public static class BinaryTextEncoding
     /// </remarks>
     /// <example>
     /// <code>
-    /// var thumbprint = BinaryTextEncoding.EncodeToString(SHA256.HashData("data"u8), BinaryTextFormat.Base64UrlStrict);
+    /// var hash = SHA256.HashData("data"u8);
+    /// var thumbprint = BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
     /// </code>
     /// </example>
     public static string EncodeToString(ReadOnlySpan<byte> bytes, BinaryTextFormat format)
