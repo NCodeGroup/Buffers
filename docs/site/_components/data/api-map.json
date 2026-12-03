@@ -1869,7 +1869,7 @@
       "signatures": [
         "public static class BinaryTextEncoding"
       ],
-      "summary": "Converts between binary data and its text representation in a `BinaryTextFormat`, into rented buffers that hold exactly the result or into a caller's writer of any type, ref structs included.",
+      "summary": "Converts between binary data and its text representation in a `BinaryTextFormat`, as characters or UTF-8 bytes: into rented buffers, a caller's span or writer of any type, ref structs included, or a string or an array for a public value; it also validates text and sizes buffers.",
       "constraint": null,
       "throws": null,
       "page": "/guides/encode-a-secret/",
@@ -1908,7 +1908,7 @@
       ],
       "summary": "Encodes `bytes` in the given format into a rented buffer that holds exactly the encoded text, as a `Span<char>` or a `Memory<char>`. An undefined format throws before anything is rented.",
       "constraint": null,
-      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
       "source": "Api.BinaryTextEncoding.RentEncoded",
       "api": [
@@ -1952,7 +1952,7 @@
       ],
       "summary": "Encodes `bytes` in the given format, from a span or a `ReadOnlySequence<byte>`, into a caller's `IBufferWriter<char>`, with one `GetSpan` and one `Advance`, and returns the number of characters written. A multi-segment sequence is joined once in a rented buffer, zeroed when `isSensitive` is true. An overload takes a writer of any type by `ref`, ref structs such as `FixedSpanBufferWriter<T>` included.",
       "constraint": null,
-      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
       "source": "Api.BinaryTextEncoding.WriteEncoded",
       "api": [
@@ -1960,6 +1960,231 @@
         "static NCode.Buffers.BinaryTextEncoding.WriteEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<char>! writer) -> int",
         "static NCode.Buffers.BinaryTextEncoding.WriteEncoded<TWriter>(System.Buffers.ReadOnlySequence<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, ref TWriter writer) -> int",
         "static NCode.Buffers.BinaryTextEncoding.WriteEncoded<TWriter>(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-is-valid",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "IsValid",
+      "signatures": [
+        "public static bool IsValid(ReadOnlySpan<char> text, BinaryTextFormat format)"
+      ],
+      "summary": "Returns whether the decoding methods accept the text (characters) in the given format, reading it once with no allocation and no exception.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.IsValid",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.IsValid(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> bool"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-is-valid-utf8",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "IsValidUtf8",
+      "signatures": [
+        "public static bool IsValidUtf8(ReadOnlySpan<byte> utf8Text, BinaryTextFormat format)"
+      ],
+      "summary": "Returns whether the decoding methods accept the text (UTF-8 bytes) in the given format, reading it once with no allocation and no exception.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.IsValidUtf8",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.IsValidUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format) -> bool"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-get-encoded-length",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "GetEncodedLength",
+      "signatures": [
+        "public static int GetEncodedLength(int byteCount, BinaryTextFormat format)"
+      ],
+      "summary": "Returns the number of characters, or UTF-8 bytes, that `byteCount` bytes encode to in the given format.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `byteCount` is negative or its text would be longer than `int.MaxValue`, or `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.GetEncodedLength",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.GetEncodedLength(int byteCount, NCode.Buffers.BinaryTextFormat format) -> int"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-get-max-decoded-length",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "GetMaxDecodedLength",
+      "signatures": [
+        "public static int GetMaxDecodedLength(int textLength, BinaryTextFormat format)"
+      ],
+      "summary": "Returns the largest number of bytes text of `textLength` characters can decode to in the given format; it never throws for a non-negative length.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `textLength` is negative or `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.GetMaxDecodedLength",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.GetMaxDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-get-decoded-length",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "GetDecodedLength",
+      "signatures": [
+        "public static int GetDecodedLength(int textLength, BinaryTextFormat format)"
+      ],
+      "summary": "Returns the exact number of bytes text of `textLength` characters decodes to, for `Base64UrlStrict`, `HexUpper` and `HexLower`, whose length fixes the count.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `textLength` is negative or `format` is not a defined `BinaryTextFormat` value. `ArgumentException` for `Base64` and `Base64Url`. `FormatException` for a length no text of the format has.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.GetDecodedLength",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.GetDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-try-encode",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "TryEncode",
+      "signatures": [
+        "public static bool TryEncode(ReadOnlySpan<byte> bytes, BinaryTextFormat format, Span<char> destination, out int charsWritten)"
+      ],
+      "summary": "Encodes `bytes` in the given format into a caller's span of characters and returns `true`, or returns `false` and writes nothing when the span is too short.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.TryEncode",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.TryEncode(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Span<char> destination, out int charsWritten) -> bool"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-try-encode-utf8",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "TryEncodeUtf8",
+      "signatures": [
+        "public static bool TryEncodeUtf8(ReadOnlySpan<byte> bytes, BinaryTextFormat format, Span<byte> utf8Destination, out int bytesWritten)"
+      ],
+      "summary": "Encodes `bytes` in the given format into a caller's span of UTF-8 bytes and returns `true`, or returns `false` and writes nothing when the span is too short.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.TryEncodeUtf8",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.TryEncodeUtf8(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Span<byte> utf8Destination, out int bytesWritten) -> bool"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-try-decode",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "TryDecode",
+      "signatures": [
+        "public static bool TryDecode(ReadOnlySpan<char> text, BinaryTextFormat format, Span<byte> destination, out int bytesWritten)"
+      ],
+      "summary": "Decodes the text (characters) into a caller's span and returns `true`, or returns `false` and writes nothing when the span is too short. Invalid text zeroes the whole span before `FormatException` leaves.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `text` is not valid in the given format.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.TryDecode",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.TryDecode(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, System.Span<byte> destination, out int bytesWritten) -> bool"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-try-decode-utf8",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "TryDecodeUtf8",
+      "signatures": [
+        "public static bool TryDecodeUtf8(ReadOnlySpan<byte> utf8Text, BinaryTextFormat format, Span<byte> destination, out int bytesWritten)"
+      ],
+      "summary": "Decodes the text (UTF-8 bytes) into a caller's span and returns `true`, or returns `false` and writes nothing when the span is too short. Invalid text zeroes the whole span before `FormatException` leaves. The text is copied into a rented buffer of characters, zeroed when it is returned.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `utf8Text` is not valid in the given format.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.TryDecodeUtf8",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.TryDecodeUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, System.Span<byte> destination, out int bytesWritten) -> bool"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-write-encoded-utf8",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "WriteEncodedUtf8",
+      "signatures": [
+        "public static int WriteEncodedUtf8(ReadOnlySpan<byte> bytes, BinaryTextFormat format, IBufferWriter<byte> writer)",
+        "public static int WriteEncodedUtf8<TWriter>(ReadOnlySpan<byte> bytes, BinaryTextFormat format, ref TWriter writer) where TWriter : IBufferWriter<byte>, allows ref struct"
+      ],
+      "summary": "Encodes `bytes` in the given format, from a span, into a caller's `IBufferWriter<byte>` as UTF-8 bytes, with one `GetSpan` and one `Advance`, and returns the number of UTF-8 bytes written. An overload takes a writer of any type by `ref`, ref structs such as `FixedSpanBufferWriter<T>` included.",
+      "constraint": null,
+      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.WriteEncodedUtf8",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.WriteEncodedUtf8(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int",
+        "static NCode.Buffers.BinaryTextEncoding.WriteEncodedUtf8<TWriter>(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-write-decoded-utf8",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "WriteDecodedUtf8",
+      "signatures": [
+        "public static int WriteDecodedUtf8(ReadOnlySpan<byte> utf8Text, BinaryTextFormat format, IBufferWriter<byte> writer)",
+        "public static int WriteDecodedUtf8<TWriter>(ReadOnlySpan<byte> utf8Text, BinaryTextFormat format, ref TWriter writer) where TWriter : IBufferWriter<byte>, allows ref struct"
+      ],
+      "summary": "Decodes the text (UTF-8 bytes) in the given format, from a span, into a caller's `IBufferWriter<byte>`, with one `GetSpan` and one `Advance`, and returns the number of bytes written. Invalid text leaves the writer unadvanced and zeroes the span it handed out. An overload takes a writer of any type by `ref`, ref structs such as `FixedSpanBufferWriter<T>` included.",
+      "constraint": null,
+      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `utf8Text` is not valid in the given format.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.WriteDecodedUtf8",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.WriteDecodedUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int",
+        "static NCode.Buffers.BinaryTextEncoding.WriteDecodedUtf8<TWriter>(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-encode-to-string",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "EncodeToString",
+      "signatures": [
+        "public static string EncodeToString(ReadOnlySpan<byte> bytes, BinaryTextFormat format)"
+      ],
+      "summary": "Encodes `bytes` into a new `string`, which nothing zeroes: for public values, such as a thumbprint, a hash or an identifier.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.EncodeToString",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.EncodeToString(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format) -> string!"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-decode-to-array",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "DecodeToArray",
+      "signatures": [
+        "public static byte[] DecodeToArray(ReadOnlySpan<char> text, BinaryTextFormat format)"
+      ],
+      "summary": "Decodes `text` into a new `byte[]`, which nothing zeroes: for public values, such as a thumbprint, a hash or an identifier.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `text` is not valid in the given format.",
+      "page": "/guides/encode-a-secret/",
+      "source": "Api.BinaryTextEncoding.DecodeToArray",
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.DecodeToArray(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> byte[]!"
       ]
     },
     {

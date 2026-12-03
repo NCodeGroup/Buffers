@@ -240,6 +240,87 @@ public class ReadmeSamplesTests
         Assert.Equal("FBFF01", text);
     }
 
+    [Fact]
+    public void CheckAndDecodeBinaryTextSample_Runs()
+    {
+        // begin-snippet: CheckAndDecodeBinaryText
+        // Check strict Base64url text, then decode it into a stack buffer that is zeroed on dispose.
+        const string text = "-_8B";
+        var isValid = BinaryTextEncoding.IsValid(text, BinaryTextFormat.Base64UrlStrict);
+        var length = BinaryTextEncoding.GetDecodedLength(
+            text.Length,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        Span<byte> key = stackalloc byte[length];
+        using var keyLifetime = key.GetSecureLifetime();
+        var isDecoded = BinaryTextEncoding.TryDecode(
+            text,
+            BinaryTextFormat.Base64UrlStrict,
+            key,
+            out var count
+        );
+        // end-snippet
+
+        var keyBytes = key.ToArray();
+
+        Assert.True(isValid);
+        Assert.Equal(3, length);
+        Assert.True(isDecoded);
+        Assert.Equal(3, count);
+        Assert.Equal([0xFB, 0xFF, 0x01], keyBytes);
+    }
+
+    [Fact]
+    public void Utf8BinaryTextSample_Runs()
+    {
+        // begin-snippet: Utf8BinaryText
+        // Decode UTF-8 text into a sensitive writer, and encode a hash as UTF-8 hex.
+        using var keyWriter = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+        var keyLength = BinaryTextEncoding.WriteDecodedUtf8(
+            "-_8B"u8,
+            BinaryTextFormat.Base64UrlStrict,
+            keyWriter
+        );
+        var hash = SHA256.HashData("data"u8);
+        Span<byte> hex = stackalloc byte[64];
+        var isEncoded = BinaryTextEncoding.TryEncodeUtf8(
+            hash,
+            BinaryTextFormat.HexLower,
+            hex,
+            out var hexLength
+        );
+        // end-snippet
+
+        var keySequenceBytes = keyWriter.AsReadOnlySequence.ToArray();
+        var expectedHex = Convert.ToHexStringLower(hash);
+        var actualHex = Encoding.UTF8.GetString(hex);
+
+        Assert.Equal(3, keyLength);
+        Assert.Equal([0xFB, 0xFF, 0x01], keySequenceBytes);
+        Assert.True(isEncoded);
+        Assert.Equal(64, hexLength);
+        Assert.Equal(expectedHex, actualHex);
+    }
+
+    [Fact]
+    public void PublicBinaryTextSample_Runs()
+    {
+        // begin-snippet: PublicBinaryText
+        // A hash is public: keep its text as a string, and its bytes as an array.
+        var hash = SHA256.HashData("data"u8);
+        var thumbprint = BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
+        byte[] decodedHash = BinaryTextEncoding.DecodeToArray(
+            thumbprint,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        // end-snippet
+
+        var expectedHash = SHA256.HashData("data"u8);
+
+        Assert.Equal(43, thumbprint.Length);
+        Assert.Equal(expectedHash, decodedHash);
+    }
+
     #endregion
 
     #region Buffer Writer Tests

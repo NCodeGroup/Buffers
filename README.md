@@ -458,6 +458,64 @@ var count = BinaryTextEncoding.WriteEncoded(
 ```
 <!-- endSnippet -->
 
+`IsValid` checks text without decoding it or throwing. `GetEncodedLength`, `GetMaxDecodedLength` and `GetDecodedLength` size a buffer: the last is exact for `Base64UrlStrict` and hex, whose length fixes the count, and throws for `Base64` and `Base64Url`, which are sized with `GetMaxDecodedLength` and the count written. `TryEncode` and `TryDecode` fill a span you pass and return `false` only when it is too short, writing nothing then; invalid text throws `FormatException` with the span zeroed.
+
+<!-- snippet: CheckAndDecodeBinaryText -->
+```cs
+// Check strict Base64url text, then decode it into a stack buffer that is zeroed on dispose.
+const string text = "-_8B";
+var isValid = BinaryTextEncoding.IsValid(text, BinaryTextFormat.Base64UrlStrict);
+var length = BinaryTextEncoding.GetDecodedLength(
+    text.Length,
+    BinaryTextFormat.Base64UrlStrict
+);
+Span<byte> key = stackalloc byte[length];
+using var keyLifetime = key.GetSecureLifetime();
+var isDecoded = BinaryTextEncoding.TryDecode(
+    text,
+    BinaryTextFormat.Base64UrlStrict,
+    key,
+    out var count
+);
+```
+<!-- endSnippet -->
+
+`IsValidUtf8`, `TryEncodeUtf8`, `TryDecodeUtf8`, `WriteEncodedUtf8` and `WriteDecodedUtf8` do the same for UTF-8 text, such as a JSON value's bytes, and accept and write exactly the text the character forms do.
+
+<!-- snippet: Utf8BinaryText -->
+```cs
+// Decode UTF-8 text into a sensitive writer, and encode a hash as UTF-8 hex.
+using var keyWriter = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+var keyLength = BinaryTextEncoding.WriteDecodedUtf8(
+    "-_8B"u8,
+    BinaryTextFormat.Base64UrlStrict,
+    keyWriter
+);
+var hash = SHA256.HashData("data"u8);
+Span<byte> hex = stackalloc byte[64];
+var isEncoded = BinaryTextEncoding.TryEncodeUtf8(
+    hash,
+    BinaryTextFormat.HexLower,
+    hex,
+    out var hexLength
+);
+```
+<!-- endSnippet -->
+
+`EncodeToString` and `DecodeToArray` return a `string` or a `byte[]`, which nothing zeroes, for public values such as a thumbprint, a hash or an identifier.
+
+<!-- snippet: PublicBinaryText -->
+```cs
+// A hash is public: keep its text as a string, and its bytes as an array.
+var hash = SHA256.HashData("data"u8);
+var thumbprint = BinaryTextEncoding.EncodeToString(hash, BinaryTextFormat.Base64UrlStrict);
+byte[] decodedHash = BinaryTextEncoding.DecodeToArray(
+    thumbprint,
+    BinaryTextFormat.Base64UrlStrict
+);
+```
+<!-- endSnippet -->
+
 ### Secret holder
 
 #### Secret&lt;T&gt;
@@ -538,6 +596,7 @@ CryptographicOperationsExtensions.ZeroMemory(sensitiveData);
 
 - `FixedTimeEquals` takes the same time for any contents of equal length, but returns `false` at once when the lengths differ, so it doesn't hide the length.
 - A `string` decoded with `SecureEncoding` can't be zeroed. Decode a secret into a sensitive buffer with `GetChars(ReadOnlySpan<byte>, Span<char>)` instead.
+- `EncodeToString` and `DecodeToArray` return a `string` or a `byte[]` that can't be zeroed: keep them for public values, and decode a secret with `RentDecoded`, `WriteDecoded` or `TryDecode`.
 - `Secret<T>.ToString()` and the debugger show `[REDACTED]`; `Equals` compares in fixed time and reveals only the length.
 
 ### References

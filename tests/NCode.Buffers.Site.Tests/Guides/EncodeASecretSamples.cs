@@ -4,6 +4,7 @@
 using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using NCode.Buffers;
 
 namespace SiteSamples.Guides;
@@ -150,6 +151,80 @@ public class EncodeASecretSamples
         var key = keyWriter.AsReadOnlySequence.ToArray();
         Assert.Equal(4, keyLength);
         SecretAssert.Equal([0xFB, 0xFF, 0xFE, 0x01], key);
+    }
+
+    [Fact]
+    public void SiteEncodeSecretCheckAndDecodeSample_Runs()
+    {
+        const string text = "-__-AQ";
+
+        // begin-snippet: SiteEncodeSecretCheckAndDecode
+        // A JWK's key, checked, sized and decoded into a stack buffer that is zeroed on dispose.
+        var isValid = BinaryTextEncoding.IsValid(text, BinaryTextFormat.Base64UrlStrict);
+        Span<byte> key =
+            stackalloc byte[
+                BinaryTextEncoding.GetDecodedLength(
+                    text.Length,
+                    BinaryTextFormat.Base64UrlStrict
+                )
+            ];
+        using var keyLifetime = key.GetSecureLifetime();
+        var isDecoded = BinaryTextEncoding.TryDecode(
+            text,
+            BinaryTextFormat.Base64UrlStrict,
+            key,
+            out var keyLength
+        );
+        // end-snippet
+
+        Assert.True(isValid);
+        Assert.True(isDecoded);
+        Assert.Equal(4, keyLength);
+        SecretAssert.Equal([0xFB, 0xFF, 0xFE, 0x01], key);
+    }
+
+    [Fact]
+    public void SiteEncodeSecretUtf8Sample_Runs()
+    {
+        var reader = new Utf8JsonReader("""{"k":"-__-AQ"}"""u8);
+        reader.Read();
+        reader.Read();
+        reader.Read();
+        Assert.Equal(JsonTokenType.String, reader.TokenType);
+
+        // begin-snippet: SiteEncodeSecretUtf8
+        // A JWK's "k" member, decoded from the JSON's UTF-8 bytes with no string in between.
+        using var keyWriter = BufferFactory.CreatePooledBufferWriter(isSensitive: true);
+        var keyLength = BinaryTextEncoding.WriteDecodedUtf8(
+            reader.ValueSpan,
+            BinaryTextFormat.Base64UrlStrict,
+            keyWriter
+        );
+        // end-snippet
+
+        var key = keyWriter.AsReadOnlySequence.ToArray();
+        Assert.Equal(4, keyLength);
+        SecretAssert.Equal([0xFB, 0xFF, 0xFE, 0x01], key);
+    }
+
+    [Fact]
+    public void SiteEncodeSecretPublicValueSample_Runs()
+    {
+        // begin-snippet: SiteEncodeSecretPublicValue
+        // A thumbprint is public, so its text is a string and its bytes an array.
+        var hash = SHA256.HashData("-__-AQ"u8);
+        var thumbprint = BinaryTextEncoding.EncodeToString(
+            hash,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        byte[] decodedHash = BinaryTextEncoding.DecodeToArray(
+            thumbprint,
+            BinaryTextFormat.Base64UrlStrict
+        );
+        // end-snippet
+
+        Assert.Equal(43, thumbprint.Length);
+        Assert.Equal(32, decodedHash.Length);
     }
 
     [Fact]

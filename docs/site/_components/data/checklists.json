@@ -45,7 +45,8 @@
         "The owner is held in the scope that uses its span, and disposed with `using`.",
         "`FormatException` and `EncoderFallbackException` are caught where the input enters.",
         "JOSE values, such as a JWK's key or a JWS signature, are decoded with `Base64UrlStrict`, not `Base64Url`.",
-        "Nothing copies the span with `ToArray()` or `new string(…)`."
+        "Nothing copies the span with `ToArray()` or `new string(…)`.",
+        "`EncodeToString` and `DecodeToArray` handle only public values, such as a thumbprint or a hash."
       ]
     },
     {
