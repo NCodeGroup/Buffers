@@ -84,6 +84,9 @@ value into a `string` or a `byte[]` (`EncodeToString`, `DecodeToArray`), each fo
   `Base64`, costs one rental.
 - `EncodeToString` and `DecodeToArray` leave their result where nothing zeroes it.
 - Invalid lenient `Base64Url` text throws the library's message from every decoding member.
+- The `ReadOnlySequence<byte>` forms of `WriteEncoded` throw `ArgumentOutOfRangeException` for `bytes`
+  in place of the `OverflowException` they documented for a multi-segment sequence longer than `int.MaxValue` bytes.
+  No such sequence could be encoded before either, so the change ships in a minor release, and the changelog names it.
 
 ## References
 
