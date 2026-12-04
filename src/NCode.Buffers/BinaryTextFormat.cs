@@ -23,12 +23,14 @@ public enum BinaryTextFormat
     Base64Url = 1,
 
     /// <summary>
-    /// Hexadecimal text that uses the uppercase digits <c>A</c> through <c>F</c>.
+    /// Hexadecimal text. Encoding writes the uppercase digits <c>A</c> through <c>F</c>.
+    /// Decoding accepts digits in either case, as it does for <see cref="HexLower"/>.
     /// </summary>
     HexUpper = 2,
 
     /// <summary>
-    /// Hexadecimal text that uses the lowercase digits <c>a</c> through <c>f</c>.
+    /// Hexadecimal text. Encoding writes the lowercase digits <c>a</c> through <c>f</c>.
+    /// Decoding accepts digits in either case, as it does for <see cref="HexUpper"/>.
     /// </summary>
     HexLower = 3,
 

@@ -83,6 +83,9 @@ public class SecureMemoryPoolTests
     public void Shared_WhenDisposed_KeepsItsCachedBuffers()
     {
         var shared = SecureMemoryPool<SharedDisposeCacheProbe>.Shared;
+        // The GC callback's TrimMemory clears the cached buffers when the memory load is high, as it can be while tests
+        // run in parallel; an infinite threshold keeps it from clearing this probe pool's buffers before the asserts.
+        shared.HighPressureThreshold = double.PositiveInfinity;
         var owner = shared.Rent(1);
         owner.Dispose();
         Assert.Single(shared.MemoryQueue);
@@ -96,6 +99,8 @@ public class SecureMemoryPoolTests
     public void Shared_WhenDisposed_TakesBackTheBuffersItRents()
     {
         var shared = SecureMemoryPool<SharedDisposeReturnProbe>.Shared;
+        // Keeps TrimMemory from clearing the buffer this test asserts, as in Shared_WhenDisposed_KeepsItsCachedBuffers.
+        shared.HighPressureThreshold = double.PositiveInfinity;
         shared.Dispose();
         var owner = shared.Rent(1);
 

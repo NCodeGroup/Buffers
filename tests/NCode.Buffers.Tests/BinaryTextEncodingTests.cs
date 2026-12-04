@@ -129,6 +129,7 @@ public class BinaryTextEncodingTests
             { "gA=", BinaryTextFormat.Base64Url },
             { "  ", BinaryTextFormat.Base64Url },
             { "fbFF01", BinaryTextFormat.HexUpper },
+            { "FBff01", BinaryTextFormat.HexLower },
         };
 
     private static List<string> TextsUpToFourCharacters()
