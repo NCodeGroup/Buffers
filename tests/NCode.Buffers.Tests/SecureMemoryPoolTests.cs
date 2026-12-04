@@ -83,6 +83,7 @@ public class SecureMemoryPoolTests
     public void Shared_WhenDisposed_KeepsItsCachedBuffers()
     {
         var shared = SecureMemoryPool<SharedDisposeCacheProbe>.Shared;
+        shared.HighPressureThreshold = double.PositiveInfinity;
         var owner = shared.Rent(1);
         owner.Dispose();
         Assert.Single(shared.MemoryQueue);
@@ -96,6 +97,7 @@ public class SecureMemoryPoolTests
     public void Shared_WhenDisposed_TakesBackTheBuffersItRents()
     {
         var shared = SecureMemoryPool<SharedDisposeReturnProbe>.Shared;
+        shared.HighPressureThreshold = double.PositiveInfinity;
         shared.Dispose();
         var owner = shared.Rent(1);
 
@@ -622,6 +624,7 @@ public class SecureMemoryPoolTests
     [StructLayout(LayoutKind.Sequential, Size = 8192)]
     private struct LargeValue { }
 
+    // A test that asserts a Shared probe pool's cached buffers sets its HighPressureThreshold to infinity, so the GC callback's TrimMemory never clears them under the memory load of a parallel test run.
     // Each test that disposes a Shared pool uses an element type of its own, so no other test's pool is affected.
     [StructLayout(LayoutKind.Sequential, Size = 8)]
     private struct SharedDisposeRentProbe { }
