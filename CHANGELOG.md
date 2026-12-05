@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.7.1] - 2026-12-04
+
+### Changed
+
+- The project follows project-template v0.166.0: `.template/Publish-Release.ps1 -Notes <version> -OutFile <file>`
+  writes a version's release notes from `CHANGELOG.md` and `changelog.d/` and tags and publishes nothing, and
+  `changelog.d/README.md` says that a workflow or script of the project's own that publishes a release reads its
+  notes that way; under `release: none`, `-Fold` also writes each entry file no release published into
+  `## [Unreleased]`; and the comments above the step that reads whether the repository is public, in
+  `scorecard.yml`, `dependency-review.yml` and `tag-release.yml`, say where a project lists its own copies of that
+  step
+  ([ADR-0087](docs/decisions/project-template/0087-notes-come-from-publish-release-and-release-none-folds-every-entry-file.md),
+  [NCodeGroup/project-template#771](https://github.com/NCodeGroup/project-template/issues/771),
+  [NCodeGroup/project-template#772](https://github.com/NCodeGroup/project-template/issues/772),
+  [NCodeGroup/project-template#773](https://github.com/NCodeGroup/project-template/issues/773),
+  [NCodeGroup/project-template#774](https://github.com/NCodeGroup/project-template/issues/774)).
+- The project follows project-template v0.167.1: `/run-epic` asks once, before its first action, whether to run one
+  pass or run on autopilot, `mode:pass` or `mode:autopilot` in the request answers it up front, and a Claude Code
+  cloud session's hourly check-in runs one pass with `mode:pass`; and a pull request that a renumber or merge step
+  merged the default branch into lands with a merge commit, else a squash, never by rebasing
+  ([ADR-0088](docs/decisions/project-template/0088-the-epic-runner-asks-once-whether-to-run-one-pass-or-run-on-autopilot.md),
+  [ADR-0089](docs/decisions/project-template/0089-a-pull-request-holding-a-merge-of-the-default-branch-never-lands-by-rebasing.md),
+  [NCodeGroup/project-template#776](https://github.com/NCodeGroup/project-template/issues/776),
+  [NCodeGroup/project-template#778](https://github.com/NCodeGroup/project-template/issues/778)).
+- The package readme and the XML documentation of `BinaryTextFormat.HexUpper` and `BinaryTextFormat.HexLower` say that both hexadecimal formats decode digits in either case and differ only in the case they encode ([#163](https://github.com/NCodeGroup/Buffers/issues/163)).
+
 ## [5.7.0] - 2026-12-03
 
 ### Added
@@ -395,7 +421,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First release after consolidating several projects into NCode.Buffers.
 
-[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.7.0...HEAD
+[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.7.1...HEAD
+[5.7.1]: https://github.com/NCodeGroup/Buffers/compare/v5.7.0...v5.7.1
 [5.7.0]: https://github.com/NCodeGroup/Buffers/compare/v5.6.1...v5.7.0
 [5.6.1]: https://github.com/NCodeGroup/Buffers/compare/v5.6.0...v5.6.1
 [5.6.0]: https://github.com/NCodeGroup/Buffers/compare/v5.5.0...v5.6.0
