@@ -5,14 +5,14 @@
     main checkout and from a plan's worktree under .claude/worktrees/ alike.
 .DESCRIPTION
     Runs node <toolchain>/scripts/site.mjs <Command> <this checkout> and exits with node's exit code. It runs node
-    itself, never npm, so nothing reaches npm's shim, and it finds the toolchain, a clone of NCodeGroup/docs, beside
-    the main checkout, so the command works from any current folder.
+    itself, never a package manager, and it finds the toolchain, a clone of NCodeGroup/docs, beside the main checkout,
+    so the command works from any current folder.
 
     build writes the site into -Out, outside this repository, and stops on a sample key no test defines, a file a page
     includes that is not there, a component that reads a token the brand does not offer, or a guide without its
     headings. check loads each page of that build at 1440, 1280, 1024 and 390 px, as the documentation site workflow
     does, and names every element that leaves its content column or hides content sideways, in the Chromium-based
-    browser that -Browser, DOCS_BROWSER or CHROME_BIN names, in that order, or the one 'npm run browser' installs in
+    browser that -Browser, DOCS_BROWSER or CHROME_BIN names, in that order, or the one 'pnpm run browser' installs in
     the toolchain. dev serves the site at http://localhost:4321/ by default and follows each change. preview builds as
     the workflow does and serves that build.
 
