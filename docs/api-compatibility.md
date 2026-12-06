@@ -57,7 +57,9 @@ Prefer the code fix the IDE offers; when editing the `.txt` by hand, the non-obv
   `Type.Type() -> void` constructor line (the analyzer excludes the implicit parameterless ctor — `RS0017` if present).
 - **`readonly record struct` (non-positional):** **do** list `Type.Type() -> void`, plus the properties. Compiler-synthesized
   record members (`Equals`/`GetHashCode`/`ToString`/`Deconstruct`/`PrintMembers`/`with`/operators) are never listed.
-- **Extension blocks** (C# `extension(Receiver)` members) need three lines: the class, the block marker
-  `Ns.Class.extension(Receiver!)` (easy to forget → `RS0016`), then the member line.
+- **Extension blocks** (C# `extension(Receiver)` members) need the class and the block marker
+  `Ns.Class.extension(Receiver!)` (easy to forget → `RS0016`), then two lines for each member: the member line, such
+  as `Ns.Class.extension(Receiver!).Member<T>() -> ReturnType!`, and its static form, such as
+  `static Ns.Class.Member<T>(this Receiver! receiver) -> ReturnType!`. `./build/Update-PublicApi.ps1` writes both.
 - **Fastest reliable path:** write the best guess, build, and let `RS0016` (missing) / `RS0017` (extra or wrong)
   dictate the exact text.
