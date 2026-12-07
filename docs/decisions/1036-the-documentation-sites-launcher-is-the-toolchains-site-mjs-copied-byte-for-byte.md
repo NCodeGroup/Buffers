@@ -38,6 +38,7 @@ still no `package.json`, no lockfile and no Astro or Starlight configuration.
 - The gate runs no test of the launcher, which the toolchain tests.
 - A Dependabot pull request that moves the toolchain's pin does not copy the launcher, so a release that changes
   `fixture/build/site.mjs` needs a change here that copies it.
+  The docs workflow's launcher job fails such a pull request until the launcher is copied.
 - CodeQL already analyzes JavaScript here, for the site's TypeScript helpers, so the launcher adds no language to it.
 
 ## References

@@ -35,3 +35,21 @@ jobs:
     with:
       content-path: docs/site
       deploy: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+  # Fails a pull request whose build/site.mjs is not the toolchain's fixture/build/site.mjs at the commit this file pins
+  # (ADR-1036), so a Dependabot bump of the pin past a release that changes the launcher fails instead of leaving a
+  # stale copy.
+  launcher:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare build/site.mjs with the pinned toolchain's launcher
+        run: |
+          pin=$(grep -oE 'site\.yml@[0-9a-f]{40}' .github/workflows/docs.yml | head -n 1 | cut -d@ -f2)
+          test -n "$pin"
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/NCodeGroup/docs/${pin}/fixture/build/site.mjs" --output "$RUNNER_TEMP/site.mjs"
+          cmp build/site.mjs "$RUNNER_TEMP/site.mjs"
