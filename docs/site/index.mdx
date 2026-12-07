@@ -120,65 +120,7 @@ What the garbage collector, array pools and strings do to a secret, in pictures.
 </Card>
 </CardGrid>
 
-## Where a key goes
-
-The same 32-byte key, held in an ordinary array and in a buffer from `Rent` with `isSensitive: true`, at three
-moments of its life. [How secrets leak](/concepts/how-secrets-leak/#the-life-of-a-key) steps through all six.
-
-<MemoryStrip script="life-of-a-key" id="landing-key" frames="3,4,5" outside={false} />
-
-## The same method, twice
-
-Verify a signature with a key derived from a password. First the usual way, then with NCode.Buffers.
-
-<LandingPair>
-<div>
-
-**The usual code**
-
-<Pinned tone="usual">
-```cs snippet=SiteHowSecretsLeakUsual title="Signatures.cs" wrap "byte[] key =" "byte[] expected =" "SequenceEqual("
-```
-</Pinned>
-
-**Leaves behind**
-
-<PinNotes tone="usual">
-1. The key, in an ordinary array. The collector can move it, and nothing clears it. <LeakCard leak="L1" />
-   <LeakCard leak="L2" />
-2. The expected MAC, the same way. Whoever reads it can forge this message. <LeakCard leak="L2" />
-3. A comparison that stops at the first wrong byte. <LeakCard leak="L7" />
-</PinNotes>
-
-</div>
-<div>
-
-**With NCode.Buffers**
-
-<Pinned tone="fix">
-```cs snippet=QuickStart title="Signatures.cs" wrap "BufferFactory.Rent(" "GetSecureLifetime()" "return CryptographicOperations.FixedTimeEquals("
-```
-</Pinned>
-
-**What changed**
-
-<PinNotes tone="fix">
-1. The key is written into a pinned buffer and zeroed when `keyOwner` is disposed, on every exit.
-   <Proof claim="R3" /> <Proof claim="R1" />
-2. The expected MAC is on the stack and zeroed when `expectedLifetime` is disposed. <Proof claim="R1" />
-3. The comparison takes the same time wherever the MACs differ, for MACs of the same length. <Proof claim="R4" />
-</PinNotes>
-
-</div>
-</LandingPair>
-
-Both versions are tests in the repository. They compile and pass on every pull request, and this page copies them
-from there. <Proof sample="SiteHowSecretsLeakUsual" /> <Proof test="ReadmeSamplesTests.QuickStart_ValidSignature_ReturnsTrue" />
-The [Quick start](/start/quick-start/) reads the second one line by line; [Derive a key from a
-password](/guides/derive-a-key-from-a-password/) and [Verify a MAC without leaking timing](/guides/verify-a-mac/)
-take each half further.
-
-## What it does. What it does not.
+## What it does, and what it does not
 
 <CardGrid>
 <Card title="It does">
@@ -221,7 +163,7 @@ with the tests behind it and what they do not show.
 
 Each guide is one situation.
 
-<LandingSituations>
+<Situations>
 - **I have a secret, and I need to…**
   - [derive a key from a password](/guides/derive-a-key-from-a-password/)
   - [check a MAC without leaking timing](/guides/verify-a-mac/)
@@ -237,28 +179,13 @@ Each guide is one situation.
   - [know who zeroes what, and when](/concepts/ownership/)
   - [know how I can still get it wrong](/reference/pitfalls/)
   - [watch the secure pool](/guides/watch-the-secure-pool/)
-</LandingSituations>
+</Situations>
 
 Not sure which type you need? [Which buffer?](/start/which-buffer/) asks at most four questions.
 
-## Check it yourself
-
-- **Tests.** Each claim under "It does" names the test, or the line of code, that makes it true.
-  [Guarantees and their tests](/evidence/guarantees/)
-- **Samples.** Every C# sample on this site that compiles is a test in the repository, the usual code included. A
-  sample that stops compiling or passing fails the build. Code shown as not compiling is marked so, with the
-  compiler's error. <Proof source="SiteSamplesDecision" />
-- **Coverage.** The build fails under 98% line or branch coverage. <Proof source="CoverageMinimums" />
-- **Analysis.** Warnings are errors. The library's own code cannot call a lenient text encoding or rent from a pool
-  without saying whether the buffer holds a secret: an analyzer rejects both. <Proof source="WarningsAsErrors" />
-  <Proof source="BannedEncoding" /> <Proof source="BannedBuffers" />
-- **Releases.** A package is built in CI from a tagged commit and pushed to nuget.org through trusted publishing from
-  the `nuget` environment, which takes release tags only. `SECURITY.md` lists the checks you can run on a package you
-  downloaded. <Proof claim="R7" />
-- **Decisions.** The reasons behind the design are on record, one short file each, in
-  [docs/decisions](https://github.com/NCodeGroup/Buffers/tree/main/docs/decisions).
-
 ## In the package
+
+<Badges />
 
 - One assembly. It has no runtime state beyond the memory pools it creates, starts no threads and performs no I/O.
   <Proof source="Architecture.Scope" />
