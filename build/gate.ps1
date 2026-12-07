@@ -1,7 +1,7 @@
 #requires -version 7
 <#
 .SYNOPSIS
-    The project's gate: the sample key check, the README samples check, the site evidence check (which runs the API map check, build/Assert-ApiMap.ps1, whose rules build/Test-AssertApiMap.ps1 tests offline first), the review checklist check (build/Update-ReviewChecklist.ps1, tested offline by build/Test-UpdateReviewChecklist.ps1) and the XML documentation examples check (build/Test-XmlDocExamples.ps1), then the Definition of Done, build/dod.ps1, whose Format stage runs the CSharpier check (ADR-1002, ADR-1005, ADR-1010).
+    The project's gate: the sample key check, the README samples check, the site evidence check (which runs the API map check, build/Assert-ApiMap.ps1, whose rules build/Test-AssertApiMap.ps1 tests offline first, whose source links build/Test-SourceLink.ps1 tests offline), the review checklist check (build/Update-ReviewChecklist.ps1, tested offline by build/Test-UpdateReviewChecklist.ps1) and the XML documentation examples check (build/Test-XmlDocExamples.ps1), then the Definition of Done, build/dod.ps1, whose Format stage runs the CSharpier check (ADR-1002, ADR-1005, ADR-1010).
 .DESCRIPTION
     build/dod.ps1 is template-owned and has no stage for the samples, so this script runs those checks before it, as
     project-template ADR-0117 says. -Fast and -Filter are passed on to build/dod.ps1.
@@ -35,6 +35,10 @@ try {
     # The API map check's rules are tested offline first, so a rule broken in build/Assert-ApiMap.ps1 fails here
     # instead of passing every map.
     ./build/Test-AssertApiMap.ps1
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+    # The source-link rules of the API map check are tested offline before it too, so a rule broken in them fails here
+    # instead of passing every link.
+    ./build/Test-SourceLink.ps1
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     # The site's claims link tests and source lines at a pinned commit, and its pages pin sample lines by their text;
     # each must still name what it names (ADR-1010). The API map, which this check runs, must cover every line of
