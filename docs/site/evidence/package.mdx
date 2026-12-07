@@ -59,14 +59,41 @@ coverage. <Proof source="CiWorkflow" /> <Proof source="CiGateAndCoverage" /> <Pr
 
 ## Verify the package
 
-Run these checks on a package you downloaded. Each row says what the check shows and what it leaves open.
+Run these checks on a package you downloaded. Each check says what it shows and what it leaves open.
 
-| Check | Command | What it proves | What it does not |
-| --- | --- | --- | --- |
-| <span id="nuget-signature"></span>nuget.org signature | `dotnet nuget verify --all <package>.nupkg` | nuget.org signed the package it accepted. <Proof source="VerifyAPackage" /> | Who built the package, or from which commit. |
-| <span id="build-provenance"></span>Build provenance | `gh attestation verify <package>.nupkg --repo NCodeGroup/Buffers` | This repository's workflows built the package from the tagged commit. <Proof source="VerifyAPackage" /> | That the tagged commit's code has no defects. |
-| <span id="signed-tag"></span>Signed tag | `gitsign verify-tag --certificate-identity https://github.com/NCodeGroup/Buffers/.github/workflows/tag-release.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com <tag>` | The tag was signed by the Tag and publish release workflow, through Sigstore's keyless signing. Tags from v5.1.0 on are signed. <Proof source="Security.VerifyARelease" /> | That the package on nuget.org was built from the tag. The provenance check shows that. |
-| <span id="source-link"></span>Source Link | None. Open the package in NuGet Package Explorer. | Whether the package's Source Link and deterministic build are valid, and so which commit each source file maps to. <Proof source="VerifyAPackage" /> | That the source at that commit was reviewed. |
+**<span id="nuget-signature"></span>nuget.org signature**
+
+```sh
+dotnet nuget verify --all <package>.nupkg
+```
+
+- What it proves: nuget.org signed the package it accepted. <Proof source="VerifyAPackage" />
+- What it does not: Who built the package, or from which commit.
+
+**<span id="build-provenance"></span>Build provenance**
+
+```sh
+gh attestation verify <package>.nupkg --repo NCodeGroup/Buffers
+```
+
+- What it proves: This repository's workflows built the package from the tagged commit. <Proof source="VerifyAPackage" />
+- What it does not: That the tagged commit's code has no defects.
+
+**<span id="signed-tag"></span>Signed tag**
+
+```sh
+gitsign verify-tag --certificate-identity https://github.com/NCodeGroup/Buffers/.github/workflows/tag-release.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com <tag>
+```
+
+- What it proves: The tag was signed by the Tag and publish release workflow, through Sigstore's keyless signing. Tags from v5.1.0 on are signed. <Proof source="Security.VerifyARelease" />
+- What it does not: That the package on nuget.org was built from the tag. The provenance check shows that.
+
+**<span id="source-link"></span>Source Link**
+
+Run no command: open the package in NuGet Package Explorer.
+
+- What it proves: Whether the package's Source Link and deterministic build are valid, and so which commit each source file maps to. <Proof source="VerifyAPackage" />
+- What it does not: That the source at that commit was reviewed.
 
 The signed-tag check runs in a clone of the repository with gitsign installed.
 
