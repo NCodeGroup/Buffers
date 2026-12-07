@@ -1,5 +1,5 @@
 {
-  "$comment": "The API map on /reference/api-map/, drawn by `ApiMap.astro`. Every line of `PublicAPI.Shipped.txt` is in exactly one entry's `api`, which `build/Assert-ApiMap.ps1` checks. Text fields take `code` and [links](/x/).",
+  "$comment": "The API map on /reference/api-map/, drawn by the toolchain's `ApiMap` component. Every line of `PublicAPI.Shipped.txt` is in exactly one entry's `api`, which `build/Assert-ApiMap.ps1` checks, and each entry's `source` is the link of a source in `evidence.json`, which `build/Test-SiteEvidence.ps1` checks. Text fields take `code` and [links](/x/).",
   "groups": [
     {
       "id": "secure-memory",
@@ -51,7 +51,10 @@
       "constraint": null,
       "throws": null,
       "page": "/start/which-buffer/",
-      "source": "Api.BufferFactory",
+      "source": {
+        "label": "BufferFactory.cs:52",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferFactory.cs#L52"
+      },
       "api": [
         "NCode.Buffers.BufferFactory"
       ]
@@ -71,7 +74,10 @@
       "constraint": "unmanaged",
       "throws": "`ArgumentOutOfRangeException` when `minBufferSize` is negative.",
       "page": "/start/which-buffer/",
-      "source": "Api.BufferFactory.Rent",
+      "source": {
+        "label": "BufferFactory.cs:77",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferFactory.cs#L77"
+      },
       "api": [
         "static NCode.Buffers.BufferFactory.Rent(int minBufferSize, bool isSensitive, out System.Memory<byte> buffer) -> System.Buffers.IMemoryOwner<byte>!",
         "static NCode.Buffers.BufferFactory.Rent(int minBufferSize, bool isSensitive, out System.Span<byte> buffer) -> System.Buffers.IMemoryOwner<byte>!",
@@ -92,7 +98,10 @@
       "constraint": "unmanaged",
       "throws": "`ArgumentOutOfRangeException` when `length` is negative.",
       "page": "/start/which-buffer/",
-      "source": "Api.BufferFactory.CreatePinnedArray",
+      "source": {
+        "label": "BufferFactory.cs:254",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferFactory.cs#L254"
+      },
       "api": [
         "static NCode.Buffers.BufferFactory.CreatePinnedArray(int length) -> NCode.Buffers.SecureArrayLifetime<byte>",
         "static NCode.Buffers.BufferFactory.CreatePinnedArray<T>(int length) -> NCode.Buffers.SecureArrayLifetime<T>"
@@ -111,7 +120,10 @@
       "constraint": "unmanaged",
       "throws": "`ArgumentOutOfRangeException` when `minimumSpanLength` is negative.",
       "page": "/guides/secret-of-unknown-length/",
-      "source": "Api.BufferFactory.CreatePooledBufferWriter",
+      "source": {
+        "label": "BufferFactory.cs:328",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferFactory.cs#L328"
+      },
       "api": [
         "static NCode.Buffers.BufferFactory.CreatePooledBufferWriter(bool isSensitive, int minimumSpanLength = 0) -> Nerdbank.Streams.Sequence<byte>!",
         "static NCode.Buffers.BufferFactory.CreatePooledBufferWriter<T>(bool isSensitive, int minimumSpanLength = 0) -> Nerdbank.Streams.Sequence<T>!"
@@ -132,7 +144,10 @@
       "constraint": "struct",
       "throws": "`ArgumentOutOfRangeException` when `initialCapacity` is not positive.",
       "page": "/start/which-buffer/",
-      "source": "Api.BufferFactory.CreateArrayBufferWriter",
+      "source": {
+        "label": "BufferFactory.cs:505",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferFactory.cs#L505"
+      },
       "api": [
         "static NCode.Buffers.BufferFactory.CreateArrayBufferWriter() -> System.Buffers.ArrayBufferWriter<byte>!",
         "static NCode.Buffers.BufferFactory.CreateArrayBufferWriter(int initialCapacity) -> System.Buffers.ArrayBufferWriter<byte>!",
@@ -153,7 +168,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `length` is negative.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BufferFactory.RentRandom",
+      "source": {
+        "label": "BufferFactory.cs:181",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferFactory.cs#L181"
+      },
       "api": [
         "static NCode.Buffers.BufferFactory.RentRandom(int length, bool isSensitive, out System.Memory<byte> buffer) -> System.Buffers.IMemoryOwner<byte>!",
         "static NCode.Buffers.BufferFactory.RentRandom(int length, bool isSensitive, out System.Span<byte> buffer) -> System.Buffers.IMemoryOwner<byte>!"
@@ -172,7 +190,10 @@
       "constraint": "unmanaged",
       "throws": "`ArgumentOutOfRangeException` when `initialCapacity` is negative.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.BufferFactory.CreateContiguousBufferWriter",
+      "source": {
+        "label": "BufferFactory.cs:404",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferFactory.cs#L404"
+      },
       "api": [
         "static NCode.Buffers.BufferFactory.CreateContiguousBufferWriter(bool isSensitive, int initialCapacity = 0) -> NCode.Buffers.ContiguousBufferWriter<byte>!",
         "static NCode.Buffers.BufferFactory.CreateContiguousBufferWriter<T>(bool isSensitive, int initialCapacity = 0) -> NCode.Buffers.ContiguousBufferWriter<T>!"
@@ -190,7 +211,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `initialCapacity` is negative.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.BufferFactory.CreatePooledStream",
+      "source": {
+        "label": "BufferFactory.cs:471",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferFactory.cs#L471"
+      },
       "api": [
         "static NCode.Buffers.BufferFactory.CreatePooledStream(bool isSensitive, int initialCapacity = 0) -> NCode.Buffers.PooledMemoryStream!"
       ]
@@ -207,7 +231,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.SecureMemoryPool",
+      "source": {
+        "label": "SecureMemoryPool.cs:46",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L46"
+      },
       "api": [
         "NCode.Buffers.SecureMemoryPool<T>"
       ]
@@ -224,7 +251,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.SecureMemoryPool.DefaultHighPressureThreshold",
+      "source": {
+        "label": "SecureMemoryPool.cs:53",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L53"
+      },
       "api": [
         "const NCode.Buffers.SecureMemoryPool<T>.DefaultHighPressureThreshold = 0.9 -> double"
       ]
@@ -241,7 +271,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.SecureMemoryPool.PageSize",
+      "source": {
+        "label": "SecureMemoryPool.cs:63",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L63"
+      },
       "api": [
         "const NCode.Buffers.SecureMemoryPool<T>.PageSize = 4096 -> int"
       ]
@@ -258,7 +291,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.SecureMemoryPool.Shared",
+      "source": {
+        "label": "SecureMemoryPool.cs:81",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L81"
+      },
       "api": [
         "static NCode.Buffers.SecureMemoryPool<T>.Shared.get -> NCode.Buffers.SecureMemoryPool<T>!"
       ]
@@ -275,7 +311,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.SecureMemoryPool.HighPressureThreshold",
+      "source": {
+        "label": "SecureMemoryPool.cs:116",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L116"
+      },
       "api": [
         "NCode.Buffers.SecureMemoryPool<T>.HighPressureThreshold.get -> double",
         "NCode.Buffers.SecureMemoryPool<T>.HighPressureThreshold.set -> void"
@@ -293,7 +332,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.SecureMemoryPool.MaxBufferSize",
+      "source": {
+        "label": "SecureMemoryPool.cs:124",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L124"
+      },
       "api": [
         "override NCode.Buffers.SecureMemoryPool<T>.MaxBufferSize.get -> int"
       ]
@@ -310,7 +352,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.SecureMemoryPool.Constructor",
+      "source": {
+        "label": "SecureMemoryPool.cs:133",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L133"
+      },
       "api": [
         "NCode.Buffers.SecureMemoryPool<T>.SecureMemoryPool() -> void"
       ]
@@ -327,7 +372,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.SecureMemoryPool.Dispose",
+      "source": {
+        "label": "SecureMemoryPool.cs:144",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L144"
+      },
       "api": [
         "override NCode.Buffers.SecureMemoryPool<T>.Dispose(bool disposing) -> void"
       ]
@@ -344,7 +392,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the pool is disposed, which `Shared` never is; `ArgumentOutOfRangeException` when `minBufferSize` is less than -1.",
       "page": "/reference/buffer-behavior/",
-      "source": "Api.SecureMemoryPool.Rent",
+      "source": {
+        "label": "SecureMemoryPool.cs:175",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureMemoryPool.cs#L175"
+      },
       "api": [
         "override NCode.Buffers.SecureMemoryPool<T>.Rent(int minBufferSize = -1) -> System.Buffers.IMemoryOwner<T>!"
       ]
@@ -361,7 +412,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureArrayLifetime",
+      "source": {
+        "label": "SecureArrayLifetime.cs:37",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureArrayLifetime.cs#L37"
+      },
       "api": [
         "NCode.Buffers.SecureArrayLifetime<T>"
       ]
@@ -379,7 +433,10 @@
       "constraint": "unmanaged",
       "throws": "`ArgumentOutOfRangeException` when `length` is negative.",
       "page": "/concepts/ownership/",
-      "source": "Api.SecureArrayLifetime.Constructor",
+      "source": {
+        "label": "SecureArrayLifetime.cs:37",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureArrayLifetime.cs#L37"
+      },
       "api": [
         "NCode.Buffers.SecureArrayLifetime<T>.SecureArrayLifetime() -> void",
         "NCode.Buffers.SecureArrayLifetime<T>.SecureArrayLifetime(int length) -> void"
@@ -397,7 +454,10 @@
       "constraint": "unmanaged",
       "throws": "`ArgumentOutOfRangeException` when `length` is negative.",
       "page": "/concepts/ownership/",
-      "source": "Api.SecureArrayLifetime.Create",
+      "source": {
+        "label": "SecureArrayLifetime.cs:51",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureArrayLifetime.cs#L51"
+      },
       "api": [
         "static NCode.Buffers.SecureArrayLifetime<T>.Create(int length) -> NCode.Buffers.SecureArrayLifetime<T>"
       ]
@@ -414,7 +474,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureArrayLifetime.PinnedArray",
+      "source": {
+        "label": "SecureArrayLifetime.cs:64",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureArrayLifetime.cs#L64"
+      },
       "api": [
         "NCode.Buffers.SecureArrayLifetime<T>.PinnedArray.get -> T[]!"
       ]
@@ -431,7 +494,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureArrayLifetime.Length",
+      "source": {
+        "label": "SecureArrayLifetime.cs:78",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureArrayLifetime.cs#L78"
+      },
       "api": [
         "NCode.Buffers.SecureArrayLifetime<T>.Length.get -> int"
       ]
@@ -449,7 +515,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureArrayLifetime.ImplicitOperator",
+      "source": {
+        "label": "SecureArrayLifetime.cs:89",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureArrayLifetime.cs#L89"
+      },
       "api": [
         "static NCode.Buffers.SecureArrayLifetime<T>.implicit operator System.Span<T>(NCode.Buffers.SecureArrayLifetime<T> lifetime) -> System.Span<T>",
         "static NCode.Buffers.SecureArrayLifetime<T>.implicit operator T[]!(NCode.Buffers.SecureArrayLifetime<T> lifetime) -> T[]!"
@@ -467,7 +536,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureArrayLifetime.Dispose",
+      "source": {
+        "label": "SecureArrayLifetime.cs:117",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureArrayLifetime.cs#L117"
+      },
       "api": [
         "NCode.Buffers.SecureArrayLifetime<T>.Dispose() -> void"
       ]
@@ -484,7 +556,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureSpanLifetime",
+      "source": {
+        "label": "SecureSpanLifetime.cs:35",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureSpanLifetime.cs#L35"
+      },
       "api": [
         "NCode.Buffers.SecureSpanLifetime<T>"
       ]
@@ -502,7 +577,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureSpanLifetime.Constructor",
+      "source": {
+        "label": "SecureSpanLifetime.cs:35",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureSpanLifetime.cs#L35"
+      },
       "api": [
         "NCode.Buffers.SecureSpanLifetime<T>.SecureSpanLifetime() -> void",
         "NCode.Buffers.SecureSpanLifetime<T>.SecureSpanLifetime(System.Span<T> span) -> void"
@@ -520,7 +598,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureSpanLifetime.Span",
+      "source": {
+        "label": "SecureSpanLifetime.cs:50",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureSpanLifetime.cs#L50"
+      },
       "api": [
         "NCode.Buffers.SecureSpanLifetime<T>.Span.get -> System.Span<T>"
       ]
@@ -537,7 +618,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureSpanLifetime.ImplicitOperator",
+      "source": {
+        "label": "SecureSpanLifetime.cs:61",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureSpanLifetime.cs#L61"
+      },
       "api": [
         "static NCode.Buffers.SecureSpanLifetime<T>.implicit operator System.Span<T>(NCode.Buffers.SecureSpanLifetime<T> lifetime) -> System.Span<T>"
       ]
@@ -554,7 +638,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.SecureSpanLifetime.Dispose",
+      "source": {
+        "label": "SecureSpanLifetime.cs:75",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureSpanLifetime.cs#L75"
+      },
       "api": [
         "NCode.Buffers.SecureSpanLifetime<T>.Dispose() -> void"
       ]
@@ -574,7 +661,10 @@
       "constraint": null,
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.BufferExtensions",
+      "source": {
+        "label": "BufferExtensions.cs:23",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferExtensions.cs#L23"
+      },
       "api": [
         "NCode.Buffers.BufferExtensions",
         "NCode.Buffers.BufferExtensions.extension<T>(System.Memory<T>)",
@@ -594,7 +684,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/ownership/",
-      "source": "Api.BufferExtensions.GetSecureLifetime",
+      "source": {
+        "label": "BufferExtensions.cs:61",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferExtensions.cs#L61"
+      },
       "api": [
         "NCode.Buffers.BufferExtensions.extension<T>(System.Span<T>).GetSecureLifetime() -> NCode.Buffers.SecureSpanLifetime<T>",
         "static NCode.Buffers.BufferExtensions.GetSecureLifetime<T>(this System.Span<T> span) -> NCode.Buffers.SecureSpanLifetime<T>"
@@ -612,7 +705,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:47",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L47"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>"
       ]
@@ -629,7 +725,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.Constructor",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:47",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L47"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.FixedSpanBufferWriter() -> void",
         "NCode.Buffers.FixedSpanBufferWriter<T>.FixedSpanBufferWriter(System.Span<T> buffer) -> void"
@@ -647,7 +746,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.Capacity",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:58",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L58"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.Capacity.get -> int"
       ]
@@ -664,7 +766,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.WrittenCount",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:64",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L64"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.WrittenCount.get -> int"
       ]
@@ -681,7 +786,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.FreeCapacity",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:70",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L70"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.FreeCapacity.get -> int"
       ]
@@ -698,7 +806,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.WrittenSpan",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:80",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L80"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.WrittenSpan.get -> System.ReadOnlySpan<T>"
       ]
@@ -715,7 +826,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.Clear",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:98",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L98"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.Clear() -> void"
       ]
@@ -732,7 +846,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.Reset",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:114",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L114"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.Reset() -> void"
       ]
@@ -749,7 +866,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `count` is negative. `InvalidOperationException` when the advance would pass the end of the buffer.",
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.Advance",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:136",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L136"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.Advance(int count) -> void"
       ]
@@ -766,7 +886,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `sizeHint` is negative. `InvalidOperationException` when `sizeHint` is more than the free capacity.",
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.GetSpan",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:179",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L179"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.GetSpan(int sizeHint = 0) -> System.Span<T>"
       ]
@@ -783,7 +906,10 @@
       "constraint": null,
       "throws": "`NotSupportedException`, always.",
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedSpanBufferWriter.GetMemory",
+      "source": {
+        "label": "FixedSpanBufferWriter.cs:210",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedSpanBufferWriter.cs#L210"
+      },
       "api": [
         "NCode.Buffers.FixedSpanBufferWriter<T>.GetMemory(int sizeHint = 0) -> System.Memory<T>"
       ]
@@ -800,7 +926,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:47",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L47"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>"
       ]
@@ -817,7 +946,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.Constructor",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:58",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L58"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.FixedMemoryBufferWriter(System.Memory<T> buffer) -> void"
       ]
@@ -834,7 +966,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.Capacity",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:67",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L67"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.Capacity.get -> int"
       ]
@@ -851,7 +986,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.WrittenCount",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:73",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L73"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.WrittenCount.get -> int"
       ]
@@ -868,7 +1006,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.FreeCapacity",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:79",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L79"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.FreeCapacity.get -> int"
       ]
@@ -885,7 +1026,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.WrittenMemory",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:90",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L90"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.WrittenMemory.get -> System.ReadOnlyMemory<T>"
       ]
@@ -902,7 +1046,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.WrittenSpan",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:107",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L107"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.WrittenSpan.get -> System.ReadOnlySpan<T>"
       ]
@@ -919,7 +1066,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.Clear",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:125",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L125"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.Clear() -> void"
       ]
@@ -936,7 +1086,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.Reset",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:141",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L141"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.Reset() -> void"
       ]
@@ -953,7 +1106,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `count` is negative. `InvalidOperationException` when the advance would pass the end of the buffer.",
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.Advance",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:163",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L163"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.Advance(int count) -> void"
       ]
@@ -970,7 +1126,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `sizeHint` is negative. `InvalidOperationException` when `sizeHint` is more than the free capacity.",
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.GetMemory",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:207",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L207"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.GetMemory(int sizeHint = 0) -> System.Memory<T>"
       ]
@@ -987,7 +1146,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `sizeHint` is negative. `InvalidOperationException` when `sizeHint` is more than the free capacity.",
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.FixedMemoryBufferWriter.GetSpan",
+      "source": {
+        "label": "FixedMemoryBufferWriter.cs:252",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/FixedMemoryBufferWriter.cs#L252"
+      },
       "api": [
         "NCode.Buffers.FixedMemoryBufferWriter<T>.GetSpan(int sizeHint = 0) -> System.Span<T>"
       ]
@@ -1005,7 +1167,10 @@
       "constraint": "struct",
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.BufferExtensions.GetFixedBufferWriter.Span",
+      "source": {
+        "label": "BufferExtensions.cs:98",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferExtensions.cs#L98"
+      },
       "api": [
         "NCode.Buffers.BufferExtensions.extension<T>(System.Span<T>).GetFixedBufferWriter() -> NCode.Buffers.FixedSpanBufferWriter<T>",
         "static NCode.Buffers.BufferExtensions.GetFixedBufferWriter<T>(this System.Span<T> span) -> NCode.Buffers.FixedSpanBufferWriter<T>"
@@ -1024,7 +1189,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/fixed-size-buffer/",
-      "source": "Api.BufferExtensions.GetFixedBufferWriter.Memory",
+      "source": {
+        "label": "BufferExtensions.cs:134",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferExtensions.cs#L134"
+      },
       "api": [
         "NCode.Buffers.BufferExtensions.extension<T>(System.Memory<T>).GetFixedBufferWriter() -> NCode.Buffers.FixedMemoryBufferWriter<T>!",
         "static NCode.Buffers.BufferExtensions.GetFixedBufferWriter<T>(this System.Memory<T> memory) -> NCode.Buffers.FixedMemoryBufferWriter<T>!"
@@ -1042,7 +1210,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:55",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L55"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>"
       ]
@@ -1059,7 +1230,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.IsSensitive",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:77",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L77"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.IsSensitive.get -> bool"
       ]
@@ -1076,7 +1250,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.Capacity",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:86",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L86"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.Capacity.get -> int"
       ]
@@ -1093,7 +1270,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.WrittenCount",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:92",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L92"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.WrittenCount.get -> int"
       ]
@@ -1110,7 +1290,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.FreeCapacity",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:98",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L98"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.FreeCapacity.get -> int"
       ]
@@ -1127,7 +1310,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the writer has been disposed.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.WrittenSpan",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:128",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L128"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.WrittenSpan.get -> System.ReadOnlySpan<T>"
       ]
@@ -1144,7 +1330,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the writer has been disposed.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.WrittenMemory",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:109",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L109"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.WrittenMemory.get -> System.ReadOnlyMemory<T>"
       ]
@@ -1161,7 +1350,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the writer has been disposed. `ArgumentOutOfRangeException` when `sizeHint` is negative.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.GetSpan",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:236",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L236"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.GetSpan(int sizeHint = 0) -> System.Span<T>"
       ]
@@ -1178,7 +1370,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the writer has been disposed. `ArgumentOutOfRangeException` when `sizeHint` is negative.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.GetMemory",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:210",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L210"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.GetMemory(int sizeHint = 0) -> System.Memory<T>"
       ]
@@ -1195,7 +1390,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the writer has been disposed. `ArgumentOutOfRangeException` when `count` is negative. `InvalidOperationException` when `count` is more than `FreeCapacity`; the writer is left as it was.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.Advance",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:168",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L168"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.Advance(int count) -> void"
       ]
@@ -1212,7 +1410,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the writer has been disposed.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.Reset",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:145",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L145"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.Reset() -> void"
       ]
@@ -1229,7 +1430,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.ContiguousBufferWriter.Dispose",
+      "source": {
+        "label": "ContiguousBufferWriter.cs:247",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/ContiguousBufferWriter.cs#L247"
+      },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.Dispose() -> void"
       ]
@@ -1246,7 +1450,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.MemorySegment",
+      "source": {
+        "label": "MemorySegment.cs:27",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/MemorySegment.cs#L27"
+      },
       "api": [
         "NCode.Buffers.MemorySegment<T>"
       ]
@@ -1263,7 +1470,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.MemorySegment.Constructor",
+      "source": {
+        "label": "MemorySegment.cs:37",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/MemorySegment.cs#L37"
+      },
       "api": [
         "NCode.Buffers.MemorySegment<T>.MemorySegment(System.ReadOnlyMemory<T> memory) -> void"
       ]
@@ -1280,7 +1490,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.MemorySegment.Append",
+      "source": {
+        "label": "MemorySegment.cs:53",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/MemorySegment.cs#L53"
+      },
       "api": [
         "NCode.Buffers.MemorySegment<T>.Append(System.ReadOnlyMemory<T> memory) -> NCode.Buffers.MemorySegment<T>!"
       ]
@@ -1298,7 +1511,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/secret-of-unknown-length/",
-      "source": "Api.SequenceExtensions",
+      "source": {
+        "label": "SequenceExtensions.cs:29",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SequenceExtensions.cs#L29"
+      },
       "api": [
         "NCode.Buffers.SequenceExtensions",
         "NCode.Buffers.SequenceExtensions.extension<T>(Nerdbank.Streams.Sequence<T>!)"
@@ -1317,7 +1533,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/secret-of-unknown-length/",
-      "source": "Api.SequenceExtensions.GetSpanLease",
+      "source": {
+        "label": "SequenceExtensions.cs:74",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SequenceExtensions.cs#L74"
+      },
       "api": [
         "NCode.Buffers.SequenceExtensions.extension<T>(Nerdbank.Streams.Sequence<T>!).GetSpanLease(bool isSensitive) -> NCode.Buffers.RefSpanLease<T>",
         "static NCode.Buffers.SequenceExtensions.GetSpanLease<T>(this Nerdbank.Streams.Sequence<T>! buffer, bool isSensitive) -> NCode.Buffers.RefSpanLease<T>"
@@ -1336,7 +1555,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/secret-of-unknown-length/",
-      "source": "Api.SequenceExtensions.ConsumeAsContiguousSpan",
+      "source": {
+        "label": "SequenceExtensions.cs:126",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SequenceExtensions.cs#L126"
+      },
       "api": [
         "NCode.Buffers.SequenceExtensions.extension<T>(Nerdbank.Streams.Sequence<T>!).ConsumeAsContiguousSpan(bool isSensitive, out System.ReadOnlySpan<T> span) -> System.IDisposable!",
         "static NCode.Buffers.SequenceExtensions.ConsumeAsContiguousSpan<T>(this Nerdbank.Streams.Sequence<T>! buffer, bool isSensitive, out System.ReadOnlySpan<T> span) -> System.IDisposable!"
@@ -1355,7 +1577,10 @@
       "constraint": "unmanaged",
       "throws": "`OverflowException` when the sequence is longer than `int.MaxValue` elements and must be copied.",
       "page": "/guides/pipes-and-streams/",
-      "source": "Api.SequenceExtensions.GetSpanLease.ReadOnlySequence",
+      "source": {
+        "label": "SequenceExtensions.cs:193",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SequenceExtensions.cs#L193"
+      },
       "api": [
         "NCode.Buffers.SequenceExtensions.extension<T>(System.Buffers.ReadOnlySequence<T>)",
         "NCode.Buffers.SequenceExtensions.extension<T>(System.Buffers.ReadOnlySequence<T>).GetSpanLease(bool isSensitive) -> NCode.Buffers.RefSpanLease<T>",
@@ -1374,7 +1599,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/secret-of-unknown-length/",
-      "source": "Api.RefSpanLease",
+      "source": {
+        "label": "RefSpanLease.cs:43",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/RefSpanLease.cs#L43"
+      },
       "api": [
         "NCode.Buffers.RefSpanLease<T>"
       ]
@@ -1392,7 +1620,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/secret-of-unknown-length/",
-      "source": "Api.RefSpanLease.Constructor",
+      "source": {
+        "label": "RefSpanLease.cs:43",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/RefSpanLease.cs#L43"
+      },
       "api": [
         "NCode.Buffers.RefSpanLease<T>.RefSpanLease() -> void",
         "NCode.Buffers.RefSpanLease<T>.RefSpanLease(System.IDisposable? owner, System.ReadOnlySpan<T> span) -> void"
@@ -1410,7 +1641,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/secret-of-unknown-length/",
-      "source": "Api.RefSpanLease.Span",
+      "source": {
+        "label": "RefSpanLease.cs:58",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/RefSpanLease.cs#L58"
+      },
       "api": [
         "NCode.Buffers.RefSpanLease<T>.Span.get -> System.ReadOnlySpan<T>"
       ]
@@ -1427,7 +1661,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/secret-of-unknown-length/",
-      "source": "Api.RefSpanLease.Dispose",
+      "source": {
+        "label": "RefSpanLease.cs:72",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/RefSpanLease.cs#L72"
+      },
       "api": [
         "NCode.Buffers.RefSpanLease<T>.Dispose() -> void"
       ]
@@ -1444,7 +1681,10 @@
       "constraint": null,
       "throws": null,
       "page": "/reference/buffer-behavior/",
-      "source": "Api.EmptyMemory",
+      "source": {
+        "label": "EmptyMemory.cs:33",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/EmptyMemory.cs#L33"
+      },
       "api": [
         "NCode.Buffers.EmptyMemory<T>"
       ]
@@ -1461,7 +1701,10 @@
       "constraint": null,
       "throws": null,
       "page": "/reference/buffer-behavior/",
-      "source": "Api.EmptyMemory.Constructor",
+      "source": {
+        "label": "EmptyMemory.cs:33",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/EmptyMemory.cs#L33"
+      },
       "api": [
         "NCode.Buffers.EmptyMemory<T>.EmptyMemory() -> void"
       ]
@@ -1478,7 +1721,10 @@
       "constraint": null,
       "throws": null,
       "page": "/reference/buffer-behavior/",
-      "source": "Api.EmptyMemory.Singleton",
+      "source": {
+        "label": "EmptyMemory.cs:50",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/EmptyMemory.cs#L50"
+      },
       "api": [
         "static NCode.Buffers.EmptyMemory<T>.Singleton.get -> NCode.Buffers.EmptyMemory<T>!"
       ]
@@ -1495,7 +1741,10 @@
       "constraint": null,
       "throws": null,
       "page": "/reference/buffer-behavior/",
-      "source": "Api.EmptyMemory.Memory",
+      "source": {
+        "label": "EmptyMemory.cs:56",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/EmptyMemory.cs#L56"
+      },
       "api": [
         "NCode.Buffers.EmptyMemory<T>.Memory.get -> System.Memory<T>"
       ]
@@ -1512,7 +1761,10 @@
       "constraint": null,
       "throws": null,
       "page": "/reference/buffer-behavior/",
-      "source": "Api.EmptyMemory.Dispose",
+      "source": {
+        "label": "EmptyMemory.cs:63",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/EmptyMemory.cs#L63"
+      },
       "api": [
         "NCode.Buffers.EmptyMemory<T>.Dispose() -> void"
       ]
@@ -1529,7 +1781,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringSegments",
+      "source": {
+        "label": "StringSegments.cs:44",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringSegments.cs#L44"
+      },
       "api": [
         "NCode.Buffers.StringSegments"
       ]
@@ -1546,7 +1801,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringSegments.Constructor",
+      "source": {
+        "label": "StringSegments.cs:96",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringSegments.cs#L96"
+      },
       "api": [
         "NCode.Buffers.StringSegments.StringSegments() -> void",
         "NCode.Buffers.StringSegments.StringSegments(System.ReadOnlyMemory<char> original, int count, System.Buffers.ReadOnlySequenceSegment<char>! first) -> void"
@@ -1564,7 +1822,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringSegments.IsEmpty",
+      "source": {
+        "label": "StringSegments.cs:58",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringSegments.cs#L58"
+      },
       "api": [
         "NCode.Buffers.StringSegments.IsEmpty.get -> bool"
       ]
@@ -1581,7 +1842,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringSegments.Original",
+      "source": {
+        "label": "StringSegments.cs:66",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringSegments.cs#L66"
+      },
       "api": [
         "NCode.Buffers.StringSegments.Original.get -> System.ReadOnlyMemory<char>"
       ]
@@ -1598,7 +1862,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringSegments.Count",
+      "source": {
+        "label": "StringSegments.cs:74",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringSegments.cs#L74"
+      },
       "api": [
         "NCode.Buffers.StringSegments.Count.get -> int"
       ]
@@ -1615,7 +1882,10 @@
       "constraint": null,
       "throws": "`InvalidOperationException` when the result is empty.",
       "page": "/guides/split-text/",
-      "source": "Api.StringSegments.First",
+      "source": {
+        "label": "StringSegments.cs:83",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringSegments.cs#L83"
+      },
       "api": [
         "NCode.Buffers.StringSegments.First.get -> System.Buffers.ReadOnlySequenceSegment<char>!"
       ]
@@ -1632,7 +1902,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringSegments.GetEnumerator",
+      "source": {
+        "label": "StringSegments.cs:108",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringSegments.cs#L108"
+      },
       "api": [
         "NCode.Buffers.StringSegments.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Buffers.ReadOnlySequenceSegment<char>!>!"
       ]
@@ -1654,7 +1927,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringSegments.Split",
+      "source": {
+        "label": "StringSegments.cs:138",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringSegments.cs#L138"
+      },
       "api": [
         "static NCode.Buffers.StringSegments.Split(string! value, char separator) -> NCode.Buffers.StringSegments",
         "static NCode.Buffers.StringSegments.Split(string! value, System.ReadOnlySpan<char> separator, System.StringComparison comparisonType) -> NCode.Buffers.StringSegments",
@@ -1678,7 +1954,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringExtensions",
+      "source": {
+        "label": "StringExtensions.cs:37",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringExtensions.cs#L37"
+      },
       "api": [
         "NCode.Buffers.StringExtensions",
         "NCode.Buffers.StringExtensions.extension(string!)",
@@ -1704,7 +1983,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/split-text/",
-      "source": "Api.StringExtensions.SplitSegments",
+      "source": {
+        "label": "StringExtensions.cs:53",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/StringExtensions.cs#L53"
+      },
       "api": [
         "NCode.Buffers.StringExtensions.extension(string!).SplitSegments(char separator) -> NCode.Buffers.StringSegments",
         "NCode.Buffers.StringExtensions.extension(string!).SplitSegments(System.ReadOnlySpan<char> separator, System.StringComparison comparisonType) -> NCode.Buffers.StringSegments",
@@ -1732,7 +2014,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/strict-decoding/",
-      "source": "Api.SecureEncoding",
+      "source": {
+        "label": "SecureEncoding.cs:36",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureEncoding.cs#L36"
+      },
       "api": [
         "NCode.Buffers.SecureEncoding"
       ]
@@ -1749,7 +2034,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/strict-decoding/",
-      "source": "Api.SecureEncoding.ASCII",
+      "source": {
+        "label": "SecureEncoding.cs:65",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureEncoding.cs#L65"
+      },
       "api": [
         "static NCode.Buffers.SecureEncoding.ASCII.get -> System.Text.ASCIIEncoding!"
       ]
@@ -1766,7 +2054,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/strict-decoding/",
-      "source": "Api.SecureEncoding.UTF8",
+      "source": {
+        "label": "SecureEncoding.cs:81",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureEncoding.cs#L81"
+      },
       "api": [
         "static NCode.Buffers.SecureEncoding.UTF8.get -> System.Text.UTF8Encoding!"
       ]
@@ -1784,7 +2075,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/encode-a-secret/",
-      "source": "Api.SecureEncodingExtensions",
+      "source": {
+        "label": "SecureEncodingExtensions.cs:26",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureEncodingExtensions.cs#L26"
+      },
       "api": [
         "NCode.Buffers.SecureEncodingExtensions",
         "NCode.Buffers.SecureEncodingExtensions.extension(System.Text.Encoding!)"
@@ -1804,7 +2098,10 @@
       "constraint": null,
       "throws": "`ArgumentNullException` when the encoding is null. `EncoderFallbackException` when `chars` cannot be encoded and the encoding uses an exception fallback.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.SecureEncodingExtensions.RentBytes",
+      "source": {
+        "label": "SecureEncodingExtensions.cs:56",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureEncodingExtensions.cs#L56"
+      },
       "api": [
         "NCode.Buffers.SecureEncodingExtensions.extension(System.Text.Encoding!).RentBytes(System.ReadOnlySpan<char> chars, bool isSensitive, out System.Memory<byte> bytes) -> System.Buffers.IMemoryOwner<byte>!",
         "NCode.Buffers.SecureEncodingExtensions.extension(System.Text.Encoding!).RentBytes(System.ReadOnlySpan<char> chars, bool isSensitive, out System.Span<byte> bytes) -> System.Buffers.IMemoryOwner<byte>!",
@@ -1826,7 +2123,10 @@
       "constraint": null,
       "throws": "`ArgumentNullException` when the encoding is null. `DecoderFallbackException` when `bytes` cannot be decoded and the encoding uses an exception fallback.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.SecureEncodingExtensions.RentChars",
+      "source": {
+        "label": "SecureEncodingExtensions.cs:151",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/SecureEncodingExtensions.cs#L151"
+      },
       "api": [
         "NCode.Buffers.SecureEncodingExtensions.extension(System.Text.Encoding!).RentChars(System.ReadOnlySpan<byte> bytes, bool isSensitive, out System.Memory<char> chars) -> System.Buffers.IMemoryOwner<char>!",
         "NCode.Buffers.SecureEncodingExtensions.extension(System.Text.Encoding!).RentChars(System.ReadOnlySpan<byte> bytes, bool isSensitive, out System.Span<char> chars) -> System.Buffers.IMemoryOwner<char>!",
@@ -1851,7 +2151,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextFormat",
+      "source": {
+        "label": "BinaryTextFormat.cs:12",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BinaryTextFormat.cs#L12"
+      },
       "api": [
         "NCode.Buffers.BinaryTextFormat",
         "NCode.Buffers.BinaryTextFormat.Base64 = 0 -> NCode.Buffers.BinaryTextFormat",
@@ -1873,7 +2176,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding",
+      "source": {
+        "label": "BinaryTextEncoding.cs:25",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BinaryTextEncoding.cs#L25"
+      },
       "api": [
         "NCode.Buffers.BinaryTextEncoding"
       ]
@@ -1891,7 +2197,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `text` is not valid in the given format.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.RentDecoded",
+      "source": {
+        "label": "BinaryTextEncoding.cs:52",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BinaryTextEncoding.cs#L52"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.RentDecoded(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Memory<byte> bytes) -> System.Buffers.IMemoryOwner<byte>!",
         "static NCode.Buffers.BinaryTextEncoding.RentDecoded(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Span<byte> bytes) -> System.Buffers.IMemoryOwner<byte>!"
@@ -1910,7 +2219,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.RentEncoded",
+      "source": {
+        "label": "BinaryTextEncoding.cs:151",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BinaryTextEncoding.cs#L151"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.RentEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Memory<char> text) -> System.Buffers.IMemoryOwner<char>!",
         "static NCode.Buffers.BinaryTextEncoding.RentEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Span<char> text) -> System.Buffers.IMemoryOwner<char>!"
@@ -1931,7 +2243,10 @@
       "constraint": null,
       "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `text` is not valid in the given format.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.WriteDecoded",
+      "source": {
+        "label": "BinaryTextEncoding.WriteDecoded",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.WriteDecoded(System.Buffers.ReadOnlySequence<char> text, NCode.Buffers.BinaryTextFormat format, bool isSensitive, System.Buffers.IBufferWriter<byte>! writer) -> int",
         "static NCode.Buffers.BinaryTextEncoding.WriteDecoded(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int",
@@ -1954,7 +2269,10 @@
       "constraint": null,
       "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.WriteEncoded",
+      "source": {
+        "label": "BinaryTextEncoding.WriteEncoded",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.WriteEncoded(System.Buffers.ReadOnlySequence<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, System.Buffers.IBufferWriter<char>! writer) -> int",
         "static NCode.Buffers.BinaryTextEncoding.WriteEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<char>! writer) -> int",
@@ -1974,7 +2292,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.IsValid",
+      "source": {
+        "label": "BinaryTextEncoding.IsValid",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.IsValid(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> bool"
       ]
@@ -1991,7 +2312,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.IsValidUtf8",
+      "source": {
+        "label": "BinaryTextEncoding.IsValidUtf8",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.IsValidUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format) -> bool"
       ]
@@ -2008,7 +2332,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `byteCount` is negative or its text would be longer than `int.MaxValue`, or `format` is not a defined `BinaryTextFormat` value.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.GetEncodedLength",
+      "source": {
+        "label": "BinaryTextEncoding.GetEncodedLength",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.GetEncodedLength(int byteCount, NCode.Buffers.BinaryTextFormat format) -> int"
       ]
@@ -2025,7 +2352,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `textLength` is negative or `format` is not a defined `BinaryTextFormat` value.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.GetMaxDecodedLength",
+      "source": {
+        "label": "BinaryTextEncoding.GetMaxDecodedLength",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.GetMaxDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int"
       ]
@@ -2042,7 +2372,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `textLength` is negative or `format` is not a defined `BinaryTextFormat` value. `ArgumentException` for `Base64` and `Base64Url`. `FormatException` for a length no text of the format has.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.GetDecodedLength",
+      "source": {
+        "label": "BinaryTextEncoding.GetDecodedLength",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.GetDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int"
       ]
@@ -2059,7 +2392,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.TryEncode",
+      "source": {
+        "label": "BinaryTextEncoding.TryEncode",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.TryEncode(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Span<char> destination, out int charsWritten) -> bool"
       ]
@@ -2076,7 +2412,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.TryEncodeUtf8",
+      "source": {
+        "label": "BinaryTextEncoding.TryEncodeUtf8",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.TryEncodeUtf8(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Span<byte> utf8Destination, out int bytesWritten) -> bool"
       ]
@@ -2093,7 +2432,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `text` is not valid in the given format.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.TryDecode",
+      "source": {
+        "label": "BinaryTextEncoding.TryDecode",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.TryDecode(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, System.Span<byte> destination, out int bytesWritten) -> bool"
       ]
@@ -2110,7 +2452,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `utf8Text` is not valid in the given format.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.TryDecodeUtf8",
+      "source": {
+        "label": "BinaryTextEncoding.TryDecodeUtf8",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.TryDecodeUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, System.Span<byte> destination, out int bytesWritten) -> bool"
       ]
@@ -2128,7 +2473,10 @@
       "constraint": null,
       "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.WriteEncodedUtf8",
+      "source": {
+        "label": "BinaryTextEncoding.WriteEncodedUtf8",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.WriteEncodedUtf8(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int",
         "static NCode.Buffers.BinaryTextEncoding.WriteEncodedUtf8<TWriter>(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int"
@@ -2147,7 +2495,10 @@
       "constraint": null,
       "throws": "`ArgumentNullException` when `writer` is null. `ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `utf8Text` is not valid in the given format.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.WriteDecodedUtf8",
+      "source": {
+        "label": "BinaryTextEncoding.WriteDecodedUtf8",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.WriteDecodedUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, System.Buffers.IBufferWriter<byte>! writer) -> int",
         "static NCode.Buffers.BinaryTextEncoding.WriteDecodedUtf8<TWriter>(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, ref TWriter writer) -> int"
@@ -2165,7 +2516,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value, or `bytes` is so long that its text would be longer than `int.MaxValue` characters.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.EncodeToString",
+      "source": {
+        "label": "BinaryTextEncoding.EncodeToString",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.EncodeToString(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format) -> string!"
       ]
@@ -2182,7 +2536,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `format` is not a defined `BinaryTextFormat` value. `FormatException` when `text` is not valid in the given format.",
       "page": "/guides/encode-a-secret/",
-      "source": "Api.BinaryTextEncoding.DecodeToArray",
+      "source": {
+        "label": "BinaryTextEncoding.DecodeToArray",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.DecodeToArray(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> byte[]!"
       ]
@@ -2199,7 +2556,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledMemoryStream",
+      "source": {
+        "label": "PooledMemoryStream.cs:50",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledMemoryStream.cs#L50"
+      },
       "api": [
         "NCode.Buffers.PooledMemoryStream"
       ]
@@ -2216,7 +2576,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledMemoryStream.IsSensitive",
+      "source": {
+        "label": "PooledMemoryStream.cs:75",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledMemoryStream.cs#L75"
+      },
       "api": [
         "NCode.Buffers.PooledMemoryStream.IsSensitive.get -> bool"
       ]
@@ -2233,7 +2596,10 @@
       "constraint": null,
       "throws": "`ObjectDisposedException` when the stream has been disposed.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledMemoryStream.WrittenSpan",
+      "source": {
+        "label": "PooledMemoryStream.cs:104",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledMemoryStream.cs#L104"
+      },
       "api": [
         "NCode.Buffers.PooledMemoryStream.WrittenSpan.get -> System.ReadOnlySpan<byte>"
       ]
@@ -2250,7 +2616,10 @@
       "constraint": null,
       "throws": "`ObjectDisposedException` when the stream has been disposed.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledMemoryStream.WrittenMemory",
+      "source": {
+        "label": "PooledMemoryStream.cs:86",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledMemoryStream.cs#L86"
+      },
       "api": [
         "NCode.Buffers.PooledMemoryStream.WrittenMemory.get -> System.ReadOnlyMemory<byte>"
       ]
@@ -2287,7 +2656,10 @@
       "constraint": null,
       "throws": "`ObjectDisposedException` when the stream has been disposed, from every member here except `CanRead`, `CanSeek`, `CanWrite`, `Flush` and `FlushAsync`; `ReadAsync` and `WriteAsync` return a canceled task instead when their token is canceled. `IOException` when a seek would move the position before the start of the stream, or a write would end past `Array.MaxLength`. `ArgumentOutOfRangeException` when a position or length is negative or more than `Array.MaxLength`.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledMemoryStream",
+      "source": {
+        "label": "PooledMemoryStream.cs:50",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledMemoryStream.cs#L50"
+      },
       "api": [
         "override NCode.Buffers.PooledMemoryStream.CanRead.get -> bool",
         "override NCode.Buffers.PooledMemoryStream.CanSeek.get -> bool",
@@ -2325,7 +2697,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder",
+      "source": {
+        "label": "PooledTextBuilder.cs:53",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L53"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder"
       ]
@@ -2343,7 +2718,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `initialCapacity` is negative.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.Constructor",
+      "source": {
+        "label": "PooledTextBuilder.cs:73",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L73"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.PooledTextBuilder() -> void",
         "NCode.Buffers.PooledTextBuilder.PooledTextBuilder(bool isSensitive, int initialCapacity = 0) -> void",
@@ -2362,7 +2740,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.IsSensitive",
+      "source": {
+        "label": "PooledTextBuilder.cs:114",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L114"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.IsSensitive.get -> bool"
       ]
@@ -2379,7 +2760,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.Length",
+      "source": {
+        "label": "PooledTextBuilder.cs:120",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L120"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.Length.get -> int"
       ]
@@ -2396,7 +2780,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.Capacity",
+      "source": {
+        "label": "PooledTextBuilder.cs:126",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L126"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.Capacity.get -> int"
       ]
@@ -2413,7 +2800,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.WrittenSpan",
+      "source": {
+        "label": "PooledTextBuilder.cs:136",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L136"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.WrittenSpan.get -> System.ReadOnlySpan<char>"
       ]
@@ -2432,7 +2822,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.Append",
+      "source": {
+        "label": "PooledTextBuilder.cs:145",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L145"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.Append(char value) -> void",
         "NCode.Buffers.PooledTextBuilder.Append(System.ReadOnlySpan<char> value) -> void",
@@ -2451,7 +2844,10 @@
       "constraint": null,
       "throws": "`ArgumentOutOfRangeException` when `length` is negative.",
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.AppendSpan",
+      "source": {
+        "label": "PooledTextBuilder.cs:206",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L206"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.AppendSpan(int length) -> System.Span<char>"
       ]
@@ -2468,7 +2864,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.Reset",
+      "source": {
+        "label": "PooledTextBuilder.cs:223",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L223"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.Reset() -> void"
       ]
@@ -2485,7 +2884,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.Dispose",
+      "source": {
+        "label": "PooledTextBuilder.cs:236",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L236"
+      },
       "api": [
         "NCode.Buffers.PooledTextBuilder.Dispose() -> void"
       ]
@@ -2502,7 +2904,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/grow-a-contiguous-secret/",
-      "source": "Api.PooledTextBuilder.ToString",
+      "source": {
+        "label": "PooledTextBuilder.cs:252",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/PooledTextBuilder.cs#L252"
+      },
       "api": [
         "override NCode.Buffers.PooledTextBuilder.ToString() -> string!"
       ]
@@ -2519,7 +2924,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/hold-a-secret/",
-      "source": "Api.Secret",
+      "source": {
+        "label": "Secret.cs:17",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L17"
+      },
       "api": [
         "NCode.Buffers.Secret"
       ]
@@ -2537,7 +2945,10 @@
       "constraint": "unmanaged",
       "throws": "`ArgumentOutOfRangeException` when `length` is negative. `ArgumentNullException` when `action` is null.",
       "page": "/guides/hold-a-secret/",
-      "source": "Api.Secret.Create",
+      "source": {
+        "label": "Secret.cs:36",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L36"
+      },
       "api": [
         "static NCode.Buffers.Secret.Create<T, TState>(int length, TState state, System.Buffers.SpanAction<T, TState>! action) -> NCode.Buffers.Secret<T>!",
         "static NCode.Buffers.Secret.Create<T>(System.ReadOnlySpan<T> value) -> NCode.Buffers.Secret<T>!"
@@ -2555,7 +2966,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT",
+      "source": {
+        "label": "Secret.cs:130",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L130"
+      },
       "api": [
         "NCode.Buffers.Secret<T>"
       ]
@@ -2572,7 +2986,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT.Length",
+      "source": {
+        "label": "Secret.cs:152",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L152"
+      },
       "api": [
         "NCode.Buffers.Secret<T>.Length.get -> int"
       ]
@@ -2589,7 +3006,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the secret has been disposed.",
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT.Reveal",
+      "source": {
+        "label": "Secret.cs:166",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L166"
+      },
       "api": [
         "NCode.Buffers.Secret<T>.Reveal() -> System.ReadOnlySpan<T>"
       ]
@@ -2606,7 +3026,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the secret has been disposed.",
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT.RevealMemory",
+      "source": {
+        "label": "Secret.cs:177",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L177"
+      },
       "api": [
         "NCode.Buffers.Secret<T>.RevealMemory() -> System.ReadOnlyMemory<T>"
       ]
@@ -2623,7 +3046,10 @@
       "constraint": "unmanaged",
       "throws": "`ArgumentException` when `destination` is shorter than `Length`. `ObjectDisposedException` when the secret has been disposed.",
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT.CopyTo",
+      "source": {
+        "label": "Secret.cs:198",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L198"
+      },
       "api": [
         "NCode.Buffers.Secret<T>.CopyTo(System.Span<T> destination) -> void"
       ]
@@ -2640,7 +3066,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when the secret has been disposed.",
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT.FixedTimeEquals",
+      "source": {
+        "label": "Secret.cs:217",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L217"
+      },
       "api": [
         "NCode.Buffers.Secret<T>.FixedTimeEquals(System.ReadOnlySpan<T> other) -> bool"
       ]
@@ -2659,7 +3088,10 @@
       "constraint": "unmanaged",
       "throws": "`ObjectDisposedException` when this secret or the other one has been disposed, also when the other one is this secret; comparing with null returns `false`.",
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT.Equals",
+      "source": {
+        "label": "Secret.cs:231",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L231"
+      },
       "api": [
         "NCode.Buffers.Secret<T>.Equals(NCode.Buffers.Secret<T>? other) -> bool",
         "override NCode.Buffers.Secret<T>.Equals(object? obj) -> bool",
@@ -2678,7 +3110,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT.ToString",
+      "source": {
+        "label": "Secret.cs:261",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L261"
+      },
       "api": [
         "override NCode.Buffers.Secret<T>.ToString() -> string!"
       ]
@@ -2695,7 +3130,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/hold-a-secret/",
-      "source": "Api.SecretT.Dispose",
+      "source": {
+        "label": "Secret.cs:269",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/Secret.cs#L269"
+      },
       "api": [
         "NCode.Buffers.Secret<T>.Dispose() -> void"
       ]
@@ -2712,7 +3150,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/watch-the-secure-pool/",
-      "source": "Api.BufferMetrics",
+      "source": {
+        "label": "BufferMetrics.cs:42",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferMetrics.cs#L42"
+      },
       "api": [
         "NCode.Buffers.BufferMetrics"
       ]
@@ -2729,7 +3170,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/watch-the-secure-pool/",
-      "source": "Api.BufferMetrics.MeterName",
+      "source": {
+        "label": "BufferMetrics.cs:48",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/BufferMetrics.cs#L48"
+      },
       "api": [
         "const NCode.Buffers.BufferMetrics.MeterName = \"NCode.Buffers\" -> string!"
       ]
@@ -2747,7 +3191,10 @@
       "constraint": null,
       "throws": null,
       "page": "/guides/verify-a-mac/",
-      "source": "Api.CryptographicOperationsExtensions",
+      "source": {
+        "label": "CryptographicOperationsExtensions.cs:28",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/CryptographicOperationsExtensions.cs#L28"
+      },
       "api": [
         "NCode.Buffers.CryptographicOperationsExtensions",
         "NCode.Buffers.CryptographicOperationsExtensions.extension(System.Security.Cryptography.CryptographicOperations!)"
@@ -2766,7 +3213,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/concepts/how-the-buffers-work/",
-      "source": "Api.CryptographicOperationsExtensions.ZeroMemory",
+      "source": {
+        "label": "CryptographicOperationsExtensions.cs:142",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/CryptographicOperationsExtensions.cs#L142"
+      },
       "api": [
         "static NCode.Buffers.CryptographicOperationsExtensions.extension(System.Security.Cryptography.CryptographicOperations!).ZeroMemory<T>(System.Span<T> buffer) -> void",
         "static NCode.Buffers.CryptographicOperationsExtensions.ZeroMemory<T>(System.Span<T> buffer) -> void"
@@ -2785,7 +3235,10 @@
       "constraint": "unmanaged",
       "throws": null,
       "page": "/guides/verify-a-mac/",
-      "source": "Api.CryptographicOperationsExtensions.FixedTimeEquals",
+      "source": {
+        "label": "CryptographicOperationsExtensions.cs:189",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/be6934179f97000d43478a8a9a6912341dcc997a/src/NCode.Buffers/CryptographicOperationsExtensions.cs#L189"
+      },
       "api": [
         "static NCode.Buffers.CryptographicOperationsExtensions.extension(System.Security.Cryptography.CryptographicOperations!).FixedTimeEquals<T>(System.ReadOnlySpan<T> left, System.ReadOnlySpan<T> right) -> bool",
         "static NCode.Buffers.CryptographicOperationsExtensions.FixedTimeEquals<T>(System.ReadOnlySpan<T> left, System.ReadOnlySpan<T> right) -> bool"

@@ -12,6 +12,7 @@
     - a source range does not start with its `match` text at that commit, or runs past the end of the file;
     - a site sample's key is not defined in its file;
     - a claim, a leak card (leaks.json) or a buffer (buffers.json) names evidence that evidence.json does not list;
+    - an API map entry's source (api-map.json) is not the { label, href } link of a source evidence.json lists;
     - a source, an outside page or a leak card's reference names a kind that evidence.json's kinds do not list;
     - a pin on a page, a quoted text in the info string of a `cs snippet=<Key>` block, does not match exactly one line
       of that sample;
@@ -31,6 +32,7 @@ try {
     $buffers = Get-Content -Raw "$data/buffers.json" | ConvertFrom-Json -AsHashtable
     $commit = $evidence.commit
     $problems = [Collections.Generic.List[string]]::new()
+    . (Join-Path $PSScriptRoot 'SourceLink.ps1')
 
     git cat-file -e "$commit^{commit}" 2>$null
     $pinned = $LASTEXITCODE -eq 0
@@ -105,9 +107,11 @@ try {
     }
     foreach ($leak in $leaks.leaks) { foreach ($ref in $leak.evidence) { Test-Ref "leak card $($leak.id)" $ref } }
     foreach ($outcome in $buffers.outcomes) { foreach ($t in $outcome.evidence) { Test-Ref "buffer $($outcome.id)" @{ test = $t } } }
+    # An API map entry's source is the { label, href } link the toolchain's ApiMap draws, and it is the link of a
+    # source this file checks above.
     if (Test-Path -LiteralPath "$data/api-map.json") {
         $apiMap = Get-Content -Raw "$data/api-map.json" | ConvertFrom-Json -AsHashtable
-        foreach ($entry in $apiMap.entries) { Test-Ref "API map entry $($entry.id)" @{ source = $entry.source } }
+        foreach ($problem in @(Get-ApiMapSourceProblem $apiMap.entries $evidence.sources $evidence.repository $commit)) { $problems.Add($problem) }
     }
 
     # Pins: each quoted text in a sample block's info string matches exactly one line of the sample.

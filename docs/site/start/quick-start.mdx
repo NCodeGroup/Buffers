@@ -51,6 +51,30 @@ test fails when the two differ. <Proof sample="SiteWatchAKeyDisappear" />
 Stack memory suits a small secret in one synchronous method: the collector neither collects nor
 moves it, so it leaves no copy at an earlier address. <Proof external="StackallocDocs" />
 
+## The usual code
+
+Verify a signature with a key derived from a password, first the usual way. [The example](#the-example) below is
+the same method with NCode.Buffers.
+
+<Pinned tone="usual">
+```cs snippet=SiteHowSecretsLeakUsual title="Signatures.cs" wrap "byte[] key =" "byte[] expected =" "SequenceEqual("
+```
+</Pinned>
+
+**Leaves behind**
+
+<PinNotes tone="usual">
+1. The key, in an ordinary array. The collector can move it, and nothing clears it. <LeakCard leak="L1" />
+   <LeakCard leak="L2" />
+2. The expected MAC, the same way. Whoever reads it can forge this message. <LeakCard leak="L2" />
+3. A comparison that stops at the first wrong byte. <LeakCard leak="L7" />
+</PinNotes>
+
+Both versions are tests in the repository. They compile and pass on every pull request, and this page copies them
+from there. <Proof sample="SiteHowSecretsLeakUsual" /> <Proof test="ReadmeSamplesTests.QuickStart_ValidSignature_ReturnsTrue" />
+[Derive a key from a password](/guides/derive-a-key-from-a-password/) and [Verify a MAC without leaking
+timing](/guides/verify-a-mac/) take each half further.
+
 ## The example
 
 This is the README's quick start, unchanged. It derives a key from a password, verifies an HMAC-SHA256 signature with

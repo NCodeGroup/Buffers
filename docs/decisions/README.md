@@ -71,7 +71,7 @@ override in `AGENTS.md`.
 | [ADR-1006](1006-the-secure-apis-constrain-their-element-type-to-unmanaged.md) | The secure APIs constrain their element type to unmanaged | Accepted (amended by 1020) |
 | [ADR-1007](1007-a-workflow-raises-the-package-validation-baseline-after-each-release.md) | A workflow raises the package validation baseline after each release | Superseded by 0150 |
 | [ADR-1008](1008-release-follow-ups-are-jobs-publish-calls.md) | Release follow-ups are jobs that publish.yml calls | Superseded by 0151 |
-| [ADR-1009](1009-the-documentation-site-is-narrative-guides-built-by-a-shared-toolchain-outside-this-repository.md) | The documentation site is narrative guides, built by a shared toolchain outside this repository | Accepted (amended by 1025) |
+| [ADR-1009](1009-the-documentation-site-is-narrative-guides-built-by-a-shared-toolchain-outside-this-repository.md) | The documentation site is narrative guides, built by a shared toolchain outside this repository | Accepted (amended by 1025 and 1036) |
 | [ADR-1010](1010-site-samples-are-compiled-tests-in-a-project-of-their-own-included-by-key-when-the-site-is-built.md) | Site samples are compiled tests in a project of their own, included by key when the site is built (amends 1005) | Accepted (amended by 1032) |
 | [ADR-1011](1011-buffers-have-no-finalizer-and-are-zeroed-only-by-dispose.md) | Buffers have no finalizer and are zeroed only by Dispose | Accepted |
 | [ADR-1012](1012-the-secure-pool-caches-buffers-of-one-4096-byte-page.md) | The secure pool caches buffers of one 4096-byte page | Accepted |
@@ -98,3 +98,4 @@ override in `AGENTS.md`.
 | [ADR-1033](1033-binary-text-helpers-write-to-a-callers-buffer-writer.md) | Binary text helpers write to a caller's buffer writer (amends 1027) | Accepted |
 | [ADR-1034](1034-the-public-api-takes-every-kind-of-memory-destination-ref-structs-included.md) | The public API takes every kind of memory destination, ref structs included | Accepted (amended by 1035) |
 | [ADR-1035](1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md) | Binary text helpers cover spans, UTF-8 text, validation, sizing, and strings and arrays for public values (amends 1027 and 1034) | Accepted |
+| [ADR-1036](1036-the-documentation-sites-launcher-is-the-toolchains-site-mjs-copied-byte-for-byte.md) | The documentation site's launcher is the toolchain's site.mjs, copied byte for byte (amends 1009) | Accepted |

@@ -31,7 +31,25 @@ jobs:
       pages: write # reads the site's URL, and creates the deployment
       id-token: write # proves to GitHub Pages where the deployment comes from
     # Taken the day it is released, not after ADR-0009's cooldown, while the toolchain is built out (ADR-1024).
-    uses: NCodeGroup/docs/.github/workflows/site.yml@dddbff50b8bf8925271f3845b7537603175942f0 # v0.19.0
+    uses: NCodeGroup/docs/.github/workflows/site.yml@9b82ec0c4b991283804500b27efaa646e8398b46 # v0.23.0
     with:
       content-path: docs/site
       deploy: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+  # Fails a pull request whose build/site.mjs is not the toolchain's fixture/build/site.mjs at the commit this file pins
+  # (ADR-1036), so a Dependabot bump of the pin past a release that changes the launcher fails instead of leaving a
+  # stale copy.
+  launcher:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare build/site.mjs with the pinned toolchain's launcher
+        run: |
+          pin=$(grep -oE 'site\.yml@[0-9a-f]{40}' .github/workflows/docs.yml | head -n 1 | cut -d@ -f2)
+          test -n "$pin"
+          curl --fail --silent --show-error --location "https://raw.githubusercontent.com/NCodeGroup/docs/${pin}/fixture/build/site.mjs" --output "$RUNNER_TEMP/site.mjs"
+          cmp build/site.mjs "$RUNNER_TEMP/site.mjs"

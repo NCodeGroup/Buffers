@@ -22,8 +22,9 @@ offers. Every document in `docs/` has a line here.
   `build/Test-SiteEvidence.ps1` checks the evidence the pages cite and the API map against `PublicAPI.Shipped.txt`, and
   `build/Update-ReviewChecklist.ps1` keeps the review checklist in step with the guides that the `requiredHeadings`
   rule of `site.config.json` holds to a Checklist section.
-  `build/site.ps1` builds, layout-checks and serves the site locally, with the toolchain cloned beside the main
-  checkout; `build/Test-Site.ps1` tests it offline, and the gate runs that test.
+  `build/site.mjs`, the toolchain's launcher copied byte for byte
+  ([ADR-1036](decisions/1036-the-documentation-sites-launcher-is-the-toolchains-site-mjs-copied-byte-for-byte.md)),
+  builds, layout-checks and serves the site locally, with the toolchain cloned beside the main checkout.
 - [replies.md](replies.md): the standard replies to people outside the project, for declining an issue, closing a pull
   request and answering a claim, which the maintainers post word for word.
 - [metrics.md](metrics.md): the metrics and traces catalog, every meter, instrument, attribute, activity source and
