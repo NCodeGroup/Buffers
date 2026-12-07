@@ -3,10 +3,10 @@ title: Give pipes and stream readers a pool that cleans up
 description: Make a Pipe, or a PipeReader over a stream, take its buffers from a pool that pins them and zeroes them when the pipe returns them.
 ---
 
+import { Pitfalls } from '@ncodegroup/docs/components';
 import LeakCard from '@site/components/LeakCard.astro';
 import Pinned from '@site/components/Pinned.astro';
 import PinNotes from '@site/components/PinNotes.astro';
-import Pitfalls from '@site/components/Pitfalls.astro';
 import Proof from '@site/components/Proof.astro';
 import Related from '@site/components/Related.astro';
 
