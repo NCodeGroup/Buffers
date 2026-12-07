@@ -5,9 +5,10 @@
     line the map lists is shipped.
 .DESCRIPTION
     The API map on /reference/api-map/ is the data in docs/site/_components/data/api-map.json, which the
-    toolchain's ApiMap component draws. Each of its entries lists in `api` the lines of src/NCode.Buffers/PublicAPI.Shipped.txt it covers. The
-    shipped lines are those the file holds without its trailing white space, leaving out empty lines and lines that
-    start with #. Lines are compared as ordinal strings.
+    toolchain's ApiMap component draws. Each of its entries lists in `api` the lines of
+    src/NCode.Buffers/PublicAPI.Shipped.txt it covers. The shipped lines are those the file holds without its
+    trailing white space, leaving out empty lines and lines that start with #. Lines are compared as ordinal
+    strings.
 
     Reports, in this order: the map file is missing, which stops the check; each shipped line no entry lists, in file
     order; each line an entry lists that is not shipped, in entry order; each line listed more than once, in the order
