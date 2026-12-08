@@ -46,6 +46,9 @@ raises the baseline to the new major's first release, it removes the baseline su
 `<IsBaselineSuppression>true</IsBaselineSuppression>` and the `PKV006` and `PKV007` entries for a dropped target framework,
 which then match nothing and which package validation rejects as unnecessary. It keeps any suppression between the package's
 own target frameworks and deletes the file when nothing is left. Remove them the same way when you raise the baseline by hand.
+`./build/Update-Baseline.ps1 -RegenerateSuppressions` then packs `src/NCode.Buffers` once with
+`ApiCompatGenerateSuppressionFile=true`, so the suppressions the default branch's changes since that release need are
+written again and the raise still packs; `.github/workflows/raise-baseline.yml` passes it.
 
 ## Hand-editing PublicAPI files
 
