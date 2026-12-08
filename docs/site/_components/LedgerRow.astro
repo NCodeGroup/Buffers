@@ -96,12 +96,11 @@ const parts = (name: string) => name.split('_');
     border: var(--nc-border-hair) solid var(--nc-color-border);
     border-radius: var(--nc-radius-panel);
     background: var(--nc-color-surface);
-    box-shadow: var(--nc-elevation-flush);
     overflow: hidden;
   }
   .row:target {
     border-color: var(--nc-color-primary-text);
-    box-shadow: 0 0 0 1px var(--nc-color-primary-text), var(--nc-elevation-flush);
+    box-shadow: 0 0 0 1px var(--nc-color-primary-text);
   }
   .row__head {
     display: flex;
