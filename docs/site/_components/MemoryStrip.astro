@@ -229,7 +229,6 @@ const id = Astro.props.id ?? name;
     border: var(--nc-border-hair) solid var(--nc-color-border);
     border-radius: var(--nc-radius-module);
     background: var(--nc-color-surface);
-    box-shadow: var(--nc-elevation-flush);
     color: var(--nc-color-text);
   }
   .strip p { margin: 0; }
@@ -272,7 +271,6 @@ const id = Astro.props.id ?? name;
     border: var(--nc-border-hair) solid var(--nc-color-border-strong);
     border-radius: var(--nc-radius-plate);
     background: var(--nc-color-well);
-    box-shadow: var(--nc-elevation-recessed);
   }
   .strip__switch::before {
     content: 'O';
@@ -284,7 +282,6 @@ const id = Astro.props.id ?? name;
     width: 1rem;
     border-radius: 2px;
     background: var(--nc-color-control);
-    box-shadow: 0 1px 0 var(--nc-color-lip);
     color: var(--nc-color-text-muted);
     font-size: 0.5625rem;
     font-weight: 700;
@@ -318,16 +315,15 @@ const id = Astro.props.id ?? name;
     border: var(--nc-border-hair) solid var(--nc-color-border-strong);
     border-radius: var(--nc-radius-control);
     background: var(--nc-color-control);
-    box-shadow: inset 0 1px 0 var(--nc-color-glint), 0 var(--nc-travel) 0 var(--nc-color-lip);
     color: var(--nc-color-text);
     font: inherit;
     font-size: var(--sl-text-sm);
     font-weight: 600;
     cursor: pointer;
-    transition: transform var(--nc-dur-press) var(--nc-ease-out), box-shadow var(--nc-dur-press) var(--nc-ease-out);
+    transition: background-color var(--nc-dur-quick) var(--nc-ease-out), border-color var(--nc-dur-quick) var(--nc-ease-out);
   }
   .strip__key:hover { background: var(--nc-color-control-hover); }
-  .strip__key:active { transform: translateY(var(--nc-travel)); box-shadow: none; }
+  .strip__key:active { background: var(--nc-color-control-pressed); }
   .strip__key:disabled { color: var(--nc-color-text-disabled); cursor: default; }
   .strip__key:focus-visible,
   .strip__controls input:focus-visible { outline: var(--nc-focus-width) solid var(--nc-color-focus); outline-offset: var(--nc-focus-gap); }
