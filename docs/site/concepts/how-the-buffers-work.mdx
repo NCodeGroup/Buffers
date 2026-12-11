@@ -10,12 +10,14 @@ import Related from '@site/components/Related.astro';
 
 ## In short
 
-- **Pinned.** A [sensitive](/reference/api-map/#term-sensitive) buffer is allocated on the [pinned object heap](/reference/api-map/#term-pinned-object-heap), so the collector never moves it and never
-  leaves a copy of it at an earlier address.
+- **Pinned.** A [sensitive](/reference/api-map/#term-sensitive) buffer is allocated on the [pinned object
+  heap](/reference/api-map/#term-pinned-object-heap), so the collector never moves it and never leaves a copy of it at
+  an earlier address.
 - **Zeroed.** `Dispose` writes zeros over the whole buffer, and nothing else does: no finalizer, and no clearing when
   the buffer is allocated.
-- **Pooled.** Buffers up to one [page](/reference/api-map/#term-page) of 4096 bytes come from a cache of pages, each [zeroed](/reference/api-map/#term-zeroed) before it goes back, so the
-  next [renter](/reference/api-map/#term-renter) never gets the bytes the last one left. Larger buffers are allocated for you and are not cached.
+- **Pooled.** Buffers up to one [page](/reference/api-map/#term-page) of 4096 bytes come from a cache of pages, each
+  [zeroed](/reference/api-map/#term-zeroed) before it goes back, so the next [renter](/reference/api-map/#term-renter)
+  never gets the bytes the last one left. Larger buffers are allocated for you and are not cached.
 
 ## Pinned
 
@@ -26,17 +28,18 @@ them. <LeakCard leak="L1" /> A key in an ordinary array can end up in two places
 
 ### What the library does
 
-A sensitive buffer is allocated on the pinned object heap, which the collector does not compact. The memory is [pinned](/reference/api-map/#term-pinned)
-from the moment it exists, so no copy is ever made at an earlier address. <Proof source="SecureMemory.Allocate" />
-Microsoft describes the API behind it: pin an object "at the allocation time". <Proof external="PohInternals" />
+A sensitive buffer is allocated on the pinned object heap, which the collector does not compact. The memory is
+[pinned](/reference/api-map/#term-pinned) from the moment it exists, so no copy is ever made at an earlier
+address. <Proof source="SecureMemory.Allocate" /> Microsoft describes the API behind it: pin an object "at the
+allocation time". <Proof external="PohInternals" />
 <Proof claim="R3" /> The same holds for the array of a `SecureArrayLifetime<T>`, which `CreatePinnedArray` returns.
 
 ### What it does not do
 
 `GetSecureLifetime()` pins nothing. It zeroes the span you give it, wherever that span is, and a copy the collector made
-before the [lifetime](/reference/api-map/#term-lifetime) existed stays where it was. <Proof source="Adr1014" /> Pinned memory is also not locked into RAM:
-the operating system can still write it to a page file. <Proof source="Roadmap.NotPlanned" /> [What it protects, and
-what it does not](/start/limits/) has the limit.
+before the [lifetime](/reference/api-map/#term-lifetime) existed stays where it was. <Proof source="Adr1014" /> Pinned
+memory is also not locked into RAM: the operating system can still write it to a page
+file. <Proof source="Roadmap.NotPlanned" /> [What it protects, and what it does not](/start/limits/) has the limit.
 
 ### How we know
 
@@ -64,10 +67,10 @@ whole, including the part beyond the length you asked for. <Proof claim="R1" /> 
 
 ### What it does not do
 
-Nothing zeroes without `Dispose`. No buffer has a finalizer, so an [owner](/reference/api-map/#term-owner) you drop keeps its contents until the memory
-is reused. <Proof source="Adr1011" /> A buffer is not cleared when it is allocated either: pinned memory is allocated
-without initialization, so write before you read. <Proof source="Adr1013" /> A copy your code makes is memory that
-`Dispose` never touches.
+Nothing zeroes without `Dispose`. No buffer has a finalizer, so an [owner](/reference/api-map/#term-owner) you drop
+keeps its contents until the memory is reused. <Proof source="Adr1011" /> A buffer is not cleared when it is allocated
+either: pinned memory is allocated without initialization, so write before you read. <Proof source="Adr1013" /> A copy
+your code makes is memory that `Dispose` never touches.
 
 ### How we know
 
@@ -85,8 +88,8 @@ not only the 32 bytes asked for. <Proof claim="R1" />
 
 ### The problem
 
-A pool hands a buffer to the next caller as it finds it, so a key you left in a [pooled](/reference/api-map/#term-pooled) buffer reaches whoever rents
-next. <LeakCard leak="L3" />
+A pool hands a buffer to the next caller as it finds it, so a key you left in a
+[pooled](/reference/api-map/#term-pooled) buffer reaches whoever rents next. <LeakCard leak="L3" />
 
 ### What the library does
 
@@ -105,9 +108,10 @@ no caller can end it for the others. <Proof source="Adr1023" />
 ### What it does not do
 
 The cache has no size limit of its own. It grows to the most buffers rented at once, and keeps them until a Gen2
-collection finds memory pressure or the pool is disposed. <Proof source="Adr1015" /> A [view](/reference/api-map/#term-view) you keep after `Dispose`
-points at a page the pool can give to another caller: drop every view when you dispose. Buffers rented with
-`isSensitive: false` come from `MemoryPool<T>.Shared`, which passes their bytes on as they are. <LeakCard leak="L3" />
+collection finds memory pressure or the pool is disposed. <Proof source="Adr1015" /> A
+[view](/reference/api-map/#term-view) you keep after `Dispose` points at a page the pool can give to another caller:
+drop every view when you dispose. Buffers rented with `isSensitive: false` come from `MemoryPool<T>.Shared`, which
+passes their bytes on as they are. <LeakCard leak="L3" />
 
 ### How we know
 
