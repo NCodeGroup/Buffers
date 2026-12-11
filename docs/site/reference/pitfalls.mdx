@@ -73,7 +73,7 @@ CS9260 with C# 13.
 
 What each looks like, with the start of the compiler's message:
 
-```cs
+```cs wrap
 // CS0121: The call is ambiguous between the following methods or properties:
 //   'NCode.Buffers.BufferFactory.Rent(int, bool, out System.Span<byte>)' and
 //   'NCode.Buffers.BufferFactory.Rent(int, bool, out System.Memory<byte>)'
@@ -134,7 +134,7 @@ call at all, nothing ever zeroes it. <Proof sample="SiteExceptionSkipsClear" /> 
 
 *You write* a method that returns `byte[]` and ends with `return key;` inside the `using` scope of a lifetime.
 
-```cs snippet=SiteByteArrayReturnTrap
+```cs snippet=SiteByteArrayReturnTrap wrap
 ```
 
 *What happens:* it compiles, and the caller gets the array after `Dispose` zeroed it: 32 zero bytes, which still
@@ -150,7 +150,7 @@ is taken.
 
 *You write* `var copy = key;`, or pass a lifetime by value to a helper that disposes it.
 
-```cs snippet=SitePitfallCopyOfALifetime
+```cs snippet=SitePitfallCopyOfALifetime wrap
 ```
 
 *What happens:* both lifetimes are the same array. Disposing either zeroes the key the other is still using. <Proof sample="SitePitfallCopyOfALifetime" />
@@ -165,7 +165,7 @@ uses the memory.
 
 *You write* a lifetime as an argument to a parameter of type `object`: a logger, `string.Format`, interpolation.
 
-```cs snippet=SitePitfallLifetimeAsObject
+```cs snippet=SitePitfallLifetimeAsObject wrap
 ```
 
 *What happens:* the callee gets the key's own array, not a lifetime. Interpolation happens to print only
@@ -179,7 +179,7 @@ uses the memory.
 
 *You write* `buffer[..32].GetSecureLifetime()` over a buffer that holds a secret beyond the slice.
 
-```cs snippet=SitePitfallSliceLifetime
+```cs snippet=SitePitfallSliceLifetime wrap
 ```
 
 *What happens:* `Dispose` zeroes the 32 bytes of the slice and leaves the rest. <Proof sample="SitePitfallSliceLifetime" />
@@ -292,7 +292,7 @@ it. <Proof sample="SiteGrowthLeavesCopies" /> <LeakCard leak="L4" />
 
 *You write* a key from a pinned array given to an object, such as `aes.Key = key;`.
 
-```cs snippet=SiteKeySetterCopies
+```cs snippet=SiteKeySetterCopies wrap
 ```
 
 *What happens:* the object copies the key into memory of its own. Disposing your lifetime zeroes your array, not
@@ -308,7 +308,7 @@ dispose it there.
 
 *You write* a helper that takes a `FixedSpanBufferWriter<T>` as an ordinary parameter.
 
-```cs snippet=SitePitfallWriterByValue
+```cs snippet=SitePitfallWriterByValue wrap
 ```
 
 *What happens:* the helper writes into the buffer and advances its own copy. The caller's `WrittenCount` stays at 0,
@@ -322,7 +322,7 @@ so the next write lands on top. <Proof sample="SitePitfallWriterByValue" />
 
 *You write* `writer.Advance(span.Length)` after `GetSpan(n)`.
 
-```cs snippet=SitePitfallAdvanceBySpanLength
+```cs snippet=SitePitfallAdvanceBySpanLength wrap
 ```
 
 *What happens:* `GetSpan` returns all the free space, not `n` elements, so the writer commits elements you never
@@ -334,7 +334,7 @@ wrote. <Proof sample="SitePitfallAdvanceBySpanLength" />
 
 *You write* `Clear()` to remove a secret from a fixed writer, or `Reset()` after `Clear()`.
 
-```cs snippet=SitePitfallResetAfterClear
+```cs snippet=SitePitfallResetAfterClear wrap
 ```
 
 *What happens:* `Clear()` sets the position to 0 and touches nothing. `Reset()` zeroes the elements written since the
@@ -381,14 +381,14 @@ has the rule.
 
 *You write* `FixedTimeEquals<T>` on `double`, `decimal` or a struct, expecting `==`.
 
-```cs snippet=SitePitfallCompareBytesNotValues
+```cs snippet=SitePitfallCompareBytesNotValues wrap
 ```
 
 *What happens:* it compares memory, not values: `0.0` and `-0.0` are equal values with different bytes.
 <Proof sample="SitePitfallCompareBytesNotValues" /> A struct's padding bytes count too: two readings with equal fields
 compare unequal when the bytes between their fields differ. <Proof sample="SitePitfallPaddingBytesCount" />
 
-```cs snippet=SitePitfallPaddingBytesCount
+```cs snippet=SitePitfallPaddingBytesCount wrap
 ```
 
 *Why:* it views both spans as bytes and compares those. <Proof source="FixedTimeEquals" />
@@ -404,7 +404,7 @@ What a second call does depends on the owner: it does nothing for a rented buffe
 
 A default value is not an empty buffer.
 
-```cs snippet=SitePitfallDefaultValues
+```cs snippet=SitePitfallDefaultValues wrap
 ```
 
 <Proof sample="SitePitfallDefaultValues" />
