@@ -46,7 +46,7 @@ The attribute `ncode.buffers.rental.source` says where a rented buffer came from
 A `MeterListener` subscribes to the instruments whose meter has that name. The callback adds each measurement to a
 total kept under the instrument's name.
 
-```cs snippet=SiteWatchPoolListener title="PoolWatcher.cs" "BufferMetrics.MeterName"
+```cs snippet=SiteWatchPoolListener title="PoolWatcher.cs" "BufferMetrics.MeterName" wrap
 ```
 
 <Proof sample="SiteWatchPoolListener" />
@@ -66,7 +66,7 @@ A high `cache` share of the rentals means the pool is reusing its pages, which i
 Create a pool, rent twice and dispose both owners, then read the counts. The listener from the step above must still be
 running.
 
-```cs snippet=SiteWatchPoolCheck title="PoolWatcher.cs"
+```cs snippet=SiteWatchPoolCheck title="PoolWatcher.cs" wrap
 ```
 
 <Proof sample="SiteWatchPoolCheck" />

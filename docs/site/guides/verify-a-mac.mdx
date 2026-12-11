@@ -20,7 +20,7 @@ signature, sent as hex.
 It computes the expected MAC, writes it as hex, and compares the two strings.
 
 <Pinned tone="usual">
-```cs snippet=SiteVerifyMacUsual title="Webhooks.cs" "HMACSHA256.HashData(" "Convert.ToHexStringLower(" "== signatureHeader"
+```cs snippet=SiteVerifyMacUsual title="Webhooks.cs" "HMACSHA256.HashData(" "Convert.ToHexStringLower(" "== signatureHeader" wrap
 ```
 </Pinned>
 
@@ -46,7 +46,7 @@ The same check. The expected MAC stays on the stack and never becomes text; the 
 compared in fixed time.
 
 <Pinned tone="fix">
-```cs snippet=SiteVerifyMacWebhook title="Webhooks.cs" "expected.GetSecureLifetime()" "Convert.FromHexString(" "FixedTimeEquals("
+```cs snippet=SiteVerifyMacWebhook title="Webhooks.cs" "expected.GetSecureLifetime()" "Convert.FromHexString(" "FixedTimeEquals(" wrap
 ```
 </Pinned>
 
@@ -71,7 +71,7 @@ NCode.Buffers' `FixedTimeEquals<T>` views both spans as bytes and calls it. <Pro
 An API key compared as characters takes the same call. With two spans of `char`, it is NCode.Buffers'
 `FixedTimeEquals<char>`: an ordinal comparison of UTF-16 code units, so case counts.
 
-```cs snippet=SiteVerifyMacTextSecret title="ApiKeys.cs"
+```cs snippet=SiteVerifyMacTextSecret title="ApiKeys.cs" wrap
 ```
 
 <Proof sample="SiteVerifyMacTextSecret" /> Written this way, as a member of `CryptographicOperations`, it is a C# 14

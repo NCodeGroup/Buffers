@@ -36,7 +36,7 @@ mean the code cleared it.
 The code under test puts its key under a lifetime, so the key is zeroed on the way out. The test calls it, then
 asserts that no byte is left that is not zero.
 
-```cs snippet=SiteTestZeroingThroughAPinnedArray title="KeyTests.cs"
+```cs snippet=SiteTestZeroingThroughAPinnedArray title="KeyTests.cs" wrap
 ```
 
 The lifetime of the code under test overwrites the span with zeros when it is disposed, on every way out of the
@@ -49,7 +49,7 @@ A `stackalloc` span lives in the method that made it, so the test can read it as
 the lifetime and the work in a block of their own. The lifetime is disposed where the block ends, and the span is
 read after it.
 
-```cs snippet=SiteTestZeroingOnTheStack title="KeyTests.cs"
+```cs snippet=SiteTestZeroingOnTheStack title="KeyTests.cs" wrap
 ```
 
 <Proof sample="SiteTestZeroingOnTheStack" />
@@ -61,7 +61,7 @@ handed out again. <Proof claim="R2" /> The test rents one page from a pool of it
 cache holds exactly that page. It runs the code, then rents again. The same array comes back only if the code disposed
 its owner, so the test asserts that, and then asserts that the array holds only zeros.
 
-```cs snippet=SiteTestZeroingWithAPoolOfYourOwn title="ProcessTests.cs"
+```cs snippet=SiteTestZeroingWithAPoolOfYourOwn title="ProcessTests.cs" wrap
 ```
 
 <Proof sample="SiteTestZeroingWithAPoolOfYourOwn" />
