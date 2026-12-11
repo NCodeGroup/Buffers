@@ -5,9 +5,11 @@
 .DESCRIPTION
     Covers pages whose every block wraps, in any language and at any indentation, with the closing fences and other
     lines the check must not read as a block; a block without wrap; wrap only inside a quoted value, or as part of a
-    longer word; a block shown as text inside a block fenced with four backticks; a page in a nested folder; and no page
-    at all. Each case checks the exit code and every line the check prints. Exits 1 on the first failed check.
-    build/gate.ps1 runs it before the check.
+    longer word; a block shown as text inside a block fenced with four backticks; a fence line inside a block of three
+    backticks; blocks fenced with tildes; a block that only a bare fence of its own character, at least as long,
+    closes; an opening fence of four backticks without wrap; a page in a nested folder; and no page at all. Each case
+    checks the exit code and every line the check prints. Exits 1 on the first failed check. build/gate.ps1 runs it
+    before the check.
 #>
 $ErrorActionPreference = 'Stop'
 $script = Join-Path $PSScriptRoot 'Assert-SiteCodeWraps.ps1'
@@ -63,9 +65,25 @@ Invoke-Case 'wrap as part of a longer word' -Pages @{ 'docs/site/a.mdx' = @("${f
     'docs/site/a.mdx:1: the code block does not wrap; add wrap to its info string'
     'docs/site/a.mdx:3: the code block does not wrap; add wrap to its info string'
 )
-Invoke-Case 'a block shown as text' -Pages @{ 'docs/site/a.mdx' = @('````mdx', "${fence}cs snippet=SiteKey", $fence, '````', '', "${fence}cs", $fence) } -Expected @(
+Invoke-Case 'a block shown as text' -Pages @{ 'docs/site/a.mdx' = @('````mdx wrap', "${fence}cs snippet=SiteKey", $fence, '````', '', "${fence}cs", $fence) } -Expected @(
     'Site code: FAILED.'
     'docs/site/a.mdx:6: the code block does not wrap; add wrap to its info string'
+)
+Invoke-Case 'a fence line inside a block of three backticks' -Pages @{ 'docs/site/a.mdx' = @("${fence}md wrap", "${fence}cs", $fence, '', "${fence}cs", $fence) } -Expected @(
+    'Site code: FAILED.'
+    'docs/site/a.mdx:5: the code block does not wrap; add wrap to its info string'
+)
+Invoke-Case 'blocks fenced with tildes' -Pages @{ 'docs/site/a.mdx' = @('~~~cs wrap', '~~~', '', '~~~sh', '~~~') } -Expected @(
+    'Site code: FAILED.'
+    'docs/site/a.mdx:4: the code block does not wrap; add wrap to its info string'
+)
+Invoke-Case 'a block that only a bare fence of its own character closes' -Pages @{ 'docs/site/a.mdx' = @('~~~~md wrap', '~~~', $fence, "${fence}cs", '~~~~~', '', "${fence}cs", $fence) } -Expected @(
+    'Site code: FAILED.'
+    'docs/site/a.mdx:7: the code block does not wrap; add wrap to its info string'
+)
+Invoke-Case 'an opening fence of four backticks without wrap' -Pages @{ 'docs/site/a.mdx' = @('````mdx', "${fence}cs wrap", $fence, '````') } -Expected @(
+    'Site code: FAILED.'
+    'docs/site/a.mdx:1: the code block does not wrap; add wrap to its info string'
 )
 Invoke-Case 'pages in two folders, in order' -Pages @{ 'docs/site/b.mdx' = @("${fence}cs", $fence); 'docs/site/a/c.mdx' = @("${fence}sh", $fence) } -Expected @(
     'Site code: FAILED.'
