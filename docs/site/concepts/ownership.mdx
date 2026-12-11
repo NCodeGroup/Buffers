@@ -102,11 +102,11 @@ zeroes it for both. Pass the span to code that only uses the memory.
 
 `isSensitive` is decided again wherever the data moves into new memory:
 
-- **The writer.** `CreatePooledBufferWriter(isSensitive: true)` rents every segment from the pinned pool, fixed when
+- **The writer.** `CreatePooledBufferWriter(isSensitive: true)` rents every segment from `SecureMemoryPool<T>.Shared`, fixed when
   you create it. <Proof test="BufferFactoryTests.CreatePooledBufferWriter_WhenSensitive_RentsWholePagesFromSecurePool" />
 - **The lease and the consumed span.** Over several segments, `GetSpanLease` and `ConsumeAsContiguousSpan` copy the
   data into a buffer rented with the `isSensitive` you pass, not the writer's.
-  <Proof source="SequenceExtensions.GetSpanLease.Rent" /> With `false`, the copy comes from the shared pool, neither
+  <Proof source="SequenceExtensions.GetSpanLease.Rent" /> With `false`, the copy comes from `MemoryPool<T>.Shared`, neither
   pinned nor zeroed. <Proof test="BufferFactoryTests.ChoosePool_WhenNotSensitive_ReturnsSharedPool" /> Pass the
   writer's value.
 - **The copy you make.** `ToArray()` returns ordinary memory. <LeakCard leak="L9" />

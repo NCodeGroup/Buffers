@@ -107,7 +107,7 @@ no caller can end it for the others. <Proof source="Adr1023" />
 The cache has no size limit of its own. It grows to the most buffers rented at once, and keeps them until a Gen2
 collection finds memory pressure or the pool is disposed. <Proof source="Adr1015" /> A view you keep after `Dispose`
 points at a page the pool can give to another caller: drop every view when you dispose. Buffers rented with
-`isSensitive: false` come from the shared pool, which passes their bytes on as they are. <LeakCard leak="L3" />
+`isSensitive: false` come from `MemoryPool<T>.Shared`, which passes their bytes on as they are. <LeakCard leak="L3" />
 
 ### How we know
 

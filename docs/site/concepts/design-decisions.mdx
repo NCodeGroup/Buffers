@@ -144,7 +144,7 @@ watch the cache in your workload: [Watch the secure pool with metrics](/guides/w
 
 <Proof source="Adr1015" /> <Proof source="Metrics.Instruments" /> <Proof test="SecureMemoryPoolTests.TrimMemory_WhenHighPressure_ClearsQueue" /> <Proof test="SecureMemoryPoolTests.Dispose_ClearsMemoryQueue" />
 
-### The shared pool ignores `Dispose`
+### `SecureMemoryPool<T>.Shared` ignores `Dispose`
 
 *The rule.* `SecureMemoryPool<T>.Shared` ignores `Dispose`, as `MemoryPool<T>.Shared` does. A pool you create keeps
 its rule: disposing it drops its cache and makes `Rent` throw `ObjectDisposedException`.
