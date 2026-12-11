@@ -15,10 +15,10 @@ import Related from '@site/components/Related.astro';
 
 ## Sensitivity is stated at every rental
 
-*The decision.* Every rental states `isSensitive`, and the library bans the other buffer and encoding APIs in its own
+*The decision.* Every [rental](/reference/api-map/#term-rental) states `isSensitive`, and the library bans the other buffer and encoding APIs in its own
 code.
 
-*Why.* The library exists to make sensitivity explicit at every rental and to give strict encodings, and
+*Why.* The library exists to make sensitivity explicit at every rental and to give [strict encodings](/reference/api-map/#term-strict-encoding), and
 `Encoding.UTF8`, whose fallback silently replaces invalid bytes, or `MemoryPool<T>.Shared`, which offers no sensitivity
 choice, undermines both.
 
@@ -38,7 +38,7 @@ rejected because tests use the standard encodings and pools as oracles.
 *Why.* Comparing as bytes views the elements through `MemoryMarshal.AsBytes<T>`, which throws `ArgumentException`
 for a `T` that is or contains a reference, so under `where T : struct` such a `T` compiles and the call fails at run
 time. A reference in a buffer points at an object outside it: zeroing the buffer clears the reference and leaves the
-object, where a secret would be, as it is. Pinned allocation is not a reason: on the targeted runtime it accepts any
+object, where a secret would be, as it is. [Pinned](/reference/api-map/#term-pinned) allocation is not a reason: on the targeted runtime it accepts any
 `T`.
 
 *Not taken.* Keeping `struct` and documenting the exception. Keeping `struct` and checking
@@ -90,12 +90,12 @@ reason, what it costs you and its record.
 
 ### No finalizer; memory is zeroed only by `Dispose`
 
-*The rule.* Memory is zeroed only by `Dispose`, and no buffer type has a finalizer.
+*The rule.* Memory is [zeroed](/reference/api-map/#term-zeroed) only by `Dispose`, and no buffer type has a finalizer.
 
 *Reason.* No reason is recorded.
 
-*What it costs you.* Every owner is disposed, with `using`. An owner dropped without `Dispose` keeps its contents. A
-pooled buffer that is never disposed never returns to the pool.
+*What it costs you.* Every [owner](/reference/api-map/#term-owner) is disposed, with `using`. An owner dropped without `Dispose` keeps its contents. A
+[pooled](/reference/api-map/#term-pooled) buffer that is never disposed never returns to the pool.
 
 <Proof source="Adr1011" /> <Proof sample="SiteNoFinalizer" />
 
@@ -103,7 +103,7 @@ pooled buffer that is never disposed never returns to the pool.
 
 *The rule.* Pooled buffers are one size, 4096 bytes, and a larger request gets a pinned array of its own.
 
-*Reason.* The page matches the page size on most operating systems; why there is one size is not recorded.
+*Reason.* The [page](/reference/api-map/#term-page) matches the page size on most operating systems; why there is one size is not recorded.
 
 *What it costs you.* A 32-byte secret holds a 4096-byte pinned buffer, and `Dispose` zeroes all of it. Every request
 above a page allocates. `owner.Memory` is 4096 bytes for a small request.
@@ -205,7 +205,7 @@ exact length written.
 until the garbage collector reuses its memory. Writing the rent, fill and cleanup by hand repeats the cleanup in every
 caller.
 
-*What it costs you.* You dispose one owner per call, and a sensitive result is zeroed then. A helper that fails
+*What it costs you.* You dispose one owner per call, and a [sensitive](/reference/api-map/#term-sensitive) result is zeroed then. A helper that fails
 after it rents, on invalid Base64 or hex, disposes the owner before the exception reaches you. A caller that needs a
 `byte[]` still uses the BCL, because these helpers are for results held in a pooled buffer.
 
@@ -220,7 +220,7 @@ the old owner, which zeroes the old buffer when the writer is sensitive.
 *Reason.* `ArrayBufferWriter<T>`, `StringBuilder` and `MemoryStream` grow by dropping the old array unzeroed, and
 `Sequence<T>` has no single span, so a hash or a cipher needs a copy that nothing zeroes.
 
-*What it costs you.* Above 4096 bytes every growth allocates a pinned array of its own, because the secure pool
+*What it costs you.* Above 4096 bytes every growth allocates a pinned array of its own, because the [secure pool](/reference/api-map/#term-secure-pool)
 caches one page size. With `isSensitive: false` the outgrown buffers go back to `MemoryPool<T>.Shared` unzeroed. A span
 or memory from a writer is invalid after the next `GetSpan` or `GetMemory`, because growth zeroes the old buffer.
 `PooledTextBuilder` is a `ref struct`, so it cannot cross an `await`, and its `ToString()` makes a `string` that cannot
