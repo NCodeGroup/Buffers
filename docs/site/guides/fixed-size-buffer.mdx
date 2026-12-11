@@ -3,6 +3,7 @@ title: Serialize into a buffer that must not grow
 description: Write a frame, a header or a token into memory of a size you chose, so that nothing grows, nothing is copied to a larger array, and a write that does not fit fails instead of moving.
 ---
 
+import { Pitfalls } from '@ncodegroup/docs/components';
 import FixedBufferBars from '@site/components/FixedBufferBars.astro';
 import LeakCard from '@site/components/LeakCard.astro';
 import Pinned from '@site/components/Pinned.astro';
@@ -95,54 +96,48 @@ The figure draws these rules on a 64-byte buffer. **A drawing, not a trace:** no
 
 [Ways to get it wrong](/reference/pitfalls/) has more, each with its evidence.
 
-### A buffer smaller than the serializer asks for
+<Pitfalls>
 
-*You write* a `FixedMemoryBufferWriter<byte>` over 128 bytes and give it to a `Utf8JsonWriter` that writes 12 bytes.
+- **A buffer smaller than the serializer asks for.**
+  - *You write* a `FixedMemoryBufferWriter<byte>` over 128 bytes and give it to a `Utf8JsonWriter` that writes 12
+    bytes.
 
-```cs snippet=SiteFixedBufferTooSmallForJson title="Tokens.cs" wrap
-```
+    ```cs snippet=SiteFixedBufferTooSmallForJson title="Tokens.cs" wrap
+    ```
 
-*What happens:* the JSON writer asks for 256 bytes of free space before it writes the first byte, so the 128-byte
-writer throws `InvalidOperationException`. A buffer of 256 bytes succeeds, and `WrittenCount` is 12. <Proof sample="SiteFixedBufferTooSmallForJson" /> <Proof claim="R6" />
+  - *What happens:* the JSON writer asks for 256 bytes of free space before it writes the first byte, so the 128-byte
+    writer throws `InvalidOperationException`. A buffer of 256 bytes succeeds, and `WrittenCount` is 12. <Proof sample="SiteFixedBufferTooSmallForJson" /> <Proof claim="R6" />
+  - *Write instead:* size the buffer for what the serializer asks for, not for what it writes, or use
+    `CreatePooledBufferWriter` when you cannot say.
+- **Passing the writer by value.**
+  - *You write* a helper that takes a `FixedSpanBufferWriter<T>` as an ordinary parameter.
 
-*Write instead:* size the buffer for what the serializer asks for, not for what it writes, or use
-`CreatePooledBufferWriter` when you cannot say.
+    ```cs snippet=SitePitfallWriterByValue title="Header.cs" wrap
+    ```
 
-### Passing the writer by value
+  - *What happens:* the helper advances its own copy. The caller's `WrittenCount` stays at 0, so the second header
+    lands on the first. <Proof sample="SitePitfallWriterByValue" />
+  - *Write instead:* pass it by `ref`.
+    [A fixed span writer passed by value](/reference/pitfalls/#a-fixed-span-writer-passed-by-value)
+- **A partial write left in the buffer.**
+  - *You write* a frame in several steps, and one of them throws.
 
-*You write* a helper that takes a `FixedSpanBufferWriter<T>` as an ordinary parameter.
+    ```cs snippet=SiteFixedBufferPartialWrite title="Partial.cs" wrap
+    ```
 
-```cs snippet=SitePitfallWriterByValue title="Header.cs" wrap
-```
+  - *What happens:* the 4 bytes already written stay in the buffer.
+  - *Write instead:* call `Reset()` where you catch the failure. It zeroes the 4 bytes and sets the count to 0. <Proof sample="SiteFixedBufferPartialWrite" /> <Proof source="FixedSpanBufferWriter.Reset" />
+- **Advancing by the span's length.**
+  - *You write* `writer.Advance(span.Length)` after `GetSpan(n)`.
 
-*What happens:* the helper advances its own copy. The caller's `WrittenCount` stays at 0, so the second header lands
-on the first. <Proof sample="SitePitfallWriterByValue" />
+    ```cs snippet=SitePitfallAdvanceBySpanLength title="Advance.cs" wrap
+    ```
 
-*Write instead:* pass it by `ref`.
-[A fixed span writer passed by value](/reference/pitfalls/#a-fixed-span-writer-passed-by-value)
+  - *What happens:* `GetSpan(4)` returned all 64 free bytes, so the writer commits 64 bytes, 60 of which were never
+    written. <Proof sample="SitePitfallAdvanceBySpanLength" />
+  - *Write instead:* `Advance` by the number of bytes you wrote.
 
-### A partial write left in the buffer
-
-*You write* a frame in several steps, and one of them throws.
-
-```cs snippet=SiteFixedBufferPartialWrite title="Partial.cs" wrap
-```
-
-*What happens:* the 4 bytes already written stay in the buffer.
-
-*Write instead:* call `Reset()` where you catch the failure. It zeroes the 4 bytes and sets the count to 0. <Proof sample="SiteFixedBufferPartialWrite" /> <Proof source="FixedSpanBufferWriter.Reset" />
-
-### Advancing by the span's length
-
-*You write* `writer.Advance(span.Length)` after `GetSpan(n)`.
-
-```cs snippet=SitePitfallAdvanceBySpanLength title="Advance.cs" wrap
-```
-
-*What happens:* `GetSpan(4)` returned all 64 free bytes, so the writer commits 64 bytes, 60 of which were never
-written. <Proof sample="SitePitfallAdvanceBySpanLength" />
-
-*Write instead:* `Advance` by the number of bytes you wrote.
+</Pitfalls>
 
 ## What this does not fix
 
