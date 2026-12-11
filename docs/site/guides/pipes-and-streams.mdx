@@ -69,9 +69,9 @@ it; completing the reader returns any it still holds. The pool is yours to dispo
 
 ### One span from a pipe
 
-A read can come back in more than one segment, and an API that wants one span, such as a MAC or a cipher, can't take a
-sequence. `GetSpanLease` on the sequence returns its own span when it has one segment, and a copy in a rented buffer
-when it has several.
+A read can come back in more than one segment, and an API that wants one span, such as a MAC or a cipher, cannot
+take a sequence. `GetSpanLease` on the sequence returns its own span when it has one segment, and a copy in a rented
+buffer when it has several, as [Read it as one span](/guides/secret-of-unknown-length/#read-it-as-one-span) shows.
 
 <Pinned tone="fix">
 ```cs snippet=SitePipelinesSequenceLease title="OneSpan.cs" "GetSpanLease(isSensitive: true)" wrap
