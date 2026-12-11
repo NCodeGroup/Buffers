@@ -19,7 +19,7 @@ It decodes with the standard encoding. Input that is not valid UTF-8 does not fa
 replacement character, and decoding goes on.
 
 <Pinned tone="usual">
-```cs snippet=SiteLenientDecodingCollision title="Decoding.cs" "string a = Encoding.UTF8.GetString(" "string b = Encoding.UTF8.GetString("
+```cs snippet=SiteLenientDecodingCollision title="Decoding.cs" "string a = Encoding.UTF8.GetString(" "string b = Encoding.UTF8.GetString(" wrap
 ```
 </Pinned>
 
@@ -39,7 +39,7 @@ replacement character, and decoding goes on.
 code decides what an invalid input means.
 
 <Pinned tone="fix">
-```cs snippet=SiteStrictDecodingReject title="Names.cs" "SecureEncoding.UTF8.GetString(" "catch (DecoderFallbackException)"
+```cs snippet=SiteStrictDecodingReject title="Names.cs" "SecureEncoding.UTF8.GetString(" "catch (DecoderFallbackException)" wrap
 ```
 </Pinned>
 
@@ -64,7 +64,7 @@ A reader over a stream takes an encoding. Give it `SecureEncoding.UTF8`, and tel
 mark.
 
 <Pinned tone="fix">
-```cs snippet=SiteStrictDecodingStreamReader title="Streams.cs" "detectEncodingFromByteOrderMarks: false"
+```cs snippet=SiteStrictDecodingStreamReader title="Streams.cs" "detectEncodingFromByteOrderMarks: false" wrap
 ```
 </Pinned>
 
@@ -83,7 +83,7 @@ Invalid bytes in the stream throw `DecoderFallbackException` from `ReadToEnd()`,
 and encoding a character above `U+007F` throws `EncoderFallbackException`. The standard `Encoding.ASCII` replaces
 the byte with a question mark and goes on. <Proof source="SecureEncoding.ASCII" />
 
-```cs snippet=SiteStrictAscii title="Ascii.cs"
+```cs snippet=SiteStrictAscii title="Ascii.cs" wrap
 ```
 
 <Proof sample="SiteStrictAscii" />
@@ -95,7 +95,7 @@ the byte with a question mark and goes on. <Proof source="SecureEncoding.ASCII" 
 Sometimes the question is only whether the bytes are valid, and you do not need the text. `Utf8.IsValid` and
 `Ascii.IsValid` answer it without decoding. <Proof external="Utf8IsValidDocs" /> <Proof external="AsciiIsValidDocs" />
 
-```cs snippet=SiteStrictDecodingValidateOnly title="Validate.cs"
+```cs snippet=SiteStrictDecodingValidateOnly title="Validate.cs" wrap
 ```
 
 <Proof sample="SiteStrictDecodingValidateOnly" />

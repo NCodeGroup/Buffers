@@ -18,7 +18,7 @@ comma-separated line, and the pieces are small parts of text you already hold. T
 It calls `Split`, which returns an array of strings, and splits each piece again.
 
 <Pinned tone="usual">
-```cs snippet=SiteSplitTextUsual title="Headers.cs" "header.Split(';')" "parts[0].Split('=')"
+```cs snippet=SiteSplitTextUsual title="Headers.cs" "header.Split(';')" "parts[0].Split('=')" wrap
 ```
 </Pinned>
 
@@ -38,7 +38,7 @@ It calls `Split`, which returns an array of strings, and splits each piece again
 and copy the slices as spans.
 
 <Pinned tone="fix">
-```cs snippet=SiteSplitTextHeader title="Headers.cs" "SplitSegments(';')" "StringComparison.Ordinal"
+```cs snippet=SiteSplitTextHeader title="Headers.cs" "SplitSegments(';')" "StringComparison.Ordinal" wrap
 ```
 </Pinned>
 
@@ -61,7 +61,7 @@ The pieces are the same as `string.Split` gives: the count of segments equals th
 A token of three parts separated by dots is split once, and the signing input is one slice of the original: the header,
 the dot and the payload, with no string joined to make it.
 
-```cs snippet=SiteSplitTextToken title="Tokens.cs"
+```cs snippet=SiteSplitTextToken title="Tokens.cs" wrap
 ```
 
 This splits a token; it does not validate one. The sample asserts that `aaa.bbb.ccc` gives the signing input
@@ -73,7 +73,7 @@ Each split allocates one segment object per piece, and `foreach` allocates an en
 `Next` allocates none. <Proof source="Changelog.SplitAllocations" />
 
 <Pinned tone="fix">
-```cs snippet=SiteSplitTextWalk title="Walk.cs" "!parts.IsEmpty" "s = s.Next"
+```cs snippet=SiteSplitTextWalk title="Walk.cs" "!parts.IsEmpty" "s = s.Next" wrap
 ```
 </Pinned>
 
@@ -91,7 +91,7 @@ Each split allocates one segment object per piece, and `foreach` allocates an en
 When you split a line once, in one synchronous pass, and keep none of the pieces, you do not need segment objects. A
 span's `Split` gives the ranges of the pieces, and the line is sliced by them.
 
-```cs snippet=SiteSplitTextSpanSplit title="Line.cs"
+```cs snippet=SiteSplitTextSpanSplit title="Line.cs" wrap
 ```
 
 The sample counts the non-empty pieces of `a,b,,c` and gets 3. <Proof sample="SiteSplitTextSpanSplit" />
@@ -103,7 +103,7 @@ walk. Use `SplitSegments` when you need the pieces after the call returns, or ne
 Bytes can arrive in blocks that do not line up with your data. `MemorySegment<T>` chains the blocks into one
 `ReadOnlySequence<T>`, and a reader reads across the join.
 
-```cs snippet=SiteSequenceSplitJson title="Json.cs"
+```cs snippet=SiteSequenceSplitJson title="Json.cs" wrap
 ```
 
 The JSON document is in two blocks, split between the name and the value. The sequence is not a single segment, and
@@ -146,7 +146,7 @@ The pieces hold no separator, and together with the separators they cover the or
 
 *Write instead:* hold the secret in a sensitive buffer and split the buffer.
 
-```cs snippet=SiteSplitTextOverSensitiveBuffer title="Credentials.cs"
+```cs snippet=SiteSplitTextOverSensitiveBuffer title="Credentials.cs" wrap
 ```
 
 The pieces are slices of the rented buffer, not copies. The sample asserts that each piece lies inside `buffer`, and
