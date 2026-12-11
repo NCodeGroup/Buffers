@@ -27,8 +27,8 @@ A pipe made without options. The writer copies the secret in, the reader reads i
 
 <PinNotes tone="usual">
 
-1. A pipe whose buffers come from the shared pool, which hands them out as they are: not pinned, and not zeroed when
-   the pipe returns them. <Proof sample="SitePipelinesUsual" /> <LeakCard leak="L3" />
+1. A pipe on its default pool, `MemoryPool<byte>.Shared`, which hands out its buffers as they are: not pinned, and not
+   zeroed when the pipe returns them. <Proof sample="SitePipelinesUsual" /> <LeakCard leak="L3" />
 
 </PinNotes>
 

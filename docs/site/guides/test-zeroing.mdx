@@ -66,7 +66,7 @@ its owner, so the test asserts that, and then asserts that the array holds only 
 
 <Proof sample="SiteTestZeroingWithAPoolOfYourOwn" />
 
-:::caution[Never read a buffer from the shared pool after disposing it]
+:::caution[Never read a buffer from `SecureMemoryPool<T>.Shared` after disposing it]
 Another caller may hold it. `SecureMemoryPool<T>.Shared` serves every caller in the process, so a buffer that your
 test returned to it can be in use by someone else a moment later. Create a pool in the test, as the sample does.
 :::

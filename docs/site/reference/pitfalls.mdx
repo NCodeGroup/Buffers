@@ -242,9 +242,9 @@ sample.
 *You write* `isSensitive: false` for a buffer, a writer, a lease or a copy that holds a secret or anything derived
 from one.
 
-*What happens:* the memory comes from the shared pool: not pinned, not zeroed, and the next caller to rent it can
-read what you left. <Proof test="BufferFactoryTests.ChoosePool_WhenNotSensitive_ReturnsSharedPool" />
-<LeakCard leak="L3" />
+*What happens:* the memory comes from `MemoryPool<T>.Shared`: not
+pinned, not zeroed, and the next caller to rent it can read what you
+left. <Proof test="BufferFactoryTests.ChoosePool_WhenNotSensitive_ReturnsSharedPool" /> <LeakCard leak="L3" />
 
 *Write instead:* `isSensitive: true` everywhere a secret's bytes go.
 
@@ -273,8 +273,8 @@ deserialized `string` property, for a secret.
 
 *You write* `ToArray()`, or any call that returns the secret in new memory.
 
-*What happens:* `Dispose` zeroes the original. The copy keeps the key. <Proof sample="SiteCopiesAreNotCleared" />
-<LeakCard leak="L9" />
+*What happens:* `Dispose` zeroes the original. The copy keeps the
+key. <Proof sample="SiteCopiesAreNotCleared" /> <LeakCard leak="L9" />
 
 *Write instead:* pass the span; do the work where the secret already is.
 
@@ -358,8 +358,8 @@ instead of growing. <Proof claim="R6" />
 *You write* `GetSpanLease(isSensitive: false)` or `ConsumeAsContiguousSpan(isSensitive: false, …)` on a sensitive
 writer.
 
-*What happens:* when the data spans several segments, it is copied into a buffer from the shared pool, which is
-neither pinned nor zeroed. <Proof source="SequenceExtensions.GetSpanLease.Rent" />
+*What happens:* when the data spans several segments, it is copied into a buffer from `MemoryPool<T>.Shared`, which
+is neither pinned nor zeroed. <Proof source="SequenceExtensions.GetSpanLease.Rent" />
 
 *Write instead:* pass the writer's own `isSensitive`. [Ownership](/concepts/ownership/#sensitivity-travels-with-the-data)
 has the rule.
