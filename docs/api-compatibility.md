@@ -33,11 +33,14 @@ depends on. The rules are project-template
 
 The release change runs `./build/Update-PublicApi.ps1 -Release` and sets `version.json` to the release version. After
 the push to nuget.org, `publish.yml` calls `.github/workflows/raise-baseline.yml`, which waits until nuget.org lists the
-release, then opens a draft pull request that sets `PackageValidationBaselineVersion` in
-`src/NCode.Buffers/NCode.Buffers.csproj` to it; mark it ready and merge it
+release, then pushes the branch `baseline-<version>`, which sets `PackageValidationBaselineVersion` in
+`src/NCode.Buffers/NCode.Buffers.csproj` to it, and opens an issue whose link opens that branch's pull request with
+its title and description filled in. Open the pull request from that link: opening it starts CI and NCode Review's
+review, and merging it closes the issue. Each raise also closes the issue of every earlier raise and deletes its
+branch, unless a pull request from that branch is open
 (project-template [ADR-0150](decisions/project-template/0150-a-workflow-raises-the-package-validation-baseline-after-each-release.md)
-and [ADR-0151](decisions/project-template/0151-release-follow-ups-are-jobs-publish-calls.md)). `./build/Update-Baseline.ps1 -Version <version>`
-does the same by hand.
+and [ADR-0151](decisions/project-template/0151-release-follow-ups-are-jobs-publish-calls.md)).
+`./build/Update-Baseline.ps1 -Version <version>` makes the same raise by hand.
 
 An intended break in a new major version is recorded with
 `dotnet pack src/NCode.Buffers -p:ApiCompatGenerateSuppressionFile=true`, which writes
