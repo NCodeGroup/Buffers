@@ -132,7 +132,8 @@ fourth is a surrogate code point, and the fifth is a sequence cut short. The sam
   - *You write* `new UTF8Encoding()` or `Encoding.GetEncoding("utf-8")`.
   - *What happens:* the repository bans both outside test projects, and names `SecureEncoding` instead.
     <Proof source="BannedEncoding" />
-  - *Write instead:* `SecureEncoding.UTF8` or `SecureEncoding.ASCII`.
+  - *Write instead:* `SecureEncoding.UTF8` or `SecureEncoding.ASCII`, and ban the other two in your own build, as
+    [Ban the leaky APIs at build time](/guides/ban-leaky-apis/) shows.
 - **Letting a byte order mark choose the encoding.**
   - *You write* a `StreamReader` that looks for a mark.
   - *What happens:* a stream that starts with `FF FE` is decoded as the encoding the mark names, so the encoding you
