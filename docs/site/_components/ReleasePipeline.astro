@@ -1,5 +1,5 @@
 ---
-// The release process of /evidence/package/: five stages from a pull request to the pull request that raises the
+// The release process of /evidence/package/: five stages from a pull request to the branch and issue that raise the
 // package validation baseline, each with the workflow file that does it. The stages follow the workflows in
 // .github/workflows/: ci.yml, tag-release.yml, publish.yml (which calls release-provenance.yml and raise-baseline.yml).
 // A static drawing: no script, the same in print.
@@ -30,7 +30,7 @@ const stages = [
   {
     title: 'Baseline',
     files: ['raise-baseline.yml'],
-    note: 'Opens the pull request that raises the package validation baseline.',
+    note: 'Pushes the branch that raises the package validation baseline and opens an issue whose link opens its pull request.',
   },
 ];
 ---
