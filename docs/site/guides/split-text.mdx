@@ -160,7 +160,7 @@ that after `Dispose` a kept view of the buffer holds only zeros. <Proof claim="R
 - **Copies made by code you call.** A method that takes a `string` makes one from the slice. A secret passed to it is
   in a string. <LeakCard leak="L5" />
 - **The original.** A secret that was already in a `string` before you split it stays there.
-  [What this protects, and what it does not](/start/limits/)
+  [What it protects, and what it does not](/start/limits/)
 :::
 
 ## Checklist

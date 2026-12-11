@@ -52,7 +52,8 @@ The writer works over memory you already have, such as a `stackalloc` span. It c
 2. `GetFixedBufferWriter()` returns a `FixedSpanBufferWriter<byte>` over that span. <Proof source="FixedSpanBufferWriter.GetSpan" />
 3. The writer is a `ref struct`, so the helper takes it by `ref`. A `TWriter` constrained to `IBufferWriter<byte>` and
    `allows ref struct` takes any buffer writer, including this one. A copy of the writer would have a position of its
-   own: [a fixed span writer passed by value](/reference/pitfalls/#writers-and-sequences) shows what that costs.
+   own: [a fixed span writer passed by value](/reference/pitfalls/#a-fixed-span-writer-passed-by-value) shows what
+   that costs.
 
 </PinNotes>
 
@@ -118,7 +119,7 @@ writer throws `InvalidOperationException`. A buffer of 256 bytes succeeds, and `
 on the first. <Proof sample="SitePitfallWriterByValue" />
 
 *Write instead:* pass it by `ref`.
-[A fixed span writer passed by value](/reference/pitfalls/#writers-and-sequences)
+[A fixed span writer passed by value](/reference/pitfalls/#a-fixed-span-writer-passed-by-value)
 
 ### A partial write left in the buffer
 
@@ -163,6 +164,6 @@ written. <Proof sample="SitePitfallAdvanceBySpanLength" />
 - A buffer that holds a secret is a sensitive rental or is under a lifetime, so that something zeroes all of it.
 
 <Related>
-- **Do** [Build a secret of unknown length](/guides/secret-of-unknown-length/)
+- **Do** [Build a secret of unknown length, and read it as one span](/guides/secret-of-unknown-length/)
 - **Look up** [Ways to get it wrong](/reference/pitfalls/)
 </Related>
