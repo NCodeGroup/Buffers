@@ -1,0 +1,20 @@
+---
+title: Page not found
+template: splash
+hero:
+  tagline: Nothing is published at this address. Search the site with the box at the top of the page, or start from one of the pages below.
+  actions:
+    - text: Go to the start
+      link: /
+      icon: right-arrow
+      variant: primary
+---
+
+import { CardGrid, LinkCard } from '@ncodegroup/docs/components';
+
+<CardGrid>
+  <LinkCard title="Quick start" description="Install the package and hold one secret the way the library means it to be held." href="/start/quick-start/" />
+  <LinkCard title="Which buffer?" description="Answer at most four questions about the data in front of you, and get the buffer to use." href="/start/which-buffer/" />
+  <LinkCard title="Ways to get it wrong" description="The mistakes the library lets you make, what each one does, and what to write instead." href="/reference/pitfalls/" />
+  <LinkCard title="API map" description="Every public type and member, with the page that explains it." href="/reference/api-map/" />
+</CardGrid>
