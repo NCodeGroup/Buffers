@@ -11,11 +11,12 @@ import TableColumns from '@site/components/TableColumns.astro';
 
 ## In short
 
-- **The rule.** Every buffer holding a secret has one [owner](/reference/api-map/#term-owner), an `IDisposable`, and the memory is [zeroed](/reference/api-map/#term-zeroed) in its
-  `Dispose` and nowhere else.
+- **The rule.** Every buffer holding a secret has one [owner](/reference/api-map/#term-owner), an `IDisposable`, and the
+  memory is [zeroed](/reference/api-map/#term-zeroed) in its `Dispose` and nowhere else.
 - **What you do.** Dispose the owner with `using`, in the tightest scope around the work, or hand it to the code
   that disposes it.
-- **The limit.** Nothing zeroes an owner you never dispose, or stops a kept [view](/reference/api-map/#term-view) from being read after `Dispose`.
+- **The limit.** Nothing zeroes an owner you never dispose, or stops a kept [view](/reference/api-map/#term-view) from
+  being read after `Dispose`.
 
 ## The problem
 
@@ -72,9 +73,9 @@ holds one. <Proof source="BufferFactory.Rent.ChecksFirst" /> <Proof source="Adr1
 
 ## Order
 
-When a [lifetime](/reference/api-map/#term-lifetime) wraps memory something else owns, dispose the lifetime first: zero, then give back. `using`
-declarations are disposed in reverse, so declare the owner first and the lifetime second. With a pooled array,
-zero inside the `try` and return it in the `finally`:
+When a [lifetime](/reference/api-map/#term-lifetime) wraps memory something else owns, dispose the lifetime first: zero,
+then give back. `using` declarations are disposed in reverse, so declare the owner first and the lifetime second. With a
+pooled array, zero inside the `try` and return it in the `finally`:
 
 ```cs snippet=SiteOwnershipUsingOrder title="Zero, then give the memory back" wrap
 ```
@@ -102,13 +103,14 @@ zeroes it for both. Pass the span to code that only uses the memory.
 
 `isSensitive` is decided again wherever the data moves into new memory:
 
-- **The writer.** `CreatePooledBufferWriter(isSensitive: true)` rents every segment from `SecureMemoryPool<T>.Shared`, fixed when
-  you create it. <Proof test="BufferFactoryTests.CreatePooledBufferWriter_WhenSensitive_RentsWholePagesFromSecurePool" />
-- **The lease and the consumed span.** Over several segments, `GetSpanLease` and `ConsumeAsContiguousSpan` copy the
-  data into a buffer rented with the `isSensitive` you pass, not the writer's.
-  <Proof source="SequenceExtensions.GetSpanLease.Rent" /> With `false`, the copy comes from `MemoryPool<T>.Shared`, neither
-  [pinned](/reference/api-map/#term-pinned) nor zeroed. <Proof test="BufferFactoryTests.ChoosePool_WhenNotSensitive_ReturnsSharedPool" /> Pass the
-  writer's value.
+- **The writer.** `CreatePooledBufferWriter(isSensitive: true)` rents
+  every segment from `SecureMemoryPool<T>.Shared`, fixed when you create
+  it. <Proof test="BufferFactoryTests.CreatePooledBufferWriter_WhenSensitive_RentsWholePagesFromSecurePool" />
+- **The lease and the consumed span.** Over several segments, `GetSpanLease` and `ConsumeAsContiguousSpan` copy the data
+  into a buffer rented with the `isSensitive` you pass, not the
+  writer's. <Proof source="SequenceExtensions.GetSpanLease.Rent" /> With `false`, the copy comes from
+  `MemoryPool<T>.Shared`, neither [pinned](/reference/api-map/#term-pinned) nor
+  zeroed. <Proof test="BufferFactoryTests.ChoosePool_WhenNotSensitive_ReturnsSharedPool" /> Pass the writer's value.
 - **The copy you make.** `ToArray()` returns ordinary memory. <LeakCard leak="L9" />
 
 `ConsumeAsContiguousSpan` also takes ownership: over several segments it disposes the writer and returns the copy's
