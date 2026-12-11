@@ -19,7 +19,7 @@ it a pool that zeroes them.
 A pipe made without options. The writer copies the secret in, the reader reads it back.
 
 <Pinned tone="usual">
-```cs snippet=SitePipelinesUsual title="Pipelines.cs" "new Pipe()"
+```cs snippet=SitePipelinesUsual title="Pipelines.cs" "new Pipe()" wrap
 ```
 </Pinned>
 
@@ -38,7 +38,7 @@ The same pipe, with a pool of your own. The pipe rents its buffers from it, and 
 returns it.
 
 <Pinned tone="fix">
-```cs snippet=SitePipelinesSecurePool title="Pipelines.cs" "new SecureMemoryPool<byte>()" "new PipeOptions(pool: pool)"
+```cs snippet=SitePipelinesSecurePool title="Pipelines.cs" "new SecureMemoryPool<byte>()" "new PipeOptions(pool: pool)" wrap
 ```
 </Pinned>
 
@@ -61,7 +61,7 @@ Complete both ends, as the sample does, so the pipe returns every buffer it stil
 A `PipeReader` made over a stream rents its buffers the same way, and takes the pool through
 `StreamPipeReaderOptions`.
 
-```cs snippet=SitePipelinesStreamReader title="StreamReader.cs"
+```cs snippet=SitePipelinesStreamReader title="StreamReader.cs" wrap
 ```
 
 <Proof sample="SitePipelinesStreamReader" /> The reader returned each buffer it consumed to the pool, which zeroed
@@ -74,7 +74,7 @@ sequence. `GetSpanLease` on the sequence returns its own span when it has one se
 when it has several.
 
 <Pinned tone="fix">
-```cs snippet=SitePipelinesSequenceLease title="OneSpan.cs" "GetSpanLease(isSensitive: true)"
+```cs snippet=SitePipelinesSequenceLease title="OneSpan.cs" "GetSpanLease(isSensitive: true)" wrap
 ```
 </Pinned>
 
@@ -117,7 +117,7 @@ Dispose the lease before you call `AdvanceTo`, as the sample does, and use the s
 
 Bytes left in the pipe, as code:
 
-```cs snippet=SitePipelinesUnconsumed title="Unconsumed.cs"
+```cs snippet=SitePipelinesUnconsumed title="Unconsumed.cs" wrap
 ```
 
 ## What this does not fix
