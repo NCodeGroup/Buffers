@@ -23,8 +23,8 @@ import Proof from '@site/components/Proof.astro';
 ## Start here
 
 <CardGrid>
-  <LinkCard title="Find your situation" description="Each guide is one situation: the usual code, what it leaves behind, the fix and a checklist." href="/#find-your-situation" />
-  <LinkCard title="What it protects, and what it does not" description="What it protects and what it does not, and the test behind each claim." href="/start/limits/" />
+  <LinkCard title="Which buffer?" description="Answer at most four questions about the data in front of you, and get the buffer to use." href="/start/which-buffer/" />
+  <LinkCard title="What it protects, and what it does not" description="The threat it answers, the six it counters, the nine limits it has, and what to use for the rest." href="/start/limits/" />
   <LinkCard title="Guarantees and their tests" description="Each claim, the tests behind it and what they do not show." href="/evidence/guarantees/" />
   <LinkCard title="How secrets leak in managed code" description="What the garbage collector, array pools and strings do to a secret, in pictures." href="/concepts/how-secrets-leak/" />
 </CardGrid>
@@ -70,7 +70,7 @@ with the tests behind it and what they do not show.
 
 ## Find your situation
 
-Each guide is one situation.
+Each guide is one situation: the usual code, what it leaves behind, the fix and a checklist.
 
 <Situations>
 - **I have a secret, and I need to…**
@@ -83,10 +83,19 @@ Each guide is one situation.
   - [read it from JSON or base64 without making a string](/guides/read-a-secret-without-a-string/)
   - [keep it in a field without printing it](/guides/hold-a-secret/)
   - [keep it across an `await`, or in a field](/guides/secrets-across-await/)
+  - [read it through a pipe or a stream](/guides/pipes-and-streams/)
+- **I handle text or bytes, and I need to…**
+  - [reject malformed UTF-8 and ASCII](/guides/strict-decoding/)
+  - [write into a buffer that must not grow](/guides/fixed-size-buffer/)
+  - [split text without copying substrings](/guides/split-text/)
+- **I review or test code, and I need to…**
+  - [review a change that touches secrets](/guides/review-checklist/)
+  - [test that my code zeroes its secrets](/guides/test-zeroing/)
+  - [know how I can still get it wrong](/reference/pitfalls/)
 - **I look after a codebase, and I need to…**
   - [know what this library will not do](/start/limits/)
   - [know who zeroes what, and when](/concepts/ownership/)
-  - [know how I can still get it wrong](/reference/pitfalls/)
+  - [ban the leaky APIs at build time](/guides/ban-leaky-apis/)
   - [watch the secure pool](/guides/watch-the-secure-pool/)
 </Situations>
 

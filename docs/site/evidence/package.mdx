@@ -63,7 +63,7 @@ Run these checks on a package you downloaded. Each check says what it shows and 
 
 **<span id="nuget-signature"></span>nuget.org signature**
 
-```sh
+```sh wrap
 dotnet nuget verify --all <package>.nupkg
 ```
 
@@ -72,7 +72,7 @@ dotnet nuget verify --all <package>.nupkg
 
 **<span id="build-provenance"></span>Build provenance**
 
-```sh
+```sh wrap
 gh attestation verify <package>.nupkg --repo NCodeGroup/Buffers
 ```
 
@@ -81,7 +81,7 @@ gh attestation verify <package>.nupkg --repo NCodeGroup/Buffers
 
 **<span id="signed-tag"></span>Signed tag**
 
-```sh
+```sh wrap
 gitsign verify-tag --certificate-identity https://github.com/NCodeGroup/Buffers/.github/workflows/tag-release.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com <tag>
 ```
 

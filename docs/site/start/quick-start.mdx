@@ -18,7 +18,7 @@ includes it from there.
 
 ## Install
 
-```sh
+```sh wrap
 dotnet add package NCode.Buffers
 ```
 
@@ -36,7 +36,7 @@ Versions, support and how to verify the package: [The package](/evidence/package
 Derive a 32-byte key into memory on the stack, inside a `using` block that owns its lifetime. Print the key inside
 the block, and again after it.
 
-```cs snippet=SiteWatchAKeyDisappear title="Program.cs"
+```cs snippet=SiteWatchAKeyDisappear title="Program.cs" wrap
 ```
 
 We print the key only to see it. Never log a real one: the string `ToHexString` returns is a copy that nothing can
@@ -105,7 +105,7 @@ them.
 
 `key` and `keyOwner.Memory` are two views of one buffer, and their lengths differ:
 
-```cs snippet=SiteRentLengths title="Two lengths"
+```cs snippet=SiteRentLengths title="Two lengths" wrap
 ```
 
 Work with `key`. Filling, hashing or comparing `keyOwner.Memory` would take in all 4096 bytes. <Proof sample="SiteRentLengths" /> <Proof test="BufferFactoryPropertyTests.Rent_WithSpan_ReturnsABufferOfTheExactRequestedLength" />
@@ -119,7 +119,7 @@ Work with `key`. Filling, hashing or comparing `keyOwner.Memory` would take in a
 A sender signs the payload with a key derived from the same password and salt. `VerifySignature` returns `true` for
 that signature, and `false` once one bit of it changes.
 
-```cs snippet=SiteQuickStartCall title="Calling VerifySignature"
+```cs snippet=SiteQuickStartCall title="Calling VerifySignature" wrap
 ```
 
 <Proof sample="SiteQuickStartCall" /> The password is yours: `VerifySignature` reads it through a

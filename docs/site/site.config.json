@@ -84,7 +84,8 @@
       "items": [
         "reference/pitfalls",
         { "slug": "reference/buffer-behavior", "label": "Buffer behavior" },
-        "reference/api-map"
+        "reference/api-map",
+        { "label": "Terms", "link": "/reference/api-map/#terms" }
       ]
     }
   ],

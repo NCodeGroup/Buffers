@@ -40,7 +40,8 @@ tests](/evidence/guarantees/), with the tests behind it and what they do not sho
 
 ## Out of scope
 
-Each limit says what is true, why, and what addresses it instead. The numbers match the drawing below.
+Each limit says what is true, why, and what addresses it instead. The drawing below marks each limit that has a
+place in memory with its number.
 
 1. **Memory is not locked into RAM.** The library allocates memory and writes zeros to it, and nothing more. The
    operating system can write any page to a page file, to swap or to a hibernation file. Locking pages is an
@@ -75,7 +76,7 @@ Each limit says what is true, why, and what addresses it instead. The numbers ma
 The fifth limit, as a test. The pinned array is zeros after its lifetime ends; the array `ToArray()` made still holds
 the key.
 
-```cs snippet=SiteCopiesAreNotCleared title="A copy outlives Dispose"
+```cs snippet=SiteCopiesAreNotCleared title="A copy outlives Dispose" wrap
 ```
 
 <Proof sample="SiteCopiesAreNotCleared" />

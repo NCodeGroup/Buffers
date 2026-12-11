@@ -62,7 +62,7 @@ The five, at four moments:
 `using var` disposes at the end of the enclosing block, not at the last use: in a long method, the secret lasts
 until the method ends. A `using` statement with its own block ends it with the work:
 
-```cs snippet=SiteOwnershipTightScope title="Scope the owner to the work"
+```cs snippet=SiteOwnershipTightScope title="Scope the owner to the work" wrap
 ```
 
 <Proof sample="SiteOwnershipTightScope" /> The block disposes on every way out, exceptions and early returns
@@ -76,7 +76,7 @@ When a lifetime wraps memory something else owns, dispose the lifetime first: ze
 declarations are disposed in reverse, so declare the owner first and the lifetime second. With a pooled array,
 zero inside the `try` and return it in the `finally`:
 
-```cs snippet=SiteOwnershipUsingOrder title="Zero, then give the memory back"
+```cs snippet=SiteOwnershipUsingOrder title="Zero, then give the memory back" wrap
 ```
 
 The sample's own pool hands the next caller the same array, its first 32 bytes zero.
@@ -87,7 +87,7 @@ The sample's own pool hands the next caller the same array, its first 32 bytes z
 To give a buffer to a caller, return its owner, the `IMemoryOwner<T>` or the `SecureArrayLifetime<T>`, for it to
 dispose. An array or span returned from inside the disposing scope reaches the caller zeroed.
 
-```cs snippet=SiteOwnershipReturnLifetime title="The caller owns what this returns"
+```cs snippet=SiteOwnershipReturnLifetime title="The caller owns what this returns" wrap
 ```
 
 The caller holds the key until its `using` ends. <Proof sample="SiteOwnershipReturnLifetime" />
@@ -119,7 +119,7 @@ owner. <Proof source="SequenceExtensions.ConsumeAsContiguousSpan.Dispose" /> Dis
 *There is no finalizer.* An owner never disposed is collected with its data in it. Here the owner is dropped, two
 collections and the finalizers run, and the buffer still holds the key:
 
-```cs snippet=SiteNoFinalizer title="Dropped without Dispose"
+```cs snippet=SiteNoFinalizer title="Dropped without Dispose" wrap
 ```
 
 <Proof sample="SiteNoFinalizer" />
@@ -127,7 +127,7 @@ collections and the finalizers run, and the buffer still holds the key:
 *There is no guard against use after `Dispose`.* A kept view still points at the memory, and nothing throws. For a
 pooled buffer, it may be another caller's by then:
 
-```cs snippet=SiteOwnershipUseAfterDispose title="A view kept after Dispose"
+```cs snippet=SiteOwnershipUseAfterDispose title="A view kept after Dispose" wrap
 ```
 
 The sample's own pool gives the second `Rent` the same buffer. <Proof sample="SiteOwnershipUseAfterDispose" /> A

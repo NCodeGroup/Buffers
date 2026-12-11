@@ -15,7 +15,7 @@ the bare pools in its own shipping code, and the steps below copy that setup. <P
 
 Add the package to your project.
 
-```shell
+```shell wrap
 dotnet add package Microsoft.CodeAnalysis.BannedApiAnalyzers
 ```
 
@@ -62,7 +62,7 @@ Test projects keep the standard APIs, so that a test can compare the library's o
 
 A banned call reports diagnostic `RS0030`. Make it an error in the same file:
 
-```xml title="Directory.Build.props"
+```xml title="Directory.Build.props" wrap
 <PropertyGroup>
   <WarningsAsErrors>$(WarningsAsErrors);RS0030</WarningsAsErrors>
 </PropertyGroup>

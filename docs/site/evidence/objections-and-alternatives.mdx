@@ -41,14 +41,14 @@ elements that hold references sets them to default with `Span<T>.Clear()`.
 Right. A pinned array and a stack buffer are a few lines each, and both are among the cards below. This is a pinned array
 by hand:
 
-```cs snippet=SiteAlternativePinnedArrayByHand title="PinnedArrayByHand.cs"
+```cs snippet=SiteAlternativePinnedArrayByHand title="PinnedArrayByHand.cs" wrap
 ```
 
 <Proof sample="SiteAlternativePinnedArrayByHand" />
 
 This is a stack buffer by hand:
 
-```cs snippet=SiteAlternativeStackByHand title="StackByHand.cs"
+```cs snippet=SiteAlternativeStackByHand title="StackByHand.cs" wrap
 ```
 
 <Proof sample="SiteAlternativeStackByHand" />
@@ -56,7 +56,7 @@ This is a stack buffer by hand:
 Both do what they say, and both keep the discipline in your code: a `try` and a `finally` at every site that holds a
 key. The library adds three things. A pool, so a buffer that is rented often is not allocated each time. A `using`,
 which zeroes on every way out of a block without a `finally` you write. And the build-time bans, which make the leaky
-alternatives fail to compile in your project: [Ban the leaky APIs](/guides/ban-leaky-apis/). <Proof source="BannedBuffers" />
+alternatives fail to compile in your project: [Ban the leaky APIs at build time](/guides/ban-leaky-apis/). <Proof source="BannedBuffers" />
 
 ## "Why not `SecureString`?"
 

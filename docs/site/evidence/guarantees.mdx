@@ -76,13 +76,13 @@ A test cannot watch the collector decide not to move an array. It can ask which 
 it. An array on the pinned object heap reports the oldest generation from the moment it is allocated, and the tests
 behind [R3](#not-moved) assert that.
 
-```cs snippet=SiteGuaranteesPinnedGeneration title="How a test sees that an array is pinned"
+```cs snippet=SiteGuaranteesPinnedGeneration title="How a test sees that an array is pinned" wrap
 ```
 
 A test of zeroing keeps a view of the memory, disposes the owner, and reads the view. The tests behind
 [R1](#zeroed-on-dispose) do this for a rented buffer and for both lifetimes.
 
-```cs snippet=SiteGuaranteesZeroedThroughAView title="How a test sees that memory was zeroed"
+```cs snippet=SiteGuaranteesZeroedThroughAView title="How a test sees that memory was zeroed" wrap
 ```
 
 Both are tests in the repository, and this page includes them from there. <Proof sample="SiteGuaranteesPinnedGeneration" /> <Proof sample="SiteGuaranteesZeroedThroughAView" />
@@ -102,7 +102,7 @@ Both are tests in the repository, and this page includes them from there. <Proof
 
 With the .NET SDK that the repository's `global.json` names:
 
-```sh
+```sh wrap
 git clone https://github.com/NCodeGroup/Buffers.git
 cd Buffers
 dotnet test
@@ -110,7 +110,7 @@ dotnet test
 
 Then, in PowerShell 7, the coverage gate, which lists every line no test runs:
 
-```powershell
+```powershell wrap
 ./build/Test-Coverage.ps1
 ```
 

@@ -1,10 +1,13 @@
 ---
-// The end of a page: at most four links, one per kind of page. Write a Markdown list inside it, each
-// item starting with the kind in bold, so the links stay in the page where the link check reads them:
+// The end of a page: at most four links, one per kind of page, in the order Learn, Do, Understand, Look up, each
+// naming its page by the page's title. Write a Markdown list inside it, each item starting with the kind in bold, so
+// the links stay in the page where the link check reads them:
 //   <Related>
 //   - **Learn** [Quick start](/start/quick-start/)
 //   - **Look up** [Ways to get it wrong](/reference/pitfalls/)
 //   </Related>
+// The cards stand in one row where the column has room for them, two by two where it has room for two, and one
+// under another below that, so four cards never leave one alone on a row.
 ---
 
 <nav class="related" aria-label="Where to go next">
@@ -12,10 +15,10 @@
 </nav>
 
 <style>
-  .related { margin-top: var(--nc-space-8); }
+  .related { margin-top: var(--nc-space-8); container-type: inline-size; }
   .related :global(ul) {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    grid-template-columns: 1fr;
     gap: var(--nc-space-4);
     margin: 0;
     padding: 0;
@@ -48,4 +51,11 @@
   .related :global(li a::after) { content: ' \2192'; color: var(--nc-color-text-muted); }
   .related :global(li a:hover) { color: var(--nc-color-primary-text); }
   .related :global(li > p) { display: contents; }
+  /* Off the brand's scale: 24rem holds two cards side by side, and 40rem four, each wide enough for a title. */
+  @container (min-width: 24rem) {
+    .related :global(ul) { grid-template-columns: repeat(2, 1fr); }
+  }
+  @container (min-width: 40rem) {
+    .related :global(ul) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  }
 </style>
