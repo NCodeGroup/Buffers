@@ -2,7 +2,8 @@
 <#
 .SYNOPSIS
     Checks that site pages hold the text they held at a base commit, once the parts a change of presentation may alter
-    are removed, so a change of layout or markup drops, adds and moves no word.
+    are removed, so a change of layout or markup drops, adds and moves no word. A one-off tool a plan's steps run to
+    prove a change of presentation: build/gate.ps1 does not run it, and no test covers it, on purpose.
 .DESCRIPTION
     Reads each page at -Base, with git show, and in the working tree, removes every match of each -Ignore pattern from
     every line of both, and compares what is left line by line, case-sensitively. Prints nothing and exits 0 when every
