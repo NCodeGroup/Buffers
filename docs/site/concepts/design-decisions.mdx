@@ -22,7 +22,7 @@ code.
 `Encoding.UTF8`, whose fallback silently replaces invalid bytes, or `MemoryPool<T>.Shared`, which offers no sensitivity
 choice, undermines both.
 
-*What lost.* Relying on review instead of bans, rejected because review misses a lenient encoding. Bans in tests too,
+*Not taken.* Relying on review instead of bans, rejected because review misses a lenient encoding. Bans in tests too,
 rejected because tests use the standard encodings and pools as oracles.
 
 *What it costs you.* A library file that needs a buffer or an encoding uses the wrappers, `BufferFactory` and
@@ -41,7 +41,7 @@ time. A reference in a buffer points at an object outside it: zeroing the buffer
 object, where a secret would be, as it is. Pinned allocation is not a reason: on the targeted runtime it accepts any
 `T`.
 
-*What lost.* Keeping `struct` and documenting the exception. Keeping `struct` and checking
+*Not taken.* Keeping `struct` and documenting the exception. Keeping `struct` and checking
 `RuntimeHelpers.IsReferenceOrContainsReferences<T>()` for a clearer exception. `unmanaged` on every generic API of
 `BufferFactory` and `BufferExtensions`, which breaks callers of APIs that never pin or zero.
 
@@ -57,7 +57,7 @@ directly.
 
 *Why.* A sample typed into a page drifts from the API it shows, and nothing notices.
 
-*What lost.* Hand-copied samples. A test that compares README code blocks with source. MarkdownSnippets copying the
+*Not taken.* Hand-copied samples. A test that compares README code blocks with source. MarkdownSnippets copying the
 samples into the pages, because MDX rejects its markers. A folder of samples in the library's own test project, because
 a separate project gets the check from the compiler: a sample that uses an internal member fails to build.
 
@@ -75,7 +75,7 @@ target framework.
 *Why.* A target framework that Microsoft no longer supports gets no security fixes, and its dependencies stop testing
 for it.
 
-*What lost.* Keeping an older target and pinning a `System.IO.Hashing` version that supports it. Keeping it on an
+*Not taken.* Keeping an older target and pinning a `System.IO.Hashing` version that supports it. Keeping it on an
 older `Nerdbank.Streams`.
 
 *What it costs you.* Applications on a runtime the package no longer targets stay on NCode.Buffers 4.x. Dropping the
