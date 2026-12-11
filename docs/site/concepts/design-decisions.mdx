@@ -94,9 +94,9 @@ reason, what it costs you and its record.
 
 *Reason.* No reason is recorded.
 
-*What it costs you.* Every [owner](/reference/api-map/#term-owner) is disposed, with `using`. An owner dropped without
-`Dispose` keeps its contents. A [pooled](/reference/api-map/#term-pooled) buffer that is never disposed never returns to
-the pool.
+*What it costs you.* Every [owner](/reference/api-map/#term-owner) is disposed, with
+`using`. An owner dropped without `Dispose` keeps its contents. A
+[pooled](/reference/api-map/#term-pooled) buffer that is never disposed never returns to the pool.
 
 <Proof source="Adr1011" /> <Proof sample="SiteNoFinalizer" />
 
@@ -207,10 +207,10 @@ exact length written.
 until the garbage collector reuses its memory. Writing the rent, fill and cleanup by hand repeats the cleanup in every
 caller.
 
-*What it costs you.* You dispose one owner per call, and a [sensitive](/reference/api-map/#term-sensitive) result is
-zeroed then. A helper that fails after it rents, on invalid Base64 or hex, disposes the owner before the exception
-reaches you. A caller that needs a `byte[]` still uses the BCL, because these helpers are for results held in a pooled
-buffer.
+*What it costs you.* You dispose one owner per call, and a
+[sensitive](/reference/api-map/#term-sensitive) result is zeroed then. A helper that fails after
+it rents, on invalid Base64 or hex, disposes the owner before the exception reaches you. A caller
+that needs a `byte[]` still uses the BCL, because these helpers are for results held in a pooled buffer.
 
 <Proof source="Adr1027" />
 
