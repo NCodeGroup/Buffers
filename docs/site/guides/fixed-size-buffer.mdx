@@ -20,7 +20,7 @@ It writes into an `ArrayBufferWriter<byte>` with an initial size. The size is wh
 stops.
 
 <Pinned tone="usual">
-```cs snippet=SiteFixedBufferUsual title="Frames.cs" "new ArrayBufferWriter<byte>(256)" "writer.Write(frame)"
+```cs snippet=SiteFixedBufferUsual title="Frames.cs" "new ArrayBufferWriter<byte>(256)" "writer.Write(frame)" wrap
 ```
 </Pinned>
 
@@ -40,7 +40,7 @@ stops.
 The writer works over memory you already have, such as a `stackalloc` span. It cannot grow, so it never copies.
 
 <Pinned tone="fix">
-```cs snippet=SiteFixedBufferFrame title="Frames.cs" "stackalloc" "GetFixedBufferWriter()" "ref TWriter"
+```cs snippet=SiteFixedBufferFrame title="Frames.cs" "stackalloc" "GetFixedBufferWriter()" "ref TWriter" wrap
 ```
 </Pinned>
 
@@ -63,7 +63,7 @@ The sample writes `hello` and asserts the nine bytes: the length 5 as four bytes
 When the frame holds a secret, give the writer a sensitive rental instead of the stack. The rental is zeroed when its
 owner is disposed.
 
-```cs snippet=SiteFixedBufferOverSensitiveRental title="Frames.cs"
+```cs snippet=SiteFixedBufferOverSensitiveRental title="Frames.cs" wrap
 ```
 
 The writer is a view of `buffer`. Disposing `owner` overwrites all 64 bytes of the rental with zeros, the 32 that were
@@ -98,7 +98,7 @@ The figure draws these rules on a 64-byte buffer. **A drawing, not a trace:** no
 
 *You write* a `FixedMemoryBufferWriter<byte>` over 128 bytes and give it to a `Utf8JsonWriter` that writes 12 bytes.
 
-```cs snippet=SiteFixedBufferTooSmallForJson title="Tokens.cs"
+```cs snippet=SiteFixedBufferTooSmallForJson title="Tokens.cs" wrap
 ```
 
 *What happens:* the JSON writer asks for 256 bytes of free space before it writes the first byte, so the 128-byte
@@ -111,7 +111,7 @@ writer throws `InvalidOperationException`. A buffer of 256 bytes succeeds, and `
 
 *You write* a helper that takes a `FixedSpanBufferWriter<T>` as an ordinary parameter.
 
-```cs snippet=SitePitfallWriterByValue title="Header.cs"
+```cs snippet=SitePitfallWriterByValue title="Header.cs" wrap
 ```
 
 *What happens:* the helper advances its own copy. The caller's `WrittenCount` stays at 0, so the second header lands
@@ -124,7 +124,7 @@ on the first. <Proof sample="SitePitfallWriterByValue" />
 
 *You write* a frame in several steps, and one of them throws.
 
-```cs snippet=SiteFixedBufferPartialWrite title="Partial.cs"
+```cs snippet=SiteFixedBufferPartialWrite title="Partial.cs" wrap
 ```
 
 *What happens:* the 4 bytes already written stay in the buffer.
@@ -135,7 +135,7 @@ on the first. <Proof sample="SitePitfallWriterByValue" />
 
 *You write* `writer.Advance(span.Length)` after `GetSpan(n)`.
 
-```cs snippet=SitePitfallAdvanceBySpanLength title="Advance.cs"
+```cs snippet=SitePitfallAdvanceBySpanLength title="Advance.cs" wrap
 ```
 
 *What happens:* `GetSpan(4)` returned all 64 free bytes, so the writer commits 64 bytes, 60 of which were never
