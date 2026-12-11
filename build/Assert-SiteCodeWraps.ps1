@@ -8,9 +8,10 @@
     line of about 80 characters already does, so every block wraps instead, whatever the length of its lines. The
     site's toolchain passes wrap on to the code block (NCodeGroup/docs CONTRACT.md section 4).
 
-    A block opens with a line of three backticks and a language, after any indentation; wrap is a word of its own in the
-    rest of that line, outside a quoted value such as title="…". A line inside a block fenced with four or more
-    backticks, which shows the syntax as text, opens no block.
+    A block opens with a fence, a line of three or more backticks or tildes after any indentation, and closes with a
+    line of only the same character, at least as long; a line inside a block opens none, so a block can show another
+    block's syntax as text. A block whose info string, the rest of its opening fence, starts with a language carries
+    wrap there, as a word of its own outside a quoted value such as title="…".
 
     Reads every .mdx file under docs/site. Prints nothing when every block wraps; otherwise prints 'Site code: FAILED.'
     and one line per block that does not, and exits 1. Finding no page is a problem too, so a broken listing fails
@@ -29,18 +30,19 @@ try {
     if (-not $pages.Count) { $problems.Add('No page under docs/site.') }
     foreach ($page in $pages) {
         $name = [IO.Path]::GetRelativePath((Get-Location).Path, $page.FullName).Replace('\', '/')
-        $outer = 0
+        # The fence of the block the line is in, such as ``` or ~~~~, or '' outside a block.
+        $open = ''
         $number = 0
         foreach ($line in Get-Content -LiteralPath $page.FullName) {
             $number++
-            if ($outer) {
-                if ($line -cmatch "^\s*``{$outer,}\s*$") { $outer = 0 }
+            if ($open) {
+                if ($line -cmatch '^\s*(`{3,}|~{3,})\s*$' -and $Matches[1][0] -ceq $open[0] -and $Matches[1].Length -ge $open.Length) { $open = '' }
                 continue
             }
-            if ($line -cmatch '^\s*(`{4,})') { $outer = $Matches[1].Length; continue }
-            if ($line -cnotmatch '^\s*```\s*[A-Za-z]') { continue }
-            $info = $line -creplace '"[^"]*"', '' -creplace "'[^']*'", ''
-            if ($info -cnotmatch '\swrap(\s|$)') { $problems.Add("${name}:${number}: the code block does not wrap; add wrap to its info string") }
+            if ($line -cnotmatch '^\s*(`{3,}|~{3,})(.*)$') { continue }
+            $open = $Matches[1]
+            $info = $Matches[2] -creplace '"[^"]*"', '' -creplace "'[^']*'", ''
+            if ($info -cmatch '^\s*[A-Za-z]' -and $info -cnotmatch '\swrap(\s|$)') { $problems.Add("${name}:${number}: the code block does not wrap; add wrap to its info string") }
         }
     }
     if ($problems.Count) { 'Site code: FAILED.'; $problems; exit 1 }
