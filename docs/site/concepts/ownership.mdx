@@ -116,7 +116,7 @@ owner. <Proof source="SequenceExtensions.ConsumeAsContiguousSpan.Dispose" /> Dis
 
 ## What it does not do
 
-**There is no finalizer.** An owner never disposed is collected with its data in it. Here the owner is dropped, two
+*There is no finalizer.* An owner never disposed is collected with its data in it. Here the owner is dropped, two
 collections and the finalizers run, and the buffer still holds the key:
 
 ```cs snippet=SiteNoFinalizer title="Dropped without Dispose"
@@ -124,7 +124,7 @@ collections and the finalizers run, and the buffer still holds the key:
 
 <Proof sample="SiteNoFinalizer" />
 
-**There is no guard against use after `Dispose`.** A kept view still points at the memory, and nothing throws. For a
+*There is no guard against use after `Dispose`.* A kept view still points at the memory, and nothing throws. For a
 pooled buffer, it may be another caller's by then:
 
 ```cs snippet=SiteOwnershipUseAfterDispose title="A view kept after Dispose"

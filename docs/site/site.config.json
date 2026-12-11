@@ -29,17 +29,17 @@
           "label": "Secrets",
           "collapsed": true,
           "items": [
-            "guides/derive-a-key-from-a-password",
+            { "slug": "guides/derive-a-key-from-a-password", "label": "Derive a key" },
             { "slug": "guides/verify-a-mac", "label": "Verify a MAC" },
             { "slug": "guides/byte-array-apis", "label": "Work with byte[] APIs" },
-            { "slug": "guides/encode-a-secret", "label": "Encode and decode a secret" },
+            { "slug": "guides/encode-a-secret", "label": "Encode a secret" },
             { "slug": "guides/secret-of-unknown-length", "label": "Build a secret of any length" },
             { "slug": "guides/grow-a-contiguous-secret", "label": "Grow a secret in one piece" },
             { "slug": "guides/read-a-secret-without-a-string", "label": "Read a secret into a buffer" },
             { "slug": "guides/hold-a-secret", "label": "Hold a secret in Secret<T>" },
             { "slug": "guides/secrets-across-await", "label": "Keep a secret across await" },
-            { "slug": "guides/pipes-and-streams", "label": "Clean up pipes and streams" },
-            { "slug": "guides/test-zeroing", "label": "Test that secrets are zeroed" },
+            { "slug": "guides/pipes-and-streams", "label": "Clean pipes and streams" },
+            { "slug": "guides/test-zeroing", "label": "Test the zeroing" },
             { "slug": "guides/review-checklist", "label": "Review a change" }
           ]
         },
@@ -65,7 +65,7 @@
     {
       "label": "Concepts",
       "items": [
-        "concepts/how-secrets-leak",
+        { "slug": "concepts/how-secrets-leak", "label": "How secrets leak" },
         { "slug": "concepts/ownership", "label": "Ownership" },
         { "slug": "concepts/how-the-buffers-work", "label": "How the buffers work" },
         "concepts/design-decisions"
@@ -79,7 +79,14 @@
         { "slug": "evidence/package", "label": "The package" }
       ]
     },
-    { "label": "Reference", "items": ["reference/pitfalls", "reference/buffer-behavior", "reference/api-map"] }
+    {
+      "label": "Reference",
+      "items": [
+        "reference/pitfalls",
+        { "slug": "reference/buffer-behavior", "label": "Buffer behavior" },
+        "reference/api-map"
+      ]
+    }
   ],
   "social": [
     { "label": "GitHub", "href": "https://github.com/NCodeGroup/Buffers" },
