@@ -4,10 +4,11 @@
     Tests build/Assert-ApiMap.ps1 against fixture folders, offline.
 .DESCRIPTION
     Covers a map that lists every shipped line once, whatever the file's comment and empty lines; a shipped line no
-    entry lists; a line an entry lists that is not shipped; a line two entries list; and no map file. Each fixture is a
-    folder under the temp path, not a repository, that holds PublicAPI.Shipped.txt and the map. Each case checks the
-    exit code and every line the check prints. Exits 1 on the first failed check. build/gate.ps1 runs it before the
-    check.
+    entry lists; a line an entry lists that is not shipped; a line two entries list; a group the page draws; a group it
+    does not draw; a group it draws only inside an MDX comment, a fenced code block or inline code; a group it draws
+    after a commented-out draw; a group and no page; and no map file. Each fixture is a folder under the temp path, not
+    a repository, that holds PublicAPI.Shipped.txt, the map and the page. Each case checks the exit code and every line
+    the check prints. Exits 1 on the first failed check. build/gate.ps1 runs it before the check.
 #>
 $ErrorActionPreference = 'Stop'
 $script = Join-Path $PSScriptRoot 'Assert-ApiMap.ps1'
@@ -76,6 +77,17 @@ Invoke-Case 'a group the page draws' -Entries (Entry 'buffer-factory' @($type)),
 Invoke-Case 'a group the page does not draw' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
     -Groups 'secure-memory', 'metrics' -Page '<ApiMap group="secure-memory" />' `
     -Problems "API map: group 'metrics' is not drawn on $pagePath"
+Invoke-Case 'a draw only inside an MDX comment' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
+    -Groups 'secure-memory' -Page "{/*`n<ApiMap group=`"secure-memory`" />`n*/}`n" `
+    -Problems "API map: group 'secure-memory' is not drawn on $pagePath"
+Invoke-Case 'a draw only inside a fenced code block' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
+    -Groups 'secure-memory' -Page ('```mdx' + "`n<ApiMap group=`"secure-memory`" />`n" + '```' + "`n") `
+    -Problems "API map: group 'secure-memory' is not drawn on $pagePath"
+Invoke-Case 'a draw only inside inline code' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
+    -Groups 'secure-memory' -Page 'Write `<ApiMap group="secure-memory" />` to draw a group.' `
+    -Problems "API map: group 'secure-memory' is not drawn on $pagePath"
+Invoke-Case 'a draw after a commented-out one' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
+    -Groups 'secure-memory' -Page "{/* <ApiMap group=`"secure-memory`" /> */}`n`n<ApiMap group=`"secure-memory`" />`n"
 Invoke-Case 'a group and no page' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
     -Groups 'secure-memory' -Problems "API map: group 'secure-memory' is not drawn on $pagePath"
 Invoke-Case 'no map file' -Entries $null -Problems "API map: $mapPath does not exist"
