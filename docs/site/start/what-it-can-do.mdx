@@ -1,0 +1,93 @@
+---
+title: What it can do
+description: Everything the package does, by task, with the call to use for each and the guide that shows it.
+---
+
+import Proof from '@site/components/Proof.astro';
+import Related from '@site/components/Related.astro';
+
+Find what you need to do, then follow the guide beside it. Each row names the call that does it. [Which
+buffer?](/start/which-buffer/) picks one buffer for the data in front of you, and the [API map](/reference/api-map/)
+lists every public member.
+
+## Hold a secret in memory
+
+A buffer rented with `isSensitive: true` is zeroed when you dispose its owner. <Proof claim="R1" />
+
+| You need to | Use |
+| --- | --- |
+| Hold a key, a password or a token in synchronous code | `BufferFactory.Rent` with `out Span<byte>`. [Derive a key from a password](/guides/derive-a-key-from-a-password/) |
+| Hold a secret across an `await`, or in a field | `BufferFactory.Rent` with `out Memory<byte>`. [Keep a secret across an await, or in a field](/guides/secrets-across-await/) |
+| Keep a secret in a field and never print it | `Secret.Create`. [Keep a secret in a field without printing it](/guides/hold-a-secret/) |
+| Pass a secret to an API that takes or returns `byte[]` | `BufferFactory.CreatePinnedArray`. [Work with an API that takes or returns byte[]](/guides/byte-array-apis/) |
+| Zero memory you already have, such as `stackalloc` | `GetSecureLifetime()`. [Which buffer?](/start/which-buffer/#a-lifetime-for-memory-you-have) |
+| Give an API that takes a `MemoryPool<T>` a pool that zeroes | `SecureMemoryPool<T>`. [Give pipes and stream readers a pool that cleans up](/guides/pipes-and-streams/) |
+
+## Build a secret whose length you do not know
+
+With `isSensitive: true`, each of these zeroes its buffers when you dispose it.
+
+| You need to | Use |
+| --- | --- |
+| Read it back in pieces | `BufferFactory.CreatePooledBufferWriter(isSensitive: true)`. [Build a secret of unknown length, and read it as one span](/guides/secret-of-unknown-length/) |
+| Read it back as one span | `BufferFactory.CreateContiguousBufferWriter(isSensitive: true)`. [Build a secret that grows, in one piece](/guides/grow-a-contiguous-secret/) |
+| Give it to an API that reads or writes a `Stream` | `BufferFactory.CreatePooledStream(isSensitive: true)`. [Build a secret that grows, in one piece](/guides/grow-a-contiguous-secret/#through-a-stream) |
+| Build secret text from parts | `new PooledTextBuilder(isSensitive: true)`. [Build a secret that grows, in one piece](/guides/grow-a-contiguous-secret/#text) |
+| Read a `Sequence<T>` as one span, copying only when it must | `GetSpanLease` or `ConsumeAsContiguousSpan`. [Build a secret of unknown length, and read it as one span](/guides/secret-of-unknown-length/#read-it-as-one-span) |
+
+## Turn a secret between text and bytes
+
+With `isSensitive: true`, the `Rent` calls put each result in a buffer that is zeroed when you dispose it. The
+calls that write into memory you pass leave zeroing it to you.
+
+| You need to | Use |
+| --- | --- |
+| Decode Base64, Base64url or hex | `BinaryTextEncoding.RentDecoded`. [Turn a secret between text, Base64, hex and bytes](/guides/encode-a-secret/) |
+| Decode the Base64url that JOSE requires | `BinaryTextFormat.Base64UrlStrict`. [Strict Base64url for JOSE](/guides/encode-a-secret/#strict-base64url-for-jose) |
+| Encode bytes as text | `BinaryTextEncoding.RentEncoded`. [A random key, and its text](/guides/encode-a-secret/#a-random-key-and-its-text) |
+| Make random bytes | `BufferFactory.RentRandom`. [A random key, and its text](/guides/encode-a-secret/#a-random-key-and-its-text) |
+| Get a password's bytes | `SecureEncoding.UTF8.RentBytes`. [A password as bytes](/guides/encode-a-secret/#a-password-as-bytes) |
+| Check text without decoding it | `BinaryTextEncoding.IsValid`. [Checked, sized, and into your own span](/guides/encode-a-secret/#checked-sized-and-into-your-own-span) |
+| Write the result into your own buffer writer | `BinaryTextEncoding.WriteDecoded` and `WriteEncoded`. [Into a buffer writer](/guides/encode-a-secret/#into-a-buffer-writer) |
+| Reject malformed UTF-8 and ASCII | `SecureEncoding.UTF8` and `SecureEncoding.ASCII`. [Reject malformed UTF-8 and ASCII](/guides/strict-decoding/) |
+| Read a secret out of JSON or Base64 with no `string` | [Read a secret without leaving a string behind](/guides/read-a-secret-without-a-string/) |
+
+## Compare and zero
+
+| You need to | Use |
+| --- | --- |
+| Compare two spans of the same length in time that does not depend on their contents | `FixedTimeEquals`, on spans of any unmanaged type. <Proof claim="R4" /> [Verify a MAC without leaking timing](/guides/verify-a-mac/) |
+| Compare a held secret | `Secret<T>.FixedTimeEquals`. [Keep a secret in a field without printing it](/guides/hold-a-secret/#comparing) |
+| Zero a span yourself | `ZeroMemory`, on spans of any unmanaged type. [How the buffers work](/concepts/how-the-buffers-work/) |
+
+## Publish trimmed or native AOT
+
+| You need to | Use |
+| --- | --- |
+| Publish with `PublishTrimmed` or `PublishAot` | Nothing to configure. The package uses no reflection and generates no code at run time, so it adds no trim or AOT warning. [Quick start](/start/quick-start/) |
+| Know how that is checked | The assembly is marked trimmable and AOT compatible, so the analyzers check every build, and CI publishes a smoke application with `PublishAot` and runs the native binary. [The package](/evidence/package/) |
+
+## Write and split data that is not secret
+
+Nothing here is pinned or zeroed. Never put a secret in one of these.
+
+| You need to | Use |
+| --- | --- |
+| Write into a buffer that must not grow | `GetFixedBufferWriter()`. [Serialize into a buffer that must not grow](/guides/fixed-size-buffer/) |
+| Write into a buffer that grows | `BufferFactory.CreateArrayBufferWriter`. [Which buffer?](/start/which-buffer/#a-growable-writer) |
+| Split delimited text without a `string` for each piece | `SplitSegments`. [Split delimited text without copying substrings](/guides/split-text/) |
+
+## Watch, test and enforce
+
+| You need to | Use |
+| --- | --- |
+| See how the secure pool is used | `BufferMetrics.MeterName`. [Watch the secure pool with metrics](/guides/watch-the-secure-pool/) |
+| Prove that your code zeroes its secrets | A buffer the test can read afterwards. [Test that your code zeroes its secrets](/guides/test-zeroing/) |
+| Stop the leaky APIs from entering the build | A banned-symbols list. [Ban the leaky APIs at build time](/guides/ban-leaky-apis/) |
+| Review a change that touches secrets | A checklist. [Review a change that touches secrets](/guides/review-checklist/) |
+
+<Related>
+- **Learn** [Quick start](/start/quick-start/)
+- **Do** [Which buffer?](/start/which-buffer/)
+- **Look up** [API map](/reference/api-map/)
+</Related>

@@ -26,8 +26,16 @@ import Proof from '@site/components/Proof.astro';
   <LinkCard title="Which buffer?" description="Answer at most four questions about the data in front of you, and get the buffer to use." href="/start/which-buffer/" />
   <LinkCard title="What it protects, and what it does not" description="The threat it answers, the six it counters, the nine limits it has, and what to use for the rest." href="/start/limits/" />
   <LinkCard title="Guarantees and their tests" description="Each claim, the tests behind it and what they do not show." href="/evidence/guarantees/" />
-  <LinkCard title="How secrets leak in managed code" description="What the garbage collector, array pools and strings do to a secret, in pictures." href="/concepts/how-secrets-leak/" />
+  <LinkCard title="What it can do" description="Every capability by task: the call to use, and the guide that shows it." href="/start/what-it-can-do/" />
 </CardGrid>
+
+## At a glance
+
+Derive a key on the stack, print it inside a `using` block and again after the block, and the second line is all
+zeros. The [quick start](/start/quick-start/#watch-a-key-disappear) shows the output.
+
+```cs snippet=SiteWatchAKeyDisappear title="Program.cs" wrap
+```
 
 ## What it does, and what it does not
 
@@ -99,7 +107,8 @@ Each guide is one situation: the usual code, what it leaves behind, the fix and 
   - [watch the secure pool](/guides/watch-the-secure-pool/)
 </Situations>
 
-Not sure which type you need? [Which buffer?](/start/which-buffer/) asks at most four questions.
+Not sure which type you need? [Which buffer?](/start/which-buffer/) asks at most four questions. To see why a copy of
+a secret is left behind at all, read [How secrets leak in managed code](/concepts/how-secrets-leak/).
 
 ## In the package
 
@@ -114,7 +123,7 @@ Not sure which type you need? [Which buffer?](/start/which-buffer/) asks at most
 - The target frameworks are the ones the package's project file declares. The badge above shows them,
   [nuget.org](https://www.nuget.org/packages/NCode.Buffers#supportedframeworks-body-tab) lists them, and the
   [changelog](https://github.com/NCodeGroup/Buffers/blob/main/CHANGELOG.md) records when one is added or dropped.
-- Also in the package:
+- Also in the package, each with its calls on [What it can do](/start/what-it-can-do/):
   - [Fixed-size buffer writers](/start/which-buffer/#a-fixed-span-writer) that throw instead of writing past the
     end. <Proof claim="R6" />
   - [Helpers that read a multi-segment buffer as one span](/guides/secret-of-unknown-length/), and copy only
