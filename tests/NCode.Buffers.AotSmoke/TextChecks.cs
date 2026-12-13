@@ -28,24 +28,20 @@ internal static class TextChecks
         foreach (var format in Enum.GetValues<BinaryTextFormat>())
         {
             var text = BinaryTextEncoding.EncodeToString(bytes, format);
+            var decoded = BinaryTextEncoding.DecodeToArray(text, format);
+            var roundTrips = decoded.AsSpan().SequenceEqual(bytes);
 
-            Check.Expect(
-                BinaryTextEncoding.DecodeToArray(text, format).AsSpan().SequenceEqual(bytes),
-                $"{format} does not round-trip"
-            );
+            Check.Expect(roundTrips, $"{format} does not round-trip");
         }
     }
 
     private static void StrictFormatRejectsPadding()
     {
-        Check.Expect(
-            BinaryTextEncoding.IsValid("AQID", BinaryTextFormat.Base64UrlStrict),
-            "canonical text is invalid"
-        );
-        Check.Expect(
-            !BinaryTextEncoding.IsValid("AQI=", BinaryTextFormat.Base64UrlStrict),
-            "padded text is valid"
-        );
+        var acceptsCanonical = BinaryTextEncoding.IsValid("AQID", BinaryTextFormat.Base64UrlStrict);
+        var acceptsPadded = BinaryTextEncoding.IsValid("AQI=", BinaryTextFormat.Base64UrlStrict);
+
+        Check.Expect(acceptsCanonical, "canonical text is invalid");
+        Check.Expect(!acceptsPadded, "padded text is valid");
     }
 
     private static void SecureEncodingsAreStrict()
@@ -56,10 +52,9 @@ internal static class TextChecks
             out Span<byte> bytes
         );
 
-        Check.Expect(
-            SecureEncoding.UTF8.GetString(bytes) == "héllo",
-            "the rented bytes do not decode to the text"
-        );
+        var decoded = SecureEncoding.UTF8.GetString(bytes);
+
+        Check.Expect(decoded == "héllo", "the rented bytes do not decode to the text");
         Check.Throws<DecoderFallbackException>(
             () => SecureEncoding.UTF8.GetString([0xC3]),
             "invalid UTF-8 decoded"
