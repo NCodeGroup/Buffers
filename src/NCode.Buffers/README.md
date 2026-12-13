@@ -18,6 +18,8 @@ dotnet add package NCode.Buffers
 
 The target frameworks are the ones the package's `.csproj` declares; they are listed on [nuget.org's Frameworks tab](https://www.nuget.org/packages/NCode.Buffers#supportedframeworks-body-tab) and shown by the badge above. [CHANGELOG.md](https://github.com/NCodeGroup/Buffers/blob/main/CHANGELOG.md) records when a framework is added or dropped and which release line to stay on. The package depends on Nerdbank.Streams, whose `Sequence<T>` the pooled buffer writers return.
 
+The package is trim and native AOT compatible: its assembly is marked trimmable and AOT compatible, the trim and AOT analyzers run on every build, and CI publishes [a smoke application](https://github.com/NCodeGroup/Buffers/blob/main/tests/NCode.Buffers.AotSmoke/Smoke.cs) with `PublishAot` and runs the native binary ([ADR-1037](https://github.com/NCodeGroup/Buffers/blob/main/docs/decisions/1037-the-package-is-trim-and-native-aot-compatible-checked-by-a-published-smoke-application.md)).
+
 ## Example
 
 This example derives a key from a password, verifies an HMAC-SHA256 signature with it, and zeroes the derived key and the expected MAC when the method returns.
