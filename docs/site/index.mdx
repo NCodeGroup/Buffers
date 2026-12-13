@@ -109,6 +109,8 @@ Not sure which type you need? [Which buffer?](/start/which-buffer/) asks at most
   <Proof source="Architecture.Scope" />
 - It depends on Nerdbank.Streams, whose `Sequence<T>` the pooled buffer writers return.
   <Proof source="PackageDependencies" />
+- Trim and native AOT compatible: an application that publishes with `PublishTrimmed` or `PublishAot` gets no trim
+  or AOT warning from it, as the [quick start](/start/quick-start/#trimming-and-native-aot) says.
 - The target frameworks are the ones the package's project file declares. The badge above shows them,
   [nuget.org](https://www.nuget.org/packages/NCode.Buffers#supportedframeworks-body-tab) lists them, and the
   [changelog](https://github.com/NCodeGroup/Buffers/blob/main/CHANGELOG.md) records when one is added or dropped.

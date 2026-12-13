@@ -31,6 +31,16 @@ It brings one dependency, Nerdbank.Streams, whose `Sequence<T>` the pooled buffe
 
 Versions, support and how to verify the package: [The package](/evidence/package/).
 
+## Trimming and native AOT
+
+The package is trim and native AOT compatible. It uses no reflection and generates no code at run time, so an
+application that publishes with `PublishTrimmed` or `PublishAot` gets no trim or AOT warning from it. Its assembly is
+marked trimmable and AOT compatible, so the trim and AOT analyzers check every build, and CI publishes a smoke
+application that uses the secrets, the buffer writers, the text helpers and the secure pool with `PublishAot` and runs
+the native binary.
+[ADR-1037](https://github.com/NCodeGroup/Buffers/blob/main/docs/decisions/1037-the-package-is-trim-and-native-aot-compatible-checked-by-a-published-smoke-application.md)
+records the decision.
+
 ## Watch a key disappear
 
 Derive a 32-byte key into memory on the stack, inside a `using` block that owns its lifetime. Print the key inside
