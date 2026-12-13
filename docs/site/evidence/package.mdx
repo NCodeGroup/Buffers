@@ -44,6 +44,15 @@ on an earlier language version calls the static form instead, such as `BufferExt
 The package depends on Nerdbank.Streams, which supplies the `Sequence<T>` that the pooled buffer writers return.
 JetBrains.Annotations is a build-time reference that the package does not list. <Proof source="PackageDependencies" /> <Proof source="Adr1022" />
 
+## Trimming and native AOT
+
+The package is trim and native AOT compatible. Its assembly is marked trimmable and AOT compatible, so the trim,
+single-file and AOT analyzers run on every build and a warning fails it. A smoke application published with
+`PublishAot` uses the secrets, the buffer writers, the text helpers and the secure pool, including the `Sequence<T>` of
+the package's one dependency, and exits 0 only when every check passes in the native binary.
+[ADR-1037](https://github.com/NCodeGroup/Buffers/blob/main/docs/decisions/1037-the-package-is-trim-and-native-aot-compatible-checked-by-a-published-smoke-application.md)
+records the decision.
+
 ## Supported versions
 
 Fixes ship as a patch of the latest minor version of the current major version. Every older version gets none. <Proof source="Security.SupportedVersions" />
@@ -56,6 +65,9 @@ page.
 `ci.yml` runs on every pull request. It checks the decision index, then runs the gate: the sample keys, the README
 samples, the site evidence, and then the build, the tests and the pack. It also requires at least 98% line and branch
 coverage. <Proof source="CiWorkflow" /> <Proof source="CiGateAndCoverage" /> <Proof source="CoverageMinimums" />
+
+The same job publishes a smoke application with `PublishAot` and runs the native binary, so a change that breaks
+native AOT compatibility fails the build.
 
 ## Verify the package
 

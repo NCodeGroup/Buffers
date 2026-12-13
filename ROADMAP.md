@@ -19,6 +19,9 @@ key storage or serialization, belong in other packages.
   change.
 - **Compatibility.** Keep the public API compatible within a major version, checked on every pack against the last
   release ([ADR-1001](docs/decisions/1001-each-package-is-validated-against-the-last-released-package.md)).
+- **Trimming and native AOT.** Keep the library trim and native AOT compatible: the analyzers check every build, and a
+  smoke application published with `PublishAot` runs in CI
+  ([ADR-1037](docs/decisions/1037-the-package-is-trim-and-native-aot-compatible-checked-by-a-published-smoke-application.md)).
 - **Supply chain.** Signed provenance and an SBOM on every release, and an OpenSSF Scorecard score raised where the
   repository controls it; an approving review gate on every pull request
   ([#61](https://github.com/NCodeGroup/Buffers/issues/61)).

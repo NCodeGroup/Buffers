@@ -7,6 +7,11 @@
     <EnablePackageValidation>true</EnablePackageValidation>
     <PackageValidationBaselineVersion>5.7.1</PackageValidationBaselineVersion>
   </PropertyGroup>
+  <!-- IsTrimmable marks the assembly trimmable and IsAotCompatible marks it native AOT compatible; together they turn on the trim, single-file and AOT analyzers, and warnings are errors, so the build fails on a finding (ADR-1037). -->
+  <PropertyGroup>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
   <ItemGroup>
     <!-- Build-time only: the attributes are [Conditional("JETBRAINS_ANNOTATIONS")], so none reaches the assembly, and PrivateAssets keeps the package out of the nuspec (ADR-1022). -->
     <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
