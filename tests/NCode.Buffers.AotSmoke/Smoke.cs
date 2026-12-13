@@ -14,7 +14,7 @@ internal static class Smoke
     public static int Run()
     {
         var failures = 0;
-        (string Name, Action Run)[][] groups = [];
+        (string Name, Action Run)[][] groups = [SecretChecks.All];
 
         foreach (var group in groups)
         {
