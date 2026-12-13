@@ -12,27 +12,68 @@ This page lists every public type and member of the package, grouped as the READ
 signature, the element type it accepts, what it throws, the page that explains it and the source line. The gate fails
 when this map and `PublicAPI.Shipped.txt` differ, so a member that ships has a row here. <Proof source="CiGateAndCoverage" />
 
+To go from a task to the call that does it, start with [What it can do](/start/what-it-can-do/).
+
 ## Secure memory
+
+Rent buffers that are pinned and zeroed when you dispose them, wrap memory you already have so it is zeroed too, and
+pool buffers for an API that takes a `MemoryPool<T>`. Start with `BufferFactory`.
 
 <ApiMap group="secure-memory" />
 
 ## Buffer writers
 
+Write into a buffer of a fixed size, or into one that grows in a single piece: `FixedSpanBufferWriter<T>`,
+`FixedMemoryBufferWriter<T>` and `ContiguousBufferWriter<T>`.
+
 <ApiMap group="buffer-writers" />
 
 ## Sequences
+
+Read data that sits in several blocks as one span, copying only when it must: `SequenceExtensions` and
+`RefSpanLease<T>`. `MemorySegment<T>` chains blocks into a sequence, and `EmptyMemory<T>` is an owner with
+nothing in it.
 
 <ApiMap group="sequences" />
 
 ## String splitting
 
+Split a `string` or a `ReadOnlyMemory<char>` into slices of the original, with no substring for each piece:
+`StringExtensions.SplitSegments` returns `StringSegments`.
+
 <ApiMap group="string-splitting" />
 
 ## Secure encoding
 
+Encode and decode text and bytes into rented buffers that hold exactly the result: `SecureEncoding` for strict
+UTF-8 and ASCII, and `BinaryTextEncoding` for Base64, Base64url and hex.
+
 <ApiMap group="secure-encoding" />
 
+## Streams and text building
+
+Give an API a `Stream` over one pooled buffer, or build text from parts in a pooled buffer: `PooledMemoryStream`
+and `PooledTextBuilder`.
+
+<ApiMap group="streams-and-text" />
+
+## Secret holder
+
+Keep a secret in a field and never print it: `Secret.Create` makes a `Secret<T>`.
+
+<ApiMap group="secret-holder" />
+
+## Metrics
+
+`BufferMetrics.MeterName` names the meter the secure pool reports on. [Watch the secure pool with
+metrics](/guides/watch-the-secure-pool/) lists its instruments.
+
+<ApiMap group="metrics" />
+
 ## `CryptographicOperations` extensions
+
+Zero a span, or compare two spans of the same length in time that does not depend on their contents, for any
+unmanaged element type: `ZeroMemory` and `FixedTimeEquals`.
 
 <ApiMap group="cryptographic-operations" />
 
