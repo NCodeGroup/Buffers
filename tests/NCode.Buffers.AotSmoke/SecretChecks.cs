@@ -36,43 +36,34 @@ internal static class SecretChecks
             Check.Expect(memory.Length == 32, "the rented buffer is not the length asked for");
         }
 
-        Check.Expect(
-            !memory.Span.ContainsAnyExcept((byte)0),
-            "the rented buffer holds bytes after its owner is disposed"
-        );
+        var isZeroed = !memory.Span.ContainsAnyExcept((byte)0);
+
+        Check.Expect(isZeroed, "the rented buffer holds bytes after its owner is disposed");
     }
 
     private static void SecretHoldsItsValue()
     {
         using var secret = Secret.Create<byte>("correct horse"u8);
 
-        Check.Expect(
-            secret.Reveal().SequenceEqual("correct horse"u8),
-            "the secret does not reveal its value"
-        );
-        Check.Expect(
-            secret.FixedTimeEquals("correct horse"u8),
-            "the secret does not equal its own value"
-        );
-        Check.Expect(
-            !secret.FixedTimeEquals("correct horsf"u8),
-            "the secret equals a different value"
-        );
-        Check.Expect(
-            !secret.ToString().Contains("correct", StringComparison.Ordinal),
-            "ToString prints the value"
-        );
+        var revealsValue = secret.Reveal().SequenceEqual("correct horse"u8);
+        var equalsValue = secret.FixedTimeEquals("correct horse"u8);
+        var equalsOther = secret.FixedTimeEquals("correct horsf"u8);
+        var printsValue = secret.ToString().Contains("correct", StringComparison.Ordinal);
+
+        Check.Expect(revealsValue, "the secret does not reveal its value");
+        Check.Expect(equalsValue, "the secret does not equal its own value");
+        Check.Expect(!equalsOther, "the secret equals a different value");
+        Check.Expect(!printsValue, "ToString prints the value");
     }
 
     private static void SecretBuiltInPlace()
     {
         using var secret = Secret.Create<byte, byte>(8, 7, static (span, fill) => span.Fill(fill));
 
+        var holdsOnlySevens = !secret.Reveal().ContainsAnyExcept((byte)7);
+
         Check.Expect(secret.Length == 8, "the secret is not the length asked for");
-        Check.Expect(
-            !secret.Reveal().ContainsAnyExcept((byte)7),
-            "the secret does not hold what the callback wrote"
-        );
+        Check.Expect(holdsOnlySevens, "the secret does not hold what the callback wrote");
     }
 
     private static void PinnedArrayIsZeroed()
@@ -85,10 +76,9 @@ internal static class SecretChecks
             array.AsSpan().Fill(0xCD);
         }
 
-        Check.Expect(
-            !array.AsSpan().ContainsAnyExcept((byte)0),
-            "the pinned array holds bytes after its lifetime ends"
-        );
+        var isZeroed = !array.AsSpan().ContainsAnyExcept((byte)0);
+
+        Check.Expect(isZeroed, "the pinned array holds bytes after its lifetime ends");
     }
 
     private static void ZeroingAndComparison()
@@ -96,17 +86,13 @@ internal static class SecretChecks
         int[] left = [1, 2, 3, 4];
         int[] right = [1, 2, 3, 4];
 
-        Check.Expect(
-            CryptographicOperationsExtensions.FixedTimeEquals<int>(left, right),
-            "equal spans compare unequal"
-        );
-
+        var equalBefore = CryptographicOperationsExtensions.FixedTimeEquals<int>(left, right);
         CryptographicOperationsExtensions.ZeroMemory<int>(left);
+        var isZeroed = !left.AsSpan().ContainsAnyExcept(0);
+        var equalAfter = CryptographicOperationsExtensions.FixedTimeEquals<int>(left, right);
 
-        Check.Expect(!left.AsSpan().ContainsAnyExcept(0), "ZeroMemory left a nonzero element");
-        Check.Expect(
-            !CryptographicOperationsExtensions.FixedTimeEquals<int>(left, right),
-            "different spans compare equal"
-        );
+        Check.Expect(equalBefore, "equal spans compare unequal");
+        Check.Expect(isZeroed, "ZeroMemory left a nonzero element");
+        Check.Expect(!equalAfter, "different spans compare equal");
     }
 }
