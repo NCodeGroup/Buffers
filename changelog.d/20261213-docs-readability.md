@@ -12,3 +12,5 @@
   decision record on a line of its own.
 - The documentation site's guides to building a secret that grows, to reading a secret of unknown length as one span
   and to strict decoding open with a table from each need to its call, as the encoding guide does.
+- The documentation site's "What it can do" page says that the package publishes with trimming and native AOT and
+  no warning, and where that is checked.
