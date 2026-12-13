@@ -13,7 +13,7 @@ import Related from '@site/components/Related.astro';
 This is your situation when your code turns bytes it did not write into text, such as a request body, a header, a file
 or a stream, and then checks, hashes, compares or stores that text. The example decodes a name from bytes.
 
-Each row names the call for what you need and the part of this page that shows it.
+Each row names the call for what you need and the part of this page, or another guide, that shows it.
 
 | You need to | Use |
 | --- | --- |
@@ -21,7 +21,7 @@ Each row names the call for what you need and the part of this page that shows i
 | Read a stream and reject invalid input | A `StreamReader` over `SecureEncoding.UTF8`, with `detectEncodingFromByteOrderMarks: false`. [Reading a stream](#reading-a-stream) |
 | Decode or encode ASCII and reject what is not | `SecureEncoding.ASCII`. [ASCII](#ascii) |
 | Check that bytes are valid without decoding them | `Utf8.IsValid` and `Ascii.IsValid`. [When you only need to know](#when-you-only-need-to-know) |
-| See what each kind of invalid input does | [Six byte sequences](#six-byte-sequences) |
+| See what each kind of invalid input does | No call. [Six byte sequences](#six-byte-sequences) |
 | Decode a secret into a rented buffer | `SecureEncoding.UTF8.RentChars`. [Turn a secret between text, Base64, hex and bytes](/guides/encode-a-secret/) |
 
 ## The usual code
