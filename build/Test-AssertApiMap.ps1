@@ -14,6 +14,7 @@ $script = Join-Path $PSScriptRoot 'Assert-ApiMap.ps1'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $shippedPath = 'src/NCode.Buffers/PublicAPI.Shipped.txt'
 $mapPath = 'docs/site/_components/data/api-map.json'
+$pagePath = 'docs/site/reference/api-map.mdx'
 $type = 'NCode.Buffers.BufferFactory'
 $rent = 'static NCode.Buffers.BufferFactory.Rent(int length) -> System.Buffers.IMemoryOwner<byte>!'
 
@@ -26,7 +27,9 @@ function Invoke-Case {
     param(
         [string]$Name,
         [hashtable[]]$Entries,
-        [string[]]$Problems = @()
+        [string[]]$Problems = @(),
+        [string[]]$Groups = @(),
+        [string]$Page
     )
     $root = Join-Path ([IO.Path]::GetTempPath()) "api-map-test-$([guid]::NewGuid().ToString('N'))"
     New-Item -ItemType Directory -Path $root | Out-Null
@@ -37,8 +40,13 @@ function Invoke-Case {
         if ($null -ne $Entries) {
             $map = Join-Path $root $mapPath
             New-Item -ItemType Directory -Path (Split-Path -Parent $map) -Force | Out-Null
-            $json = @{ groups = @(); entries = @($Entries) } | ConvertTo-Json -Depth 5
+            $json = @{ groups = @($Groups | ForEach-Object { @{ id = $_; title = $_ } }); entries = @($Entries) } | ConvertTo-Json -Depth 5
             [IO.File]::WriteAllText($map, "$json`n", $utf8)
+        }
+        if ($Page) {
+            $pageFile = Join-Path $root $pagePath
+            New-Item -ItemType Directory -Path (Split-Path -Parent $pageFile) -Force | Out-Null
+            [IO.File]::WriteAllText($pageFile, $Page, $utf8)
         }
 
         # The check sets no exit code when it passes, so start from a clean one.
@@ -63,6 +71,13 @@ Invoke-Case 'a line that is not shipped' -Entries (Entry 'buffer-factory' @($typ
     -Problems "API map: 'static NCode.Buffers.BufferFactory.Gone() -> void' (entry buffer-factory-rent) is not in PublicAPI.Shipped.txt"
 Invoke-Case 'a line two entries list' -Entries (Entry 'buffer-factory' @($type, $rent)), (Entry 'buffer-factory-rent' @($rent)) `
     -Problems "API map: '$rent' is listed 2 times: buffer-factory, buffer-factory-rent"
+Invoke-Case 'a group the page draws' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
+    -Groups 'secure-memory' -Page '<ApiMap group="secure-memory" />'
+Invoke-Case 'a group the page does not draw' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
+    -Groups 'secure-memory', 'metrics' -Page '<ApiMap group="secure-memory" />' `
+    -Problems "API map: group 'metrics' is not drawn on $pagePath"
+Invoke-Case 'a group and no page' -Entries (Entry 'buffer-factory' @($type)), (Entry 'buffer-factory-rent' @($rent)) `
+    -Groups 'secure-memory' -Problems "API map: group 'secure-memory' is not drawn on $pagePath"
 Invoke-Case 'no map file' -Entries $null -Problems "API map: $mapPath does not exist"
 # Every case passed. The last one left the check's exit code, 1, in $LASTEXITCODE, which a caller may read.
 exit 0
