@@ -10,3 +10,5 @@
   secret holder and the metrics, which it left out, and each group opens with a sentence that says what it is for.
 - The documentation site's encoding guide sets the tails of its longest paragraphs out as short lines, with each
   decision record on a line of its own.
+- The documentation site's guides to building a secret that grows, to reading a secret of unknown length as one span
+  and to strict decoding open with a table from each need to its call, as the encoding guide does.
