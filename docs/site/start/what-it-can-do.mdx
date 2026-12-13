@@ -60,6 +60,13 @@ calls that write into memory you pass leave zeroing it to you.
 | Compare a held secret | `Secret<T>.FixedTimeEquals`. [Keep a secret in a field without printing it](/guides/hold-a-secret/#comparing) |
 | Zero a span yourself | `ZeroMemory`, on spans of any unmanaged type. [How the buffers work](/concepts/how-the-buffers-work/) |
 
+## Publish trimmed or native AOT
+
+| You need to | Use |
+| --- | --- |
+| Publish with `PublishTrimmed` or `PublishAot` | Nothing to configure. The package uses no reflection and generates no code at run time, so it adds no trim or AOT warning. [Quick start](/start/quick-start/) |
+| Know how that is checked | The assembly is marked trimmable and AOT compatible, so the analyzers check every build, and CI publishes a smoke application with `PublishAot` and runs the native binary. [The package](/evidence/package/) |
+
 ## Write and split data that is not secret
 
 Nothing here is pinned or zeroed. Never put a secret in one of these.
