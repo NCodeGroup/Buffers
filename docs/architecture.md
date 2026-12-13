@@ -71,6 +71,8 @@ depends on Nerdbank.Streams, whose `Sequence<T>` the pooled buffer writers retur
   ([ADR-1030](decisions/1030-the-secure-pool-reports-metrics-through-one-static-meter.md)).
 - The public API is tracked in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`, and each pack is validated against
   the last release ([ADR-1001](decisions/1001-each-package-is-validated-against-the-last-released-package.md)).
+- The package is trim and native AOT compatible, and a smoke application published with `PublishAot` shows it in CI
+  ([ADR-1037](decisions/1037-the-package-is-trim-and-native-aot-compatible-checked-by-a-published-smoke-application.md)).
 
 ## Build and Release
 
