@@ -33,10 +33,9 @@ internal static class PoolChecks
 
         using var second = pool.Rent(16);
 
-        Check.Expect(
-            second.Memory.Equals(firstMemory),
-            "the pool did not hand out the returned buffer"
-        );
+        var isSameBuffer = second.Memory.Equals(firstMemory);
+
+        Check.Expect(isSameBuffer, "the pool did not hand out the returned buffer");
     }
 
     private static void PoolReportsRentals()
@@ -48,7 +47,9 @@ internal static class PoolChecks
 
         using (BufferFactory.Rent(16, isSensitive: true, out Span<byte> _)) { }
 
-        Check.Expect(Interlocked.Read(ref rentals) >= 1, "the meter reported no rental");
+        var reported = Interlocked.Read(ref rentals);
+
+        Check.Expect(reported >= 1, "the meter reported no rental");
     }
 
     private static void PoolTrimsAfterCollection()
@@ -63,7 +64,9 @@ internal static class PoolChecks
         GC.Collect();
         GC.WaitForPendingFinalizers();
 
-        Check.Expect(Interlocked.Read(ref trimmed) >= 1, "the pool did not drop its cached buffer");
+        var dropped = Interlocked.Read(ref trimmed);
+
+        Check.Expect(dropped >= 1, "the pool did not drop its cached buffer");
     }
 
     private static MeterListener Listen(string instrumentName, Action<long> onMeasurement)
