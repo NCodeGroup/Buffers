@@ -7,6 +7,217 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.8.0] - 2026-12-13
+
+### Added
+
+- `build/Assert-SiteCodeWraps.ps1`, which `build/gate.ps1` runs, fails a documentation site page with a code block
+  that does not wrap its long lines, and `build/Test-SitePageText.ps1` shows that a change of a page's presentation
+  kept every word.
+- The documentation site's navigation links the API map's terms, and its page for a missing address lists four pages
+  to start from.
+- The documentation site's API map defines rental, renter, secure pool and view, and each concept page links the first
+  use of each term the API map defines ([#188](https://github.com/NCodeGroup/Buffers/issues/188)).
+- `build/Test-SitePageText.ps1 -Words` compares each page's words in order across line breaks, so a plan proves
+  that a change of presentation that rewraps a paragraph or turns headings into a list kept every word
+  ([#191](https://github.com/NCodeGroup/Buffers/issues/191)).
+- The package is trim and native AOT compatible: its assembly is marked trimmable and AOT compatible, so the trim,
+  single-file and AOT analyzers check every build, and CI publishes a smoke application with `PublishAot` that uses
+  the secrets, the buffer writers, the text helpers and the secure pool, with the `Sequence<T>` of its dependency, in
+  a native binary.
+  ([ADR-1037](docs/decisions/1037-the-package-is-trim-and-native-aot-compatible-checked-by-a-published-smoke-application.md))
+
+### Changed
+
+- The project follows project-template v0.173.0: Claude Code keeps no auto memory, and a lesson no change holds
+  goes into an issue in the repository whose files it would change; `build/Install-Dotnet.ps1`,
+  `build/Test-DotnetSupport.ps1`, `build/Update-Baseline.ps1` and `.template/Test-ReproducibleBuild.ps1` need
+  PowerShell 7.6 or later, as `CONTRIBUTING.md` says; `.template/Test-MergeGate.ps1 -Landing -PullRequest <number>`
+  counts the NCode Review approver's approval of the pull request's head where the approver's secret can't be read;
+  under `merge: auto` a pull request in the merge queue counts as landing; a report hands work over as one command
+  or one decision; `/run-epic` files an epic's lessons in the repositories they change and links a story in another
+  repository as `<owner/repo>#<number>`; and the planning commands read an epic's `Autopilot: epic status` comment
+  and stop on a story a `/run-epic` run holds
+  ([ADR-0090](docs/decisions/project-template/0090-claude-codes-auto-memory-is-off-and-a-lesson-no-change-holds-is-an-issue.md),
+  [ADR-0091](docs/decisions/project-template/0091-the-landing-check-counts-the-approvers-approval-of-the-head-where-its-secret-cant-be-read.md),
+  [NCodeGroup/project-template#781](https://github.com/NCodeGroup/project-template/issues/781),
+  [NCodeGroup/project-template#784](https://github.com/NCodeGroup/project-template/issues/784),
+  [NCodeGroup/project-template#785](https://github.com/NCodeGroup/project-template/issues/785),
+  [NCodeGroup/project-template#790](https://github.com/NCodeGroup/project-template/issues/790),
+  [NCodeGroup/project-template#791](https://github.com/NCodeGroup/project-template/issues/791),
+  [NCodeGroup/project-template#797](https://github.com/NCodeGroup/project-template/issues/797),
+  [NCodeGroup/project-template#801](https://github.com/NCodeGroup/project-template/issues/801),
+  [NCodeGroup/project-template#804](https://github.com/NCodeGroup/project-template/issues/804),
+  [NCodeGroup/project-template#806](https://github.com/NCodeGroup/project-template/issues/806)).
+- The project follows project-template v0.175.0: every command and prompt except `execute-step`, and the planner,
+  reviewer and orchestrator agents, end by filing what their run taught as issues, problems with the template's
+  shipped text in the repository the Landing section's new `template-feedback` line names and lessons about this
+  project where `follow-ups` says; a plan's follow-up whose files are in another repository is filed there;
+  `/run-epic` skips a story another session has already planned; a template update records each template version it
+  takes as a decision; `AGENTS.md` names PowerShell 7.6 or later; and the update names a package's `Description` or
+  `PackageTags` only when the build has lost it
+  ([ADR-0092](docs/decisions/project-template/0092-every-command-files-the-problems-and-lessons-of-its-run-as-issues.md),
+  [ADR-0093](docs/decisions/project-template/0093-a-follow-up-is-filed-in-the-repository-whose-files-it-changes.md),
+  [ADR-0158](docs/decisions/project-template/0158-package-metadata-drift-names-only-lost-metadata.md),
+  [NCodeGroup/project-template#808](https://github.com/NCodeGroup/project-template/issues/808),
+  [NCodeGroup/project-template#809](https://github.com/NCodeGroup/project-template/issues/809),
+  [NCodeGroup/project-template#811](https://github.com/NCodeGroup/project-template/issues/811),
+  [NCodeGroup/project-template#812](https://github.com/NCodeGroup/project-template/issues/812),
+  [NCodeGroup/project-template#813](https://github.com/NCodeGroup/project-template/issues/813),
+  [NCodeGroup/project-template#816](https://github.com/NCodeGroup/project-template/issues/816)).
+- The documentation site is built with NCodeGroup/docs v0.19.0, taken the day it was released, whose toolchain
+  installs with pnpm; `CONTRIBUTING.md` names `--browser` for the layout check's browser
+  ([#170](https://github.com/NCodeGroup/Buffers/issues/170),
+  [ADR-1024](docs/decisions/1024-ncodegroup-docs-releases-are-taken-without-a-cooldown-during-the-build-out.md)).
+- The project follows project-template v0.181.0: `./build/dod.ps1`, which `./build/gate.ps1` runs, checks the
+  Markdown links in a Markdown stage when Node.js is on `PATH`, as CI's Markdown checks job does; `CONTRIBUTING.md`
+  names PowerShell 7.6 or later where it named PowerShell 7; `build/Update-PublicApi.ps1` lists each RS0017 symbol
+  only under the project whose build reported it; `docs/api-compatibility.md` says an extension-block member takes
+  its member line and its static form; a template update writes its changelog entry right before its gate; a plan
+  step that changes no file says `- Files: none` and makes no commit; every `gh api` path that holds `{owner}` and
+  `{repo}` is quoted; no merge is recommended until every check run on the pull request's head has completed and
+  none failed; `/triage-issues` judges an issue whose change already landed done; a `/run-issues-all-in` filter run
+  takes the maintainer's word as authorizing protected paths; and `/plan-feature`, `/plan-issue` and
+  `/decompose-issue` name the stack a web frontend uses
+  ([ADR-0094](docs/decisions/project-template/0094-a-maintainers-word-in-the-session-authorizes-protected-paths-in-a-filter-run.md),
+  [ADR-0095](docs/decisions/project-template/0095-a-web-frontend-uses-typescript-react-and-mui-and-a-documentation-site-uses-starlight.md),
+  [NCodeGroup/project-template#818](https://github.com/NCodeGroup/project-template/issues/818),
+  [NCodeGroup/project-template#819](https://github.com/NCodeGroup/project-template/issues/819),
+  [NCodeGroup/project-template#821](https://github.com/NCodeGroup/project-template/issues/821),
+  [NCodeGroup/project-template#822](https://github.com/NCodeGroup/project-template/issues/822),
+  [NCodeGroup/project-template#825](https://github.com/NCodeGroup/project-template/issues/825),
+  [NCodeGroup/project-template#834](https://github.com/NCodeGroup/project-template/issues/834),
+  [NCodeGroup/project-template#837](https://github.com/NCodeGroup/project-template/issues/837),
+  [NCodeGroup/project-template#838](https://github.com/NCodeGroup/project-template/issues/838),
+  [NCodeGroup/project-template#840](https://github.com/NCodeGroup/project-template/issues/840),
+  [NCodeGroup/project-template#841](https://github.com/NCodeGroup/project-template/issues/841),
+  [NCodeGroup/project-template#846](https://github.com/NCodeGroup/project-template/issues/846),
+  [NCodeGroup/project-template#847](https://github.com/NCodeGroup/project-template/issues/847),
+  [NCodeGroup/project-template#862](https://github.com/NCodeGroup/project-template/issues/862)).
+- The documentation site is laid out on the library master page of NCodeGroup/docs v0.23.0, taken the day it was
+  released: the toolchain draws the landing page's hero, its badges, its list of situations and the API map, the
+  landing page holds its sections in the toolchain's order, and the quick start shows the usual code before its
+  example ([#173](https://github.com/NCodeGroup/Buffers/issues/173)).
+- The project follows project-template v0.191.0: planning and re-planning run on Opus and every other stage on
+  Sonnet, as `AGENTS.md` says; a run that opens or waits on a pull request watches it and fixes what blocks it, and
+  `/run-issues` and `/run-epic` take `parallel:<n>`; `dotnet pack`, and with it `./build/gate.ps1` and CI, fails with
+  `PT0205` on a packable project whose description is empty or the SDK's default; `.github/workflows/raise-baseline.yml`
+  writes a new major version's suppressions again through `./build/Update-Baseline.ps1 -RegenerateSuppressions` and
+  closes the issue and deletes the branch of each earlier raise; `build/Update-PublicApi.ps1` keeps the
+  `PublicAPI.Unshipped.txt` lines `dotnet format` drops; the state script prints `unshipped-api` and `releasing`; a
+  follow-up only a person can do is filed with the `needs-person` label; `AGENTS.md` says a plan writes its changelog
+  entries to a file in `changelog.d/`; `CONTRIBUTING.md` names the PowerShell 7.6 floor once; and the decision
+  records' Writing Rules name a pinned version by the file that pins it
+  ([ADR-0096](docs/decisions/project-template/0096-a-regenerated-copy-counts-as-its-source-and-a-filter-run-stops-on-its-own-protected-paths.md),
+  [ADR-0097](docs/decisions/project-template/0097-planning-runs-on-opus-and-every-other-stage-on-sonnet.md),
+  [ADR-0098](docs/decisions/project-template/0098-runs-watch-their-pull-requests-fix-what-blocks-them-and-run-independent-work-side-by-side.md),
+  [ADR-0099](docs/decisions/project-template/0099-epic-workers-reach-their-storys-repositories-and-person-only-work-stays-off-the-epic.md),
+  [ADR-0204](docs/decisions/project-template/0204-a-package-that-publishes-the-sdks-default-description-is-named.md),
+  [ADR-0205](docs/decisions/project-template/0205-a-package-without-a-description-of-its-own-fails-its-pack.md),
+  [NCodeGroup/project-template#850](https://github.com/NCodeGroup/project-template/issues/850),
+  [NCodeGroup/project-template#891](https://github.com/NCodeGroup/project-template/issues/891),
+  [NCodeGroup/project-template#897](https://github.com/NCodeGroup/project-template/issues/897),
+  [NCodeGroup/project-template#907](https://github.com/NCodeGroup/project-template/issues/907),
+  [NCodeGroup/project-template#914](https://github.com/NCodeGroup/project-template/issues/914),
+  [NCodeGroup/project-template#916](https://github.com/NCodeGroup/project-template/issues/916),
+  [NCodeGroup/project-template#925](https://github.com/NCodeGroup/project-template/issues/925),
+  [NCodeGroup/project-template#926](https://github.com/NCodeGroup/project-template/issues/926),
+  [NCodeGroup/project-template#927](https://github.com/NCodeGroup/project-template/issues/927),
+  [NCodeGroup/project-template#943](https://github.com/NCodeGroup/project-template/issues/943),
+  [NCodeGroup/project-template#961](https://github.com/NCodeGroup/project-template/issues/961)).
+- The documentation site's components draw each part flat, a hairline edge on a face with no shadow, and the
+  picker's chosen answer takes the brand's wash and its edge, so the site no longer reads the tokens NCode Brand
+  retired and builds with the toolchain once it vendors a newer brand
+  ([#178](https://github.com/NCodeGroup/Buffers/issues/178)).
+- The project follows project-template v0.203.0: a plan records an open issue it completes in a `Completes #<n>`
+  decision and lists work only a CI run can do under `## After the first CI run`; `/run-issues` and `/run-feedback`
+  re-run every failed check once before judging it, post a round's `/review` after its replies and keep the
+  `Release:` and `Re-planned steps:` lines of the pull request description; a `protected:yes` word authorizes
+  protected paths from the start; `.template/Test-MergeGate.ps1` counts a merge queue that merges one pull request
+  at a time in place of the up-to-date requirement, and `.template/find-merge-hotspots.mjs` lists the files merges
+  change and conflict in most; and `.github/workflows/code-review.yml` runs NCode Review v1.8.0
+  ([ADR-0900](docs/decisions/project-template/0900-the-templates-every-project-records-continue-from-0900.md),
+  [ADR-0901](docs/decisions/project-template/0901-a-protected-yes-word-in-the-request-authorizes-protected-paths-from-the-start.md),
+  [ADR-0902](docs/decisions/project-template/0902-the-shipped-commands-improve-through-measured-changes-to-their-text.md),
+  [ADR-0903](docs/decisions/project-template/0903-a-repositorys-answers-record-every-setting-the-baseline-takes-for-it.md),
+  [ADR-0904](docs/decisions/project-template/0904-a-public-repository-merges-through-a-merge-queue-and-a-high-churn-file-takes-the-paved-path.md),
+  [NCodeGroup/project-template#995](https://github.com/NCodeGroup/project-template/issues/995),
+  [NCodeGroup/project-template#1015](https://github.com/NCodeGroup/project-template/issues/1015),
+  [NCodeGroup/project-template#1017](https://github.com/NCodeGroup/project-template/issues/1017),
+  [NCodeGroup/project-template#1051](https://github.com/NCodeGroup/project-template/issues/1051),
+  [NCodeGroup/project-template#1056](https://github.com/NCodeGroup/project-template/issues/1056),
+  [NCodeGroup/project-template#1081](https://github.com/NCodeGroup/project-template/issues/1081),
+  [NCodeGroup/project-template#1088](https://github.com/NCodeGroup/project-template/issues/1088)).
+- The project follows project-template v0.205.0: `/address-feedback` answers a review bot's finding that only asks a
+  question `Autopilot: not changed` and keeps its rules under `merge: auto`; the planning commands bring a plan
+  branch up to the default branch before they read code and before they write `PLAN.md`; `/plan-issue` stops on an
+  issue whose work has landed; `/plan-bugfix` plans a list of review items; `/ship-plan` waits for a release workflow
+  run still going on the merge commit before it tags or publishes; `/run-issues` waits for NCode Review's review of
+  the head before it appends a step; a Copilot session whose subagent tool can't start the repository's custom agents
+  runs each stage on a general-purpose subagent; `.template/check-markdown.mjs` skips a fenced block indented under a
+  list item; and `.template/Test-MergeGate.ps1` reads a `required_checks` answer that names a check with a comma
+  ([ADR-0905](docs/decisions/project-template/0905-the-evals-sign-in-to-claude-through-workload-identity-federation.md),
+  [NCodeGroup/project-template#1077](https://github.com/NCodeGroup/project-template/issues/1077),
+  [NCodeGroup/project-template#1091](https://github.com/NCodeGroup/project-template/issues/1091),
+  [NCodeGroup/project-template#1094](https://github.com/NCodeGroup/project-template/issues/1094),
+  [NCodeGroup/project-template#1105](https://github.com/NCodeGroup/project-template/issues/1105),
+  [NCodeGroup/project-template#1110](https://github.com/NCodeGroup/project-template/issues/1110),
+  [NCodeGroup/project-template#1125](https://github.com/NCodeGroup/project-template/issues/1125),
+  [NCodeGroup/project-template#1128](https://github.com/NCodeGroup/project-template/issues/1128),
+  [NCodeGroup/project-template#1136](https://github.com/NCodeGroup/project-template/issues/1136),
+  [NCodeGroup/project-template#1143](https://github.com/NCodeGroup/project-template/issues/1143)).
+- Package validation compares each package with the published 5.7.1 package.
+- `AGENTS.md` says how a session whose shell has no `node` gets the Node.js release the documentation site's
+  toolchain names, through nvs ([#180](https://github.com/NCodeGroup/Buffers/issues/180)).
+- `AGENTS.md`, `docs/api-compatibility.md` and the documentation site's release pipeline describe
+  `raise-baseline.yml` as it runs: it pushes `baseline-<version>` and opens an issue whose link opens the pull
+  request that raises the package validation baseline, and closes the issue and deletes the branch of each earlier
+  raise ([#177](https://github.com/NCodeGroup/Buffers/issues/177)).
+- The documentation site is built with NCodeGroup/docs v0.26.0: the navigation and the "On this page" index are
+  rails at the window's edges with the text column between them, the landing page's headline is the page's title,
+  and the layout check publishes the site only once every page passes
+  ([ADR-1024](docs/decisions/1024-ncodegroup-docs-releases-are-taken-without-a-cooldown-during-the-build-out.md)).
+- Every sidebar label of the documentation site fits on one line, and the concept pages set their run-in labels in
+  italic, as the toolchain's guidance for calm reading says.
+- The documentation site's code blocks wrap their long lines instead of scrolling sideways.
+- The documentation site's landing page leads to every guide from "Find your situation", and "Start here" leads to
+  "Which buffer?".
+- The documentation site's "Related" cards stand in one row, or two by two, and name each page by its title; its
+  guides link the guides that cover what they mention, and a few sentences of its concept pages read more clearly.
+- The documentation site's review checklist gives text to search a diff for from every guide
+  ([#190](https://github.com/NCodeGroup/Buffers/issues/190)).
+- The documentation site names `SecureMemoryPool<T>.Shared` and `MemoryPool<T>.Shared` in full wherever it means one
+  of them ([#189](https://github.com/NCodeGroup/Buffers/issues/189)).
+- Every guide on the documentation site lists its pitfalls the same way, in one list
+  ([#187](https://github.com/NCodeGroup/Buffers/issues/187)).
+- The project follows project-template v0.208.0: each Copilot skill longer than one read keeps its steps and
+  sections in parts in its own `references/` folder, which its `SKILL.md` lists with the case each part is read in,
+  while Claude Code's commands and VS Code's prompt files stay whole; `/plan-fable` and `/replan-fable`, Claude
+  Code commands a person starts, plan and re-plan on the Fable model; `.template/Get-PlanState.ps1` prints
+  `protected-paths`, and `/ship-plan` takes the extra instruction `answered`, which `/run-issues`,
+  `/run-issues-all-in`, `/run-feedback` and `/run-epic` give it; `/replan-step` reads `PLAN.md` itself, and it and
+  `/review-plan-diff` try a step that gives its code in a clone first; `/plan-issue` acts only on the comments of
+  the run's own login or of an owner, member or collaborator; `/run-issues` and `/address-feedback` judge a finding
+  about a command's behavior by running the command on a fixture; and a .NET project's Best Practices map answers
+  `dynamic_analysis_unsafe` by checking for `unsafe` code
+  ([ADR-0906](docs/decisions/project-template/0906-a-shipped-skill-longer-than-one-read-is-split-into-parts-in-its-own-folder.md),
+  [ADR-0907](docs/decisions/project-template/0907-a-split-skills-files-keep-within-a-read-limit-and-a-split-proves-its-text-unchanged.md),
+  [ADR-0908](docs/decisions/project-template/0908-a-person-starts-plan-fable-and-replan-fable-to-plan-on-fable.md),
+  [NCodeGroup/project-template#1144](https://github.com/NCodeGroup/project-template/issues/1144),
+  [NCodeGroup/project-template#1153](https://github.com/NCodeGroup/project-template/issues/1153),
+  [NCodeGroup/project-template#1156](https://github.com/NCodeGroup/project-template/issues/1156),
+  [NCodeGroup/project-template#1158](https://github.com/NCodeGroup/project-template/issues/1158),
+  [NCodeGroup/project-template#1159](https://github.com/NCodeGroup/project-template/issues/1159),
+  [NCodeGroup/project-template#1160](https://github.com/NCodeGroup/project-template/issues/1160),
+  [NCodeGroup/project-template#1168](https://github.com/NCodeGroup/project-template/issues/1168),
+  [NCodeGroup/project-template#1192](https://github.com/NCodeGroup/project-template/issues/1192)).
+
+### Removed
+
+- `build/site.ps1`: `node build/site.mjs`, the toolchain's launcher copied byte for byte, builds, checks and serves
+  the documentation site locally ([#173](https://github.com/NCodeGroup/Buffers/issues/173),
+  [ADR-1036](docs/decisions/1036-the-documentation-sites-launcher-is-the-toolchains-site-mjs-copied-byte-for-byte.md)).
+
 ## [5.7.1] - 2026-12-04
 
 ### Changed
@@ -421,7 +632,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First release after consolidating several projects into NCode.Buffers.
 
-[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.7.1...HEAD
+[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.8.0...HEAD
+[5.8.0]: https://github.com/NCodeGroup/Buffers/compare/v5.7.1...v5.8.0
 [5.7.1]: https://github.com/NCodeGroup/Buffers/compare/v5.7.0...v5.7.1
 [5.7.0]: https://github.com/NCodeGroup/Buffers/compare/v5.6.1...v5.7.0
 [5.6.1]: https://github.com/NCodeGroup/Buffers/compare/v5.6.0...v5.6.1
