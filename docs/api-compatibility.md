@@ -67,5 +67,9 @@ Prefer the code fix the IDE offers; when editing the `.txt` by hand, the non-obv
   `Ns.Class.extension(Receiver!)` (easy to forget → `RS0016`), then two lines for each member: the member line, such
   as `Ns.Class.extension(Receiver!).Member<T>() -> ReturnType!`, and its static form, such as
   `static Ns.Class.Member<T>(this Receiver! receiver) -> ReturnType!`. `./build/Update-PublicApi.ps1` writes both.
+- **Experimental APIs:** an entry starts with the API's diagnostic ID in brackets, `[<ID>]`, on every member the
+  `ExperimentalAttribute` covers, a type's members included, so adding or removing the attribute on a shipped API
+  replaces its entries: `./build/Update-PublicApi.ps1` adds the new entries and the `*REMOVED*` line of each shipped
+  one they replace.
 - **Fastest reliable path:** write the best guess, build, and let `RS0016` (missing) / `RS0017` (extra or wrong)
   dictate the exact text.
