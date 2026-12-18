@@ -5,7 +5,7 @@
     <PackageTags>crypto secure buffer pin zero poh encoding</PackageTags>
     <!-- Every pack is checked for compatibility with the last package on nuget.org (ADR-1001); raise-baseline.yml raises it after each release (project-template ADR-0150). -->
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>5.8.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>5.8.1</PackageValidationBaselineVersion>
   </PropertyGroup>
   <!-- IsTrimmable marks the assembly trimmable and IsAotCompatible marks it native AOT compatible; together they turn on the trim, single-file and AOT analyzers, and warnings are errors, so the build fails on a finding (ADR-1037). -->
   <PropertyGroup>
