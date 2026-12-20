@@ -41,4 +41,5 @@ and a person merges it.**
 ## References
 
 - `.github/workflows/raise-baseline.yml`, `build/Update-Baseline.ps1`, `build/Test-UpdateBaseline.ps1`
-- [ADR-1001](1001-each-package-is-validated-against-the-last-released-package.md)
+- [ADR-1001](1001-each-package-is-validated-against-the-last-released-package.md): each package is validated against the
+  last released package.
