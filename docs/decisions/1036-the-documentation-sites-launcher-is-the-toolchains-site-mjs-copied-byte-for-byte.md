@@ -43,6 +43,7 @@ still no `package.json`, no lockfile and no Astro or Starlight configuration.
 
 ## References
 
-- [ADR-1009](1009-the-documentation-site-is-narrative-guides-built-by-a-shared-toolchain-outside-this-repository.md)
+- [ADR-1009](1009-the-documentation-site-is-narrative-guides-built-by-a-shared-toolchain-outside-this-repository.md):
+  the documentation site is narrative guides, built by a shared toolchain outside this repository.
 - [#173](https://github.com/NCodeGroup/Buffers/issues/173)
 - `https://github.com/NCodeGroup/docs/blob/v0.23.0/CONTRACT.md`
