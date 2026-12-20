@@ -7,6 +7,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.8.1] - 2026-12-18
+
+### Added
+
+- The documentation site's "What it can do" page lists what the package does by task, with the call to use for each
+  and the guide that shows it; the landing page leads to it and shows a key turning to zeros, and the encoding
+  guide opens with a table from each need to its call.
+
+### Changed
+
+- The documentation site's API map draws every group of the map, including the streams and text builders, the
+  secret holder and the metrics, which it left out, and each group opens with a sentence that says what it is for.
+- The documentation site's encoding guide sets the tails of its longest paragraphs out as short lines, with each
+  decision record on a line of its own.
+- The documentation site's guides to building a secret that grows, to reading a secret of unknown length as one span
+  and to strict decoding open with a table from each need to its call, as the encoding guide does.
+- The documentation site's "What it can do" page says that the package publishes with trimming and native AOT and
+  no warning, and where that is checked.
+- Package validation compares each package with the published 5.8.0 package.
+- `AGENTS.md` says that each `node build/site.mjs` command gets the documentation site's toolchain release of
+  Node.js through nvs whenever the `node` on `PATH` is missing or is another release, such as an older default
+  ([#198](https://github.com/NCodeGroup/Buffers/issues/198)).
+- The project follows project-template v0.212.0: the planning, execution, review and landing commands, prompts and
+  skills take the template's changes since v0.208.0, among them a plan format whose dry run runs the plan's setup in
+  its copy, `/ship-plan` judging follow-ups also after the merge, and `/run-issues`, `/run-issues-all-in` and
+  `/run-feedback` landing a pull request whose plan fixes the failed runs that stopped the line;
+  `.template/Test-NestedCalls.ps1` names each call nested in another call's arguments in a change's C# files;
+  `build/dod.ps1` takes `-SkipCoverage` and checks the library README layout; `.template/Get-PlanState.ps1` takes
+  `-ProtectedPathsList`, which prints the protected paths a branch changes as a Markdown list, and names no pull
+  request an earlier plan closed on a branch of the same name; `.github/workflows/raise-baseline.yml` keeps the whole
+  history, so the pack of a raise to a new major version can compute its version; and
+  `.template/Test-MergeGate.ps1 -Landing` reads the template's own repository's required checks from its ruleset
+  ([ADR-0909](docs/decisions/project-template/0909-a-session-on-any-model-starts-plan-fable-which-hands-the-planning-to-a-subagent-on-fable.md),
+  [ADR-0910](docs/decisions/project-template/0910-the-templates-javascript-modules-carry-the-templates-copyright-and-license.md),
+  [ADR-0911](docs/decisions/project-template/0911-property-tests-use-the-fscheck-package-for-the-projects-xunit-version.md),
+  [ADR-0912](docs/decisions/project-template/0912-a-pull-request-whose-plan-fixes-the-failed-runs-lands-while-the-line-is-stopped.md),
+  [NCodeGroup/project-template#1182](https://github.com/NCodeGroup/project-template/issues/1182),
+  [NCodeGroup/project-template#1202](https://github.com/NCodeGroup/project-template/issues/1202),
+  [NCodeGroup/project-template#1230](https://github.com/NCodeGroup/project-template/issues/1230),
+  [NCodeGroup/project-template#1238](https://github.com/NCodeGroup/project-template/issues/1238),
+  [NCodeGroup/project-template#1330](https://github.com/NCodeGroup/project-template/issues/1330),
+  [NCodeGroup/project-template#1338](https://github.com/NCodeGroup/project-template/issues/1338),
+  [NCodeGroup/project-template#1353](https://github.com/NCodeGroup/project-template/issues/1353)).
+- The package's release notes link `CHANGELOG.md` and the `changelog.d` entries that no release section holds yet,
+  each only where it exists
+  ([NCodeGroup/project-template#1454](https://github.com/NCodeGroup/project-template/issues/1454)).
+- The project follows project-template v0.213.1: the planning, execution, review and landing commands, prompts and
+  skills take the template's changes since v0.212.0, among them a plan format that reads the written `PLAN.md` for
+  an empty fenced block and says when a later step breaks an earlier check, `/run-feedback` resolving a landing
+  pull request's threads and turning auto-merge off and on once for one the merge queue never took, `/ship-plan`
+  linking a follow-up that waits for the plan's merge as blocked, and an issue that waits on an event no issue
+  tracks opening with a `Waits on` callout; `.template/Test-Readme.ps1` and `build/Update-Baseline.ps1` read a
+  project's `IsPackable` through MSBuild; `.template/Publish-Release.ps1` starts the publishing workflow on a
+  re-run after its dispatch failed; `build/Update-PublicApi.ps1` exits 0 when every project builds with its
+  updated files, 2 when lines need a hand edit and 1 when a build fails for another reason, and adds the
+  `*REMOVED*` line of each shipped entry an experimental ID prefix replaces; `.github/workflows/ci.yml` runs no
+  README layout check of its own, since `build/dod.ps1` runs it; `.github/workflows/raise-baseline.yml`'s pull
+  request says that a published baseline entry stays; and `.github/workflows/code-review.yml` checks out the
+  default branch with its tags, and decision records name the default-branch check that Stop the Line is moving to
+  ([ADR-0914](docs/decisions/project-template/0914-an-issue-that-waits-on-an-event-no-issue-tracks-opens-with-a-waits-on-callout.md),
+  [ADR-0917](docs/decisions/project-template/0917-the-default-branch-check-reads-workflow-triggers-without-a-package.md),
+  [ADR-0918](docs/decisions/project-template/0918-the-default-branch-check-prints-its-state-and-one-line-per-finding.md),
+  [ADR-0919](docs/decisions/project-template/0919-a-default-branch-check-that-cant-run-stops-the-line.md),
+  [NCodeGroup/project-template#1348](https://github.com/NCodeGroup/project-template/issues/1348),
+  [NCodeGroup/project-template#1453](https://github.com/NCodeGroup/project-template/issues/1453),
+  [NCodeGroup/project-template#1506](https://github.com/NCodeGroup/project-template/issues/1506),
+  [NCodeGroup/project-template#1509](https://github.com/NCodeGroup/project-template/issues/1509),
+  [NCodeGroup/project-template#1540](https://github.com/NCodeGroup/project-template/issues/1540)).
+
 ## [5.8.0] - 2026-12-13
 
 ### Added
@@ -632,7 +701,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First release after consolidating several projects into NCode.Buffers.
 
-[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.8.0...HEAD
+[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.8.1...HEAD
+[5.8.1]: https://github.com/NCodeGroup/Buffers/compare/v5.8.0...v5.8.1
 [5.8.0]: https://github.com/NCodeGroup/Buffers/compare/v5.7.1...v5.8.0
 [5.7.1]: https://github.com/NCodeGroup/Buffers/compare/v5.7.0...v5.7.1
 [5.7.0]: https://github.com/NCodeGroup/Buffers/compare/v5.6.1...v5.7.0

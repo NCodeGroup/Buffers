@@ -56,7 +56,8 @@ v5.0.2, ran as `github-actions[bot]` and started neither, and releases v5.0.0 to
 ## References
 
 - `.github/workflows/publish.yml`, `.github/workflows/release-provenance.yml`, `.github/workflows/raise-baseline.yml`
-- [ADR-1007](1007-a-workflow-raises-the-package-validation-baseline-after-each-release.md)
+- [ADR-1007](1007-a-workflow-raises-the-package-validation-baseline-after-each-release.md): a workflow raises the
+  package validation baseline after each release.
 - [Project-template ADR-0139](project-template/0139-releases-carry-build-provenance.md),
   [ADR-0137](project-template/0137-the-release-workflow-starts-package-publishing.md)
 - [#60](https://github.com/NCodeGroup/Buffers/issues/60)

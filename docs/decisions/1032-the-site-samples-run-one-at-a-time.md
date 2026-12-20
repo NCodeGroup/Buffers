@@ -37,6 +37,7 @@ It holds no class and no sample, and ADR-1010's other rules stand.
 
 ## References
 
-- [ADR-1010](1010-site-samples-are-compiled-tests-in-a-project-of-their-own-included-by-key-when-the-site-is-built.md)
+- [ADR-1010](1010-site-samples-are-compiled-tests-in-a-project-of-their-own-included-by-key-when-the-site-is-built.md):
+  site samples are compiled tests in a project of their own, included by key when the site is built.
 - [`tests/NCode.Buffers.Site.Tests/AssemblyInfo.cs`](../../tests/NCode.Buffers.Site.Tests/AssemblyInfo.cs)
 - https://github.com/NCodeGroup/Buffers/pull/124

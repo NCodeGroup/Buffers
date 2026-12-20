@@ -68,7 +68,10 @@ whitespace between.
 
 - [`src/NCode.Buffers/BinaryTextEncoding.cs`](../../src/NCode.Buffers/BinaryTextEncoding.cs)
 - [`src/NCode.Buffers/SequenceExtensions.cs`](../../src/NCode.Buffers/SequenceExtensions.cs)
-- [ADR-1027](1027-text-base64-hex-and-random-helpers-rent-their-output-and-return-its-owner.md)
-- [ADR-1031](1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md)
-- [ADR-1034](1034-the-public-api-takes-every-kind-of-memory-destination-ref-structs-included.md)
+- [ADR-1027](1027-text-base64-hex-and-random-helpers-rent-their-output-and-return-its-owner.md): text, Base64, hex and
+  random helpers rent their output and return its owner.
+- [ADR-1031](1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md): a strict
+  Base64url format decodes only the canonical unpadded text JOSE requires.
+- [ADR-1034](1034-the-public-api-takes-every-kind-of-memory-destination-ref-structs-included.md): the public API takes
+  every kind of memory destination, ref structs included.
 - https://github.com/NCodeGroup/Buffers/issues/140

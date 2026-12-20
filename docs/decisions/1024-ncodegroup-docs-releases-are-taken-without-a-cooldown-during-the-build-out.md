@@ -67,7 +67,8 @@ sites built with them are built out.
 ## References
 
 - [Project-template ADR-0009](project-template/0009-new-dependency-versions-wait-a-cooldown.md)
-- [ADR-1009](1009-the-documentation-site-is-narrative-guides-built-by-a-shared-toolchain-outside-this-repository.md)
+- [ADR-1009](1009-the-documentation-site-is-narrative-guides-built-by-a-shared-toolchain-outside-this-repository.md):
+  the documentation site is narrative guides, built by a shared toolchain outside this repository.
 - `.github/workflows/docs.yml`, `.github/dependabot.yml`
 - [NCodeGroup/docs releases](https://github.com/NCodeGroup/docs/releases)
 - [#81](https://github.com/NCodeGroup/Buffers/issues/81)

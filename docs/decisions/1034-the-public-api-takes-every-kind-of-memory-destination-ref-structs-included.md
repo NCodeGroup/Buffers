@@ -56,8 +56,10 @@ takes `ref TWriter writer` where `TWriter : IBufferWriter<T>, allows ref struct`
 
 ## References
 
-- [ADR-1027](1027-text-base64-hex-and-random-helpers-rent-their-output-and-return-its-owner.md)
-- [ADR-1033](1033-binary-text-helpers-write-to-a-callers-buffer-writer.md)
+- [ADR-1027](1027-text-base64-hex-and-random-helpers-rent-their-output-and-return-its-owner.md): text, Base64, hex and
+  random helpers rent their output and return its owner.
+- [ADR-1033](1033-binary-text-helpers-write-to-a-callers-buffer-writer.md): binary text helpers write to a caller's
+  buffer writer.
 - [`src/NCode.Buffers/BinaryTextEncoding.cs`](../../src/NCode.Buffers/BinaryTextEncoding.cs)
 - [`src/NCode.Buffers/FixedSpanBufferWriter.cs`](../../src/NCode.Buffers/FixedSpanBufferWriter.cs)
 - [`src/NCode.Buffers/Secret.cs`](../../src/NCode.Buffers/Secret.cs)

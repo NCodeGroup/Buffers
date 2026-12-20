@@ -38,4 +38,5 @@ one. This record states the rule as the code keeps it, so that a change to it is
 - `src/NCode.Buffers/BufferFactory.cs`
 - `src/NCode.Buffers/SequenceExtensions.cs`
 - `src/NCode.Buffers/PublicAPI.Shipped.txt`
-- [ADR-1001](1001-each-package-is-validated-against-the-last-released-package.md)
+- [ADR-1001](1001-each-package-is-validated-against-the-last-released-package.md): each package is validated against the
+  last released package.
