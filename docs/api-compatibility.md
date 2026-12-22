@@ -42,6 +42,14 @@ branch, unless a pull request from that branch is open
 and [ADR-0151](decisions/project-template/0151-release-follow-ups-are-jobs-publish-calls.md)).
 `./build/Update-Baseline.ps1 -Version <version>` makes the same raise by hand.
 
+To prove the comparison with a local pack, delete each `Microsoft.NET.ApiCompat.ValidatePackage.semaphore` file
+under the project folders first: the SDK's `RunPackageValidation` target skips a pack whose inputs haven't changed,
+and a baseline given only on the command line, such as `-p:PackageValidationBaselineVersion=<version>`, is no
+input, while a raise written to `src/NCode.Buffers/NCode.Buffers.csproj` changes one, so only the command-line
+form skips the comparison; CI packs in a fresh checkout, which holds no such file. A restore right after nuget.org
+published the baseline version can fail with `NU1102: Unable to find package <id> with version (= <version>)`
+while NuGet's HTTP cache still holds the package's older version list: `dotnet restore --no-http-cache` reads it again.
+
 An intended break in a new major version is recorded with
 `dotnet pack src/NCode.Buffers -p:ApiCompatGenerateSuppressionFile=true`, which writes
 `src/NCode.Buffers/CompatibilitySuppressions.xml`. That file is reviewed like the API diff. When `./build/Update-Baseline.ps1`
