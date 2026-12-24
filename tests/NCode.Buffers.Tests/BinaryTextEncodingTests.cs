@@ -3015,7 +3015,9 @@ public class BinaryTextEncodingTests
 
         using var second = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.Base64Url);
 
-        var isEqual = first.FixedTimeEquals(second.Reveal());
+        var secondText = second.Reveal();
+
+        var isEqual = first.FixedTimeEquals(secondText);
         Assert.False(isEqual);
     }
 
