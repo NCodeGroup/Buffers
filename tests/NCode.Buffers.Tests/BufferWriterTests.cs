@@ -49,11 +49,21 @@ public class BufferWriterTests
     }
 
     [Fact]
-    public void Write_EmptySpan_LeavesTheWriterWithoutAskingForASpan()
+    public void Write_EmptySpan_AsksTheWriterForNoSpan()
     {
-        var writer = Span<byte>.Empty.GetFixedBufferWriter();
+        var writer = new RecordingWriter();
 
-        BufferWriter.Write(ref writer, ReadOnlySpan<byte>.Empty);
+        BufferWriter.Write(writer, ReadOnlySpan<byte>.Empty);
+
+        Assert.Empty(writer.Requests);
+    }
+
+    [Fact]
+    public void Write_EmptySpan_AdvancesTheWriterByNothing()
+    {
+        var writer = new RecordingWriter();
+
+        BufferWriter.Write(writer, ReadOnlySpan<byte>.Empty);
 
         Assert.Equal(0, writer.WrittenCount);
     }
@@ -125,11 +135,12 @@ public class BufferWriterTests
 
         BufferWriter.WriteWithGrowth(writer, 20, TryFillThenWrite, initialSizeHint: 8);
 
-        Assert.Equal(3, writer.Destinations.Count);
-        var firstIsZeroed = !writer.Destinations[0].AsSpan().ContainsAnyExcept((byte)0);
-        var secondIsZeroed = !writer.Destinations[1].AsSpan().ContainsAnyExcept((byte)0);
-        Assert.True(firstIsZeroed);
-        Assert.True(secondIsZeroed);
+        Action<byte[]> isZeroed = destination =>
+            Assert.False(destination.AsSpan().ContainsAnyExcept((byte)0));
+        Action<byte[]> isNotZeroed = destination =>
+            Assert.True(destination.AsSpan().ContainsAnyExcept((byte)0));
+
+        Assert.Collection(writer.Destinations, isZeroed, isZeroed, isNotZeroed);
     }
 
     [Fact]
@@ -188,7 +199,7 @@ public class BufferWriterTests
     }
 
     [Fact]
-    public void WriteWithGrowth_CountLargerThanDestination_ThrowsInvalidOperationExceptionAndZeroes()
+    public void WriteWithGrowth_CountLargerThanDestination_ThrowsInvalidOperationException()
     {
         var writer = new RecordingWriter();
 
@@ -197,7 +208,29 @@ public class BufferWriterTests
         );
 
         Assert.Equal("The call wrote 9 bytes to a destination of 8 bytes.", exception.Message);
+    }
+
+    [Fact]
+    public void WriteWithGrowth_CountLargerThanDestination_LeavesTheWriterEmpty()
+    {
+        var writer = new RecordingWriter();
+
+        _ = Assert.Throws<InvalidOperationException>(() =>
+            BufferWriter.WriteWithGrowth(writer, 9, TryFillAndClaim, initialSizeHint: 8)
+        );
+
         Assert.Equal(0, writer.WrittenCount);
+    }
+
+    [Fact]
+    public void WriteWithGrowth_CountLargerThanDestination_ZeroesTheDestination()
+    {
+        var writer = new RecordingWriter();
+
+        _ = Assert.Throws<InvalidOperationException>(() =>
+            BufferWriter.WriteWithGrowth(writer, 9, TryFillAndClaim, initialSizeHint: 8)
+        );
+
         var isZeroed = !writer.Destinations[0].AsSpan().ContainsAnyExcept((byte)0);
         Assert.True(isZeroed);
     }
@@ -215,15 +248,36 @@ public class BufferWriterTests
     }
 
     [Fact]
-    public void WriteWithGrowth_TryWriteThrows_ZeroesTheDestinationAndRethrows()
+    public void WriteWithGrowth_TryWriteThrows_Rethrows()
     {
         var writer = new RecordingWriter();
 
         Assert.Throws<CryptographicTestException>(() =>
             BufferWriter.WriteWithGrowth(writer, 0, TryFillThenThrow, initialSizeHint: 8)
         );
+    }
+
+    [Fact]
+    public void WriteWithGrowth_TryWriteThrows_LeavesTheWriterEmpty()
+    {
+        var writer = new RecordingWriter();
+
+        _ = Assert.Throws<CryptographicTestException>(() =>
+            BufferWriter.WriteWithGrowth(writer, 0, TryFillThenThrow, initialSizeHint: 8)
+        );
 
         Assert.Equal(0, writer.WrittenCount);
+    }
+
+    [Fact]
+    public void WriteWithGrowth_TryWriteThrows_ZeroesTheDestination()
+    {
+        var writer = new RecordingWriter();
+
+        _ = Assert.Throws<CryptographicTestException>(() =>
+            BufferWriter.WriteWithGrowth(writer, 0, TryFillThenThrow, initialSizeHint: 8)
+        );
+
         var isZeroed = !writer.Destinations[0].AsSpan().ContainsAnyExcept((byte)0);
         Assert.True(isZeroed);
     }
