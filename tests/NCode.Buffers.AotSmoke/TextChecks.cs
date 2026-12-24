@@ -1,6 +1,7 @@
 // Copyright © NCode Group
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Security.Cryptography;
 using System.Text;
 
 namespace NCode.Buffers.AotSmoke;
@@ -21,6 +22,7 @@ internal static class TextChecks
             ("A string splits into segments without copies", StringSplitsIntoSegments),
             ("Random bytes become text in one call", RandomBytesBecomeText),
             ("Random bytes become text in a span", RandomBytesBecomeTextInSpan),
+            ("A value is framed with its big-endian length", ValueIsFramed),
         ];
 
     private static void FormatsRoundTrip()
@@ -114,5 +116,24 @@ internal static class TextChecks
         Check.Expect(isTextValid, "the random text is not upper-case hex");
         Check.Expect(isUtf8Written && bytesWritten == 43, "the random UTF-8 text is not 43 bytes");
         Check.Expect(isUtf8Valid, "the random UTF-8 text is not base64url");
+    }
+
+    private static void ValueIsFramed()
+    {
+        Span<byte> storage = stackalloc byte[16];
+        var writer = storage.GetFixedBufferWriter();
+        var count = LengthPrefixed.Write("A256GCM", ref writer);
+
+        using var fromText = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        LengthPrefixed.AppendData(fromText, "A256GCM");
+        var textDigest = fromText.GetHashAndReset();
+        var frameDigest = SHA256.HashData(writer.WrittenSpan);
+
+        var isFramed = writer.WrittenSpan.SequenceEqual("\0\0\0\u0007A256GCM"u8);
+        var isSameDigest = textDigest.AsSpan().SequenceEqual(frameDigest);
+
+        Check.Expect(count == 11, "the frame is not 11 bytes");
+        Check.Expect(isFramed, "the frame is not the big-endian length and the UTF-8 bytes");
+        Check.Expect(isSameDigest, "the hash did not take the frame");
     }
 }
