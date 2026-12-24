@@ -552,6 +552,137 @@ public class BufferFactoryTests
 
     #endregion
 
+    #region CreateString Tests
+
+    [Fact]
+    public void CreateString_ActionFillsTheString_ReturnsTheString()
+    {
+        var text = BufferFactory.CreateString(
+            5,
+            "hello",
+            static (ref FixedSpanBufferWriter<char> writer, string value) =>
+            {
+                var destination = writer.GetSpan(value.Length);
+                value.CopyTo(destination);
+                writer.Advance(value.Length);
+            }
+        );
+
+        Assert.Equal("hello", text);
+    }
+
+    [Fact]
+    public void CreateString_RefStructState_PassesTheState()
+    {
+        ReadOnlySpan<byte> digest = [0xDE, 0xAD, 0xBE, 0xEF];
+
+        var text = BufferFactory.CreateString(
+            8,
+            digest,
+            static (ref FixedSpanBufferWriter<char> writer, ReadOnlySpan<byte> bytes) =>
+                BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, ref writer)
+        );
+
+        Assert.Equal("deadbeef", text);
+    }
+
+    [Fact]
+    public void CreateString_ActionWritesTooFew_ThrowsInvalidOperationException()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            BufferFactory.CreateString(
+                6,
+                "hello",
+                static (ref FixedSpanBufferWriter<char> writer, string value) =>
+                {
+                    var destination = writer.GetSpan(value.Length);
+                    value.CopyTo(destination);
+                    writer.Advance(value.Length);
+                }
+            )
+        );
+
+        Assert.Equal("The action wrote 5 characters, but the string holds 6.", exception.Message);
+    }
+
+    [Fact]
+    public void CreateString_ActionAsksForTooMuch_ThrowsInvalidOperationException()
+    {
+        Assert.Throws<InvalidOperationException>(() =>
+            BufferFactory.CreateString(
+                4,
+                "hello",
+                static (ref FixedSpanBufferWriter<char> writer, string value) =>
+                {
+                    var destination = writer.GetSpan(value.Length);
+                    value.CopyTo(destination);
+                    writer.Advance(value.Length);
+                }
+            )
+        );
+    }
+
+    [Fact]
+    public void CreateString_ActionThrows_ThrowsTheActionsException()
+    {
+        var expected = new FormatException("The value is not valid.");
+
+        var exception = Assert.Throws<FormatException>(() =>
+            BufferFactory.CreateString(
+                4,
+                expected,
+                static (ref FixedSpanBufferWriter<char> writer, FormatException error) =>
+                {
+                    writer.Advance(2);
+                    throw error;
+                }
+            )
+        );
+
+        Assert.Same(expected, exception);
+    }
+
+    [Fact]
+    public void CreateString_ZeroLength_ReturnsEmptyWithoutCallingTheAction()
+    {
+        var calls = new int[1];
+
+        var text = BufferFactory.CreateString(
+            0,
+            calls,
+            static (ref FixedSpanBufferWriter<char> writer, int[] count) => count[0]++
+        );
+
+        Assert.Same(string.Empty, text);
+        Assert.Equal(0, calls[0]);
+    }
+
+    [Fact]
+    public void CreateString_NegativeLength_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BufferFactory.CreateString(
+                -1,
+                0,
+                static (ref FixedSpanBufferWriter<char> writer, int value) => { }
+            )
+        );
+
+        Assert.Equal("length", exception.ParamName);
+    }
+
+    [Fact]
+    public void CreateString_NullAction_ThrowsArgumentNullException()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            BufferFactory.CreateString(1, 0, (WriterAction<int>)null!)
+        );
+
+        Assert.Equal("action", exception.ParamName);
+    }
+
+    #endregion
+
     // Rent_WhenSensitiveAndTheSecureSharedPoolWasDisposed_ReturnsABuffer alone uses this type.
     // It disposes this type's Shared pool, so no other test's pool is affected.
     [StructLayout(LayoutKind.Sequential, Size = 8)]

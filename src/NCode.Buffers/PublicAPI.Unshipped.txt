@@ -1,1 +1,4 @@
 #nullable enable
+NCode.Buffers.WriterAction<TState>
+static NCode.Buffers.BufferFactory.CreateString<TState>(int length, TState state, NCode.Buffers.WriterAction<TState>! action) -> string!
+virtual NCode.Buffers.WriterAction<TState>.Invoke(ref NCode.Buffers.FixedSpanBufferWriter<char> writer, TState state) -> void

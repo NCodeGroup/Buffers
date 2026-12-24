@@ -604,4 +604,110 @@ public static class BufferFactory
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(initialCapacity);
         return new(initialCapacity);
     }
+
+    /// <summary>
+    /// Creates a string of exactly the given length, whose characters an action writes through a
+    /// <see cref="FixedSpanBufferWriter{T}"/> over the new string.
+    /// </summary>
+    /// <typeparam name="TState">
+    /// The type of the state passed to <paramref name="action"/>, which may be a ref struct such as a
+    /// <see cref="ReadOnlySpan{T}"/>.
+    /// </typeparam>
+    /// <param name="length">The number of characters in the string.</param>
+    /// <param name="state">The state to pass to <paramref name="action"/>.</param>
+    /// <param name="action">The action that writes every character of the string to the writer it is given.</param>
+    /// <returns>
+    /// The new string. When <paramref name="length"/> is 0, <see cref="string.Empty"/>, and
+    /// <paramref name="action"/> is not called.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="length"/> is negative.</exception>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="action"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when <paramref name="action"/> writes fewer than <paramref name="length"/> characters. The writer throws
+    /// its own <see cref="InvalidOperationException"/> when the action asks for more room than is left.
+    /// </exception>
+    /// <remarks>
+    /// The method calls <see cref="string.Create{TState}(int, TState, System.Buffers.SpanAction{char, TState})"/>, so the
+    /// characters are written once, into the string itself. When <paramref name="action"/> writes too few characters
+    /// or throws, the characters are zeroed before the exception leaves the method. A string is never zeroed after it
+    /// is returned, so keep a secret in a <see cref="Secret{T}"/> instead.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// byte[] digest = [0xDE, 0xAD, 0xBE, 0xEF];
+    /// var length = BinaryTextEncoding.GetEncodedLength(digest.Length, BinaryTextFormat.HexLower);
+    /// var text = BufferFactory.CreateString(
+    ///     length,
+    ///     digest,
+    ///     static (ref FixedSpanBufferWriter&lt;char&gt; writer, byte[] bytes) =&gt;
+    ///         BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, ref writer)
+    /// );
+    /// </code>
+    /// </example>
+    public static string CreateString<TState>(int length, TState state, WriterAction<TState> action)
+        where TState : allows ref struct
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        ArgumentNullException.ThrowIfNull(action);
+
+        var callerState = new CreateStringState<TState>(state, action);
+        return string.Create(length, callerState, FillString);
+    }
+
+    /// <summary>
+    /// Writes the characters of a string that <see cref="CreateString{TState}"/> creates, and checks that the action
+    /// wrote all of them.
+    /// </summary>
+    /// <typeparam name="TState">The type of the caller's state.</typeparam>
+    /// <param name="chars">The characters of the new string.</param>
+    /// <param name="state">The caller's state and action.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the action writes fewer characters than the string holds. The characters are zeroed first, as
+    /// they are when the action throws.
+    /// </exception>
+    private static void FillString<TState>(Span<char> chars, CreateStringState<TState> state)
+        where TState : allows ref struct
+    {
+        var writer = new FixedSpanBufferWriter<char>(chars);
+        try
+        {
+            state.Action(ref writer, state.State);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(chars);
+            throw;
+        }
+
+        if (writer.WrittenCount == chars.Length)
+        {
+            return;
+        }
+
+        CryptographicOperations.ZeroMemory(chars);
+        throw new InvalidOperationException(
+            $"The action wrote {writer.WrittenCount} characters, but the string holds {chars.Length}."
+        );
+    }
+
+    /// <summary>
+    /// The caller's state and action, which <see cref="CreateString{TState}"/> passes to
+    /// <see cref="string.Create{TState}(int, TState, System.Buffers.SpanAction{char, TState})"/> as one value.
+    /// </summary>
+    /// <typeparam name="TState">The type of the caller's state.</typeparam>
+    /// <param name="state">The caller's state.</param>
+    /// <param name="action">The caller's action.</param>
+    private readonly ref struct CreateStringState<TState>(TState state, WriterAction<TState> action)
+        where TState : allows ref struct
+    {
+        /// <summary>
+        /// Gets the caller's state.
+        /// </summary>
+        public TState State { get; } = state;
+
+        /// <summary>
+        /// Gets the caller's action.
+        /// </summary>
+        public WriterAction<TState> Action { get; } = action;
+    }
 }
