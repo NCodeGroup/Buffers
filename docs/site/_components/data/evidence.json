@@ -663,6 +663,9 @@
     "SiteEncodeSecretRandomText": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
     },
+    "SiteEncodeSecretRandomIntoSpan": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
+    },
     "SiteEncodeSecretCheckAndDecode": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/EncodeASecretSamples.cs"
     },
@@ -2318,6 +2321,16 @@
       "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
       "branch": "main",
       "label": "BinaryTextEncoding.CreateRandomString"
+    },
+    "Api.BinaryTextEncoding.TryCreateRandom": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.TryCreateRandom"
+    },
+    "Api.BinaryTextEncoding.TryCreateRandomUtf8": {
+      "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
+      "branch": "main",
+      "label": "BinaryTextEncoding.TryCreateRandomUtf8"
     },
     "Api.BinaryTextEncoding.EncodeToString": {
       "file": "src/NCode.Buffers/BinaryTextEncoding.cs",
