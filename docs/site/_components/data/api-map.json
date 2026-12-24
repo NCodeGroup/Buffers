@@ -2545,6 +2545,46 @@
       ]
     },
     {
+      "id": "binary-text-encoding-try-create-random",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "TryCreateRandom",
+      "signatures": [
+        "public static bool TryCreateRandom(int byteCount, BinaryTextFormat format, Span<char> destination, out int charsWritten)"
+      ],
+      "summary": "Makes `byteCount` random bytes, writes their text in the given format into a caller's span of characters and returns `true`, or returns `false`, writes nothing and makes no random bytes when the span is too short; the bytes are zeroed before it returns or throws.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `byteCount` is negative or so large that its text would be longer than `int.MaxValue` characters, or `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": {
+        "label": "BinaryTextEncoding.TryCreateRandom",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.TryCreateRandom(int byteCount, NCode.Buffers.BinaryTextFormat format, System.Span<char> destination, out int charsWritten) -> bool"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-try-create-random-utf8",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "TryCreateRandomUtf8",
+      "signatures": [
+        "public static bool TryCreateRandomUtf8(int byteCount, BinaryTextFormat format, Span<byte> utf8Destination, out int bytesWritten)"
+      ],
+      "summary": "Makes `byteCount` random bytes, writes their text in the given format into a caller's span as UTF-8 and returns `true`, or returns `false`, writes nothing and makes no random bytes when the span is too short; the bytes are zeroed before it returns or throws.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `byteCount` is negative or so large that its text would be longer than `int.MaxValue` characters, or `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": {
+        "label": "BinaryTextEncoding.TryCreateRandomUtf8",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.TryCreateRandomUtf8(int byteCount, NCode.Buffers.BinaryTextFormat format, System.Span<byte> utf8Destination, out int bytesWritten) -> bool"
+      ]
+    },
+    {
       "id": "binary-text-encoding-encode-to-string",
       "group": "secure-encoding",
       "type": "BinaryTextEncoding",
