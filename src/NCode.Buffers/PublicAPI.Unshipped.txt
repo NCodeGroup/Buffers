@@ -11,3 +11,10 @@ static NCode.Buffers.LengthPrefixed.Write(System.ReadOnlySpan<byte> value, Syste
 static NCode.Buffers.LengthPrefixed.Write(System.ReadOnlySpan<char> value, System.Buffers.IBufferWriter<byte>! writer) -> int
 static NCode.Buffers.LengthPrefixed.Write<TWriter>(System.ReadOnlySpan<byte> value, ref TWriter writer) -> int
 static NCode.Buffers.LengthPrefixed.Write<TWriter>(System.ReadOnlySpan<char> value, ref TWriter writer) -> int
+NCode.Buffers.BufferWriter
+NCode.Buffers.TryWriteFunc<TState>
+static NCode.Buffers.BufferWriter.Write<T, TWriter>(ref TWriter writer, System.ReadOnlySpan<T> value) -> void
+static NCode.Buffers.BufferWriter.Write<T>(System.Buffers.IBufferWriter<T>! writer, System.ReadOnlySpan<T> value) -> void
+static NCode.Buffers.BufferWriter.WriteWithGrowth<TState, TWriter>(ref TWriter writer, TState state, NCode.Buffers.TryWriteFunc<TState>! tryWrite, int initialSizeHint) -> int
+static NCode.Buffers.BufferWriter.WriteWithGrowth<TState>(System.Buffers.IBufferWriter<byte>! writer, TState state, NCode.Buffers.TryWriteFunc<TState>! tryWrite, int initialSizeHint) -> int
+virtual NCode.Buffers.TryWriteFunc<TState>.Invoke(TState state, System.Span<byte> destination, out int written) -> bool
