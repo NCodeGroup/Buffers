@@ -18,3 +18,9 @@ static NCode.Buffers.BufferWriter.Write<T>(System.Buffers.IBufferWriter<T>! writ
 static NCode.Buffers.BufferWriter.WriteWithGrowth<TState, TWriter>(ref TWriter writer, TState state, NCode.Buffers.TryWriteFunc<TState>! tryWrite, int initialSizeHint) -> int
 static NCode.Buffers.BufferWriter.WriteWithGrowth<TState>(System.Buffers.IBufferWriter<byte>! writer, TState state, NCode.Buffers.TryWriteFunc<TState>! tryWrite, int initialSizeHint) -> int
 virtual NCode.Buffers.TryWriteFunc<TState>.Invoke(TState state, System.Span<byte> destination, out int written) -> bool
+NCode.Buffers.ScratchSpanLease<T>
+NCode.Buffers.ScratchSpanLease<T>.Dispose() -> void
+NCode.Buffers.ScratchSpanLease<T>.IsRented.get -> bool
+NCode.Buffers.ScratchSpanLease<T>.ScratchSpanLease() -> void
+NCode.Buffers.ScratchSpanLease<T>.Span.get -> System.Span<T>
+static NCode.Buffers.BufferFactory.RentOrStack<T>(System.Span<T> stackBuffer, int length, bool isSensitive, out System.Span<T> span) -> NCode.Buffers.ScratchSpanLease<T>

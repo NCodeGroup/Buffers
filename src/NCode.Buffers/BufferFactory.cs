@@ -222,6 +222,64 @@ public static class BufferFactory
     }
 
     /// <summary>
+    /// Gives a scratch span of exactly the requested length: a slice of the caller's stack buffer when the length fits
+    /// it, and a buffer rented from the appropriate memory pool otherwise.
+    /// </summary>
+    /// <typeparam name="T">The type of elements in the buffer. Must be an unmanaged value type.</typeparam>
+    /// <param name="stackBuffer">
+    /// The caller's buffer, usually a <c>stackalloc</c>, which the caller allocates because a method can't allocate on
+    /// its caller's stack.
+    /// </param>
+    /// <param name="length">The exact length of the span needed.</param>
+    /// <param name="isSensitive">When <c>true</c>, the lease zeroes the span when it is disposed, on the stack or
+    /// rented, and a rental comes from <see cref="SecureMemoryPool{T}"/>, which pins it.
+    /// When <c>false</c>, a rental comes from <see cref="MemoryPool{T}.Shared"/>, and nothing is zeroed.</param>
+    /// <param name="span">
+    /// When this method returns, contains a <see cref="Span{T}"/> of exactly <paramref name="length"/> elements. It is
+    /// valid until the returned lease is disposed.
+    /// </param>
+    /// <returns>
+    /// A <see cref="ScratchSpanLease{T}"/> that holds the span and any rental. Dispose it, with <c>using</c>, so the
+    /// span is zeroed and the rental returned on success and on every exception.
+    /// </returns>
+    /// <remarks>
+    /// The stack buffer is used when <paramref name="length"/> is at most its length, so a length of 0 never rents.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// var length = 300;
+    /// using var lease = BufferFactory.RentOrStack(
+    ///     stackalloc byte[256],
+    ///     length,
+    ///     isSensitive: true,
+    ///     out Span&lt;byte&gt; scratch
+    /// );
+    /// // 300 bytes do not fit in 256, so scratch is rented; lease.IsRented is true.
+    /// // scratch is zeroed and returned to the pool when lease is disposed
+    /// </code>
+    /// </example>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="length"/> is negative.</exception>
+    public static ScratchSpanLease<T> RentOrStack<T>(
+        Span<T> stackBuffer,
+        int length,
+        bool isSensitive,
+        out Span<T> span
+    )
+        where T : unmanaged
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+
+        if (length <= stackBuffer.Length)
+        {
+            span = stackBuffer[..length];
+            return new ScratchSpanLease<T>(owner: null, span, isSensitive);
+        }
+
+        var owner = Rent(length, isSensitive, out span);
+        return new ScratchSpanLease<T>(owner, span, isSensitive);
+    }
+
+    /// <summary>
     /// Creates a pinned array of the specified type wrapped in a <see cref="SecureArrayLifetime{T}"/> that securely zeroes the memory upon disposal.
     /// </summary>
     /// <typeparam name="T">The type of elements in the array. Must be an unmanaged value type.</typeparam>

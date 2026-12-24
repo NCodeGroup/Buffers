@@ -312,6 +312,162 @@ public class BufferFactoryTests
 
     #endregion
 
+    #region RentOrStack Tests
+
+    [Fact]
+    public void RentOrStack_LengthFitsStackBuffer_ReturnsSliceOfStackBuffer()
+    {
+        Span<byte> stackBuffer = stackalloc byte[64];
+
+        using var lease = BufferFactory.RentOrStack(
+            stackBuffer,
+            48,
+            isSensitive: true,
+            out Span<byte> span
+        );
+
+        Assert.False(lease.IsRented);
+        Assert.Equal(48, span.Length);
+        Assert.Equal(48, lease.Span.Length);
+        var isStackSlice = span == stackBuffer[..48];
+        Assert.True(isStackSlice);
+    }
+
+    [Fact]
+    public void RentOrStack_LengthEqualsStackBuffer_UsesWholeStackBuffer()
+    {
+        Span<byte> stackBuffer = stackalloc byte[64];
+
+        using var lease = BufferFactory.RentOrStack(
+            stackBuffer,
+            64,
+            isSensitive: false,
+            out Span<byte> span
+        );
+
+        Assert.False(lease.IsRented);
+        var isStackBuffer = span == stackBuffer;
+        Assert.True(isStackBuffer);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RentOrStack_LengthLargerThanStackBuffer_RentsBufferOfThatLength(bool isSensitive)
+    {
+        Span<byte> stackBuffer = stackalloc byte[64];
+
+        using var lease = BufferFactory.RentOrStack(
+            stackBuffer,
+            65,
+            isSensitive,
+            out Span<byte> span
+        );
+
+        Assert.True(lease.IsRented);
+        Assert.Equal(65, span.Length);
+        var overlapsStack = span.Overlaps(stackBuffer);
+        Assert.False(overlapsStack);
+    }
+
+    [Fact]
+    public void RentOrStack_ZeroLengthAndEmptyStackBuffer_ReturnsEmptySpanWithoutRenting()
+    {
+        using var lease = BufferFactory.RentOrStack(
+            Span<byte>.Empty,
+            0,
+            isSensitive: true,
+            out Span<byte> span
+        );
+
+        Assert.False(lease.IsRented);
+        Assert.True(span.IsEmpty);
+    }
+
+    [Fact]
+    public void RentOrStack_NegativeLength_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            BufferFactory.RentOrStack(Span<byte>.Empty, -1, isSensitive: true, out Span<byte> _);
+        });
+
+        Assert.Equal("length", exception.ParamName);
+    }
+
+    [Fact]
+    public void RentOrStack_SensitiveOnStack_DisposeZeroesTheSpanOnly()
+    {
+        Span<byte> stackBuffer = stackalloc byte[64];
+        stackBuffer.Fill(0xA5);
+        var lease = BufferFactory.RentOrStack(stackBuffer, 48, isSensitive: true, out Span<byte> _);
+
+        lease.Dispose();
+
+        var firstNonZero = stackBuffer.IndexOfAnyExcept((byte)0);
+        Assert.Equal(48, firstNonZero);
+    }
+
+    [Fact]
+    public void RentOrStack_NotSensitiveOnStack_DisposeLeavesTheSpan()
+    {
+        Span<byte> stackBuffer = stackalloc byte[64];
+        stackBuffer.Fill(0xA5);
+        var lease = BufferFactory.RentOrStack(
+            stackBuffer,
+            48,
+            isSensitive: false,
+            out Span<byte> _
+        );
+
+        lease.Dispose();
+
+        var isUnchanged = !stackBuffer.ContainsAnyExcept((byte)0xA5);
+        Assert.True(isUnchanged);
+    }
+
+    [Fact]
+    public void RentOrStack_SensitiveRental_DisposeZeroesTheSpan()
+    {
+        var filler = new ScratchElement(-1, -1);
+        var lease = BufferFactory.RentOrStack(
+            Span<ScratchElement>.Empty,
+            10,
+            isSensitive: true,
+            out Span<ScratchElement> span
+        );
+        span.Fill(filler);
+
+        lease.Dispose();
+
+        var firstChanged = span.IndexOfAnyExcept(default(ScratchElement));
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Fact]
+    public void RentOrStack_SensitiveOnStack_ZeroesTheSpanWhenAnExceptionLeavesTheUsing()
+    {
+        Span<byte> stackBuffer = stackalloc byte[16];
+
+        try
+        {
+            using var lease = BufferFactory.RentOrStack(
+                stackBuffer,
+                16,
+                isSensitive: true,
+                out Span<byte> span
+            );
+            span.Fill(0xA5);
+            throw new InvalidOperationException("The work failed.");
+        }
+        catch (InvalidOperationException) { }
+
+        var isZeroed = !stackBuffer.ContainsAnyExcept((byte)0);
+        Assert.True(isZeroed);
+    }
+
+    #endregion
+
     #region CreatePinnedArray Tests
 
     [Fact]
@@ -694,4 +850,8 @@ public class BufferFactoryTests
     private readonly record struct RentSpanElement(long First, long Second);
 
     private readonly record struct WriterElement(long First, long Second);
+
+    // RentOrStack_SensitiveRental_DisposeZeroesTheSpan alone rents this type, so it reads a span no other test's
+    // rental reuses.
+    private readonly record struct ScratchElement(long First, long Second);
 }
