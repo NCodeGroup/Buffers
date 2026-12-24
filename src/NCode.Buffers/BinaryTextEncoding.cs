@@ -1324,6 +1324,87 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Creates cryptographically strong random bytes of the given count, and returns their text in the format as a
+    /// <see cref="Secret{T}"/>, so text that is itself a secret never reaches a <see cref="string"/>.
+    /// </summary>
+    /// <param name="byteCount">The number of random bytes to create.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>
+    /// A new <see cref="Secret{T}"/> that the caller must dispose, which holds the text of the random bytes, of the
+    /// length <see cref="GetEncodedLength"/> gives for <paramref name="byteCount"/> and <paramref name="format"/>.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The random bytes are made in a sensitive buffer from <see cref="BufferFactory"/>, which is zeroed before the
+    /// method returns or throws. The text is encoded straight into the secret's sensitive buffer, which is zeroed
+    /// when the secret is disposed, and into no other buffer.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var token = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.Base64Url);
+    /// ReadOnlySpan&lt;char&gt; text = token.Reveal();
+    /// </code>
+    /// </example>
+    public static Secret<char> CreateRandomSecret(int byteCount, BinaryTextFormat format)
+    {
+        var textPool = BufferFactory.ChoosePool<char>(isSensitive: true);
+        return CreateRandomSecret(byteCount, format, textPool);
+    }
+
+    /// <summary>
+    /// Creates cryptographically strong random bytes of the given count, and returns their text in the format as a
+    /// <see cref="Secret{T}"/> whose buffer is rented from <paramref name="textPool"/>.
+    /// </summary>
+    /// <param name="byteCount">The number of random bytes to create.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="textPool">
+    /// The pool the secret's buffer is rented from, which is the secure pool for every caller but a test.
+    /// </param>
+    /// <returns>A new <see cref="Secret{T}"/> that the caller must dispose, which holds the text.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// When renting or filling the secret's buffer throws, the buffer is disposed, and the random bytes are zeroed,
+    /// before the exception leaves.
+    /// </remarks>
+    internal static Secret<char> CreateRandomSecret(
+        int byteCount,
+        BinaryTextFormat format,
+        MemoryPool<char> textPool
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
+        ValidateFormat(format);
+        ThrowIfTooLongToEncode(byteCount, format, nameof(byteCount));
+
+        var length = GetEncodedLengthCore(byteCount, format);
+        using var bytesOwner = BufferFactory.RentRandom(
+            byteCount,
+            isSensitive: true,
+            out Span<byte> bytes
+        );
+        var textOwner = textPool.Rent(length);
+        try
+        {
+            var text = textOwner.Memory[..length];
+            Encode(bytes, format, text.Span);
+            return new Secret<char>(textOwner, text);
+        }
+        catch
+        {
+            textOwner.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
     /// Decodes the text in the format, and returns the bytes as an array.
     /// </summary>
     /// <param name="text">The text to decode.</param>
