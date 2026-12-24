@@ -31,7 +31,7 @@ public class LengthPrefixedTests
     [Fact]
     public void GetByteCount_InvalidString_ThrowsArgumentException()
     {
-        Assert.ThrowsAny<ArgumentException>(() => LengthPrefixed.GetByteCount(InvalidText));
+        _ = Assert.ThrowsAny<ArgumentException>(() => LengthPrefixed.GetByteCount(InvalidText));
     }
 
     [Fact]
@@ -111,11 +111,18 @@ public class LengthPrefixedTests
     }
 
     [Fact]
-    public void Write_InvalidString_ThrowsArgumentExceptionAndLeavesTheWriter()
+    public void Write_InvalidString_ThrowsArgumentException()
     {
         using var writer = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
 
-        Assert.ThrowsAny<ArgumentException>(() => LengthPrefixed.Write(InvalidText, writer));
+        _ = Assert.ThrowsAny<ArgumentException>(() => LengthPrefixed.Write(InvalidText, writer));
+    }
+
+    [Fact]
+    public void Write_InvalidString_LeavesTheWriterEmpty()
+    {
+        using var writer = BufferFactory.CreateContiguousBufferWriter(isSensitive: false);
+        _ = Assert.ThrowsAny<ArgumentException>(() => LengthPrefixed.Write(InvalidText, writer));
 
         Assert.Equal(0, writer.WrittenCount);
     }
@@ -240,12 +247,19 @@ public class LengthPrefixedTests
     }
 
     [Fact]
-    public void AppendData_InvalidString_ThrowsArgumentExceptionAndAppendsNothing()
+    public void AppendData_InvalidString_ThrowsArgumentException()
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+
+        _ = Assert.ThrowsAny<ArgumentException>(() => LengthPrefixed.AppendData(hash, InvalidText));
+    }
+
+    [Fact]
+    public void AppendData_InvalidString_AppendsNothing()
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var expected = SHA256.HashData(ReadOnlySpan<byte>.Empty);
-
-        Assert.ThrowsAny<ArgumentException>(() => LengthPrefixed.AppendData(hash, InvalidText));
+        _ = Assert.ThrowsAny<ArgumentException>(() => LengthPrefixed.AppendData(hash, InvalidText));
 
         var digest = hash.GetHashAndReset();
         Assert.Equal(expected, digest);
