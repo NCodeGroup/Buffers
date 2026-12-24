@@ -23,11 +23,14 @@ depends on Nerdbank.Streams, whose `Sequence<T>` the pooled buffer writers retur
 
 | Component | Role |
 | --- | --- |
-| `BufferFactory` | Rents buffers, random bytes (`RentRandom`) and creates writers (`CreateContiguousBufferWriter`) and streams (`CreatePooledStream`); `isSensitive` chooses the secure pool or the shared pool |
+| `BufferFactory` | Rents buffers, random bytes (`RentRandom`) and creates writers (`CreateContiguousBufferWriter`) and streams (`CreatePooledStream`), gives a caller's stack span or a rental when it doesn't fit (`RentOrStack`) and creates a string that a `WriterAction<TState>` writes in place (`CreateString`); `isSensitive` chooses the secure pool or the shared pool |
 | `SecureMemoryPool<T>`, `SecureMemory<T>` | A `MemoryPool<T>` of pinned arrays from the Pinned Object Heap, each zeroed with `CryptographicOperations.ZeroMemory` before it is reused or released; buffers up to `PageSize` (4096 bytes) are cached, larger ones are allocated per rent; every rent returns a new `SecureMemory<T>`, whose first `Dispose` zeroes its array and returns it to the pool |
 | `Gen2GcCallback` | Calls the pool on the finalizer thread after each generation 2 collection, and after the first one or two collections of any generation once the pool is created, so it drops its cached buffers when the memory load is at or above `HighPressureThreshold` times the GC's high memory load threshold |
 | `SecureArrayLifetime<T>`, `SecureSpanLifetime<T>` | `ref struct`s that zero an array they allocate pinned, or a span the caller has, on `Dispose` |
 | `FixedSpanBufferWriter<T>`, `FixedMemoryBufferWriter<T>` | `IBufferWriter<T>` over a fixed span or `Memory<T>`, throwing when it would pass its capacity |
+| `BufferWriter`, `TryWriteFunc<TState>` | A span copy into any buffer writer, ref structs included, and a growing `Try…` export that zeroes each span it abandons |
+| `LengthPrefixed` | A four-byte big-endian length then the bytes, text as strict UTF-8, into any buffer writer or an `IncrementalHash` |
+| `ScratchSpanLease<T>` | The lease `RentOrStack` returns, which zeroes the span on dispose when it is sensitive |
 | `MemorySegment<T>`, `SequenceExtensions`, `RefSpanLease<T>`, `EmptyMemory<T>` | Build a `ReadOnlySequence<T>` from blocks, and read a `ReadOnlySequence<T>` or a `Sequence<T>` as one span, copying into a rented buffer only when it spans several segments |
 | `StringSegments`, `StringExtensions` | Split a string or `ReadOnlyMemory<char>` into segments that slice the original |
 | `SecureEncoding` | UTF-8 and ASCII encodings that throw on invalid input instead of substituting characters |
