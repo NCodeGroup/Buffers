@@ -2,3 +2,12 @@
 NCode.Buffers.WriterAction<TState>
 static NCode.Buffers.BufferFactory.CreateString<TState>(int length, TState state, NCode.Buffers.WriterAction<TState>! action) -> string!
 virtual NCode.Buffers.WriterAction<TState>.Invoke(ref NCode.Buffers.FixedSpanBufferWriter<char> writer, TState state) -> void
+NCode.Buffers.LengthPrefixed
+static NCode.Buffers.LengthPrefixed.AppendData(System.Security.Cryptography.IncrementalHash! hash, System.ReadOnlySpan<byte> value) -> void
+static NCode.Buffers.LengthPrefixed.AppendData(System.Security.Cryptography.IncrementalHash! hash, System.ReadOnlySpan<char> value) -> void
+static NCode.Buffers.LengthPrefixed.GetByteCount(System.ReadOnlySpan<byte> value) -> int
+static NCode.Buffers.LengthPrefixed.GetByteCount(System.ReadOnlySpan<char> value) -> int
+static NCode.Buffers.LengthPrefixed.Write(System.ReadOnlySpan<byte> value, System.Buffers.IBufferWriter<byte>! writer) -> int
+static NCode.Buffers.LengthPrefixed.Write(System.ReadOnlySpan<char> value, System.Buffers.IBufferWriter<byte>! writer) -> int
+static NCode.Buffers.LengthPrefixed.Write<TWriter>(System.ReadOnlySpan<byte> value, ref TWriter writer) -> int
+static NCode.Buffers.LengthPrefixed.Write<TWriter>(System.ReadOnlySpan<char> value, ref TWriter writer) -> int
