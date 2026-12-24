@@ -136,9 +136,15 @@ public class BufferWriterTests
         BufferWriter.WriteWithGrowth(writer, 20, TryFillThenWrite, initialSizeHint: 8);
 
         Action<byte[]> isZeroed = destination =>
-            Assert.False(destination.AsSpan().ContainsAnyExcept((byte)0));
+        {
+            var hasNonZero = destination.AsSpan().ContainsAnyExcept((byte)0);
+            Assert.False(hasNonZero);
+        };
         Action<byte[]> isNotZeroed = destination =>
-            Assert.True(destination.AsSpan().ContainsAnyExcept((byte)0));
+        {
+            var hasData = destination.AsSpan().ContainsAnyExcept((byte)0);
+            Assert.True(hasData);
+        };
 
         Assert.Collection(writer.Destinations, isZeroed, isZeroed, isNotZeroed);
     }
