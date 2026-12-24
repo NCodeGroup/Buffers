@@ -36,7 +36,8 @@ public class ScratchSpanLeaseTests
     {
         var owner = new RecordingOwner(16);
         owner.Memory.Span.Fill(0xA5);
-        var lease = new ScratchSpanLease<byte>(owner, owner.Memory.Span[..8], isSensitive: true);
+        var scratch = owner.Memory.Span[..8];
+        var lease = new ScratchSpanLease<byte>(owner, scratch, isSensitive: true);
 
         lease.Dispose();
 
