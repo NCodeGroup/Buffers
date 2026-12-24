@@ -91,6 +91,26 @@ public class FixedSizeBufferSamples
     }
 
     [Fact]
+    public void SiteFixedBufferLengthPrefixedSample_Runs()
+    {
+        // begin-snippet: SiteFixedBufferLengthPrefixed
+        Span<byte> frame = stackalloc byte[64];
+        var writer = frame.GetFixedBufferWriter();
+        LengthPrefixed.Write("hello"u8, ref writer);
+
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        LengthPrefixed.AppendData(hash, "A256GCM");
+        byte[] digest = hash.GetHashAndReset();
+        // end-snippet
+
+        ReadOnlySpan<byte> expectedFrame = [0, 0, 0, 5, 0x68, 0x65, 0x6C, 0x6C, 0x6F];
+        bool frameMatches = writer.WrittenSpan.SequenceEqual(expectedFrame);
+        Assert.True(frameMatches);
+        byte[] expectedDigest = SHA256.HashData("\0\0\0\u0007A256GCM"u8);
+        Assert.Equal(expectedDigest, digest);
+    }
+
+    [Fact]
     public void SiteFixedBufferCreateStringSample_Runs()
     {
         // begin-snippet: SiteFixedBufferCreateString

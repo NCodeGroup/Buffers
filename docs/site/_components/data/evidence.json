@@ -570,6 +570,9 @@
     "SiteFixedBufferFrame": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/FixedSizeBufferSamples.cs"
     },
+    "SiteFixedBufferLengthPrefixed": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/FixedSizeBufferSamples.cs"
+    },
     "SiteFixedBufferCreateString": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/FixedSizeBufferSamples.cs"
     },
@@ -1497,6 +1500,11 @@
         52
       ],
       "match": "public static class BufferFactory"
+    },
+    "Api.LengthPrefixed": {
+      "file": "src/NCode.Buffers/LengthPrefixed.cs",
+      "branch": "main",
+      "label": "LengthPrefixed"
     },
     "Api.BufferFactory.CreateString": {
       "file": "src/NCode.Buffers/BufferFactory.cs",

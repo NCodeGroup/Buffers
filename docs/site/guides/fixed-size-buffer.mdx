@@ -60,6 +60,20 @@ The writer works over memory you already have, such as a `stackalloc` span. It c
 
 The sample writes `hello` and asserts the nine bytes: the length 5 as four bytes, big-endian, then the payload. <Proof sample="SiteFixedBufferFrame" />
 
+### With LengthPrefixed
+
+That frame, the length as four bytes, big-endian, then the bytes, is how a key derivation such as JWE's Concat KDF
+takes each of its values. `LengthPrefixed` writes it in one call to any buffer writer, ref structs included, or appends
+it to an `IncrementalHash`. Text is encoded as strict UTF-8, which throws on invalid UTF-16 instead of substituting a
+character. <Proof source="Api.LengthPrefixed" />
+
+```cs snippet=SiteFixedBufferLengthPrefixed title="Frames.cs" "LengthPrefixed.Write(" "LengthPrefixed.AppendData(" wrap
+```
+
+`Write` asks the writer for the whole frame at once and advances it once. `AppendData` encodes text in a sensitive
+rental, which it zeroes before it returns. The sample asserts the same nine bytes, and the hash of the length 7 as four
+bytes followed by `A256GCM`. <Proof sample="SiteFixedBufferLengthPrefixed" />
+
 ### A string of a known length
 
 When the result is a `string` and you know its length, `BufferFactory.CreateString` hands your callback a
