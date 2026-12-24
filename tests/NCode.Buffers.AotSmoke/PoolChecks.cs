@@ -16,6 +16,7 @@ internal static class PoolChecks
     public static (string Name, Action Run)[] All =>
         [
             ("The secure pool reuses a returned buffer", PoolReusesBuffer),
+            ("A scratch span comes from the stack or the pool", ScratchSpanFromStackOrPool),
             ("The secure pool reports each rental through its static meter", PoolReportsRentals),
             (
                 "The secure pool drops its cache after a collection when memory pressure is high",
@@ -50,6 +51,37 @@ internal static class PoolChecks
         var reported = Interlocked.Read(ref rentals);
 
         Check.Expect(reported >= 1, "the meter reported no rental");
+    }
+
+    private static void ScratchSpanFromStackOrPool()
+    {
+        Span<byte> stackBuffer = stackalloc byte[16];
+        stackBuffer.Fill(0xA5);
+
+        using (
+            var small = BufferFactory.RentOrStack(
+                stackBuffer,
+                8,
+                isSensitive: true,
+                out Span<byte> _
+            )
+        )
+        {
+            Check.Expect(!small.IsRented, "a length that fits the stack buffer was rented");
+        }
+
+        using var large = BufferFactory.RentOrStack(
+            stackBuffer,
+            32,
+            isSensitive: true,
+            out Span<byte> span
+        );
+
+        var isZeroed = !stackBuffer[..8].ContainsAnyExcept((byte)0);
+
+        Check.Expect(isZeroed, "the lease did not zero the stack span");
+        Check.Expect(large.IsRented, "a length larger than the stack buffer was not rented");
+        Check.Expect(span.Length == 32, "the rented span is not the requested length");
     }
 
     private static void PoolTrimsAfterCollection()
