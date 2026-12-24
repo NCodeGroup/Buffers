@@ -102,6 +102,53 @@ public class EncodeASecretSamples
     }
 
     [Fact]
+    public void SiteEncodeSecretRandomTextSample_Runs()
+    {
+        // begin-snippet: SiteEncodeSecretRandomText
+        // A random token as Base64url text in one call, in a secret that is zeroed on dispose.
+        using var token = BinaryTextEncoding.CreateRandomSecret(
+            32,
+            BinaryTextFormat.Base64Url
+        );
+
+        // A random nonce that is not secret, as a string.
+        var nonce = BinaryTextEncoding.CreateRandomString(16, BinaryTextFormat.HexLower);
+        // end-snippet
+
+        var tokenText = token.Reveal();
+        var isTokenValid = BinaryTextEncoding.IsValid(
+            tokenText,
+            BinaryTextFormat.Base64Url
+        );
+        Assert.Equal(43, tokenText.Length);
+        Assert.True(isTokenValid);
+        Assert.Equal(32, nonce.Length);
+    }
+
+    [Fact]
+    public void SiteEncodeSecretRandomIntoSpanSample_Runs()
+    {
+        // begin-snippet: SiteEncodeSecretRandomIntoSpan
+        // A random key as UTF-8 Base64url text, written into a span you own and zero.
+        var length = BinaryTextEncoding.GetEncodedLength(32, BinaryTextFormat.Base64Url);
+        Span<byte> utf8 = stackalloc byte[length];
+        using var utf8Lifetime = utf8.GetSecureLifetime();
+
+        var isWritten = BinaryTextEncoding.TryCreateRandomUtf8(
+            32,
+            BinaryTextFormat.Base64Url,
+            utf8,
+            out var bytesWritten
+        );
+        // end-snippet
+
+        var isValid = BinaryTextEncoding.IsValidUtf8(utf8, BinaryTextFormat.Base64Url);
+        Assert.True(isWritten);
+        Assert.Equal(43, bytesWritten);
+        Assert.True(isValid);
+    }
+
+    [Fact]
     public void SiteEncodeSecretStrictBase64UrlSample_Runs()
     {
         const string text = "-__-AQ";

@@ -1284,6 +1284,247 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Creates cryptographically strong random bytes of the given count, and returns their text in the format as a
+    /// string.
+    /// </summary>
+    /// <param name="byteCount">The number of random bytes to create.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>
+    /// The text of the random bytes, of the length <see cref="GetEncodedLength"/> gives for
+    /// <paramref name="byteCount"/> and <paramref name="format"/>.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The random bytes are made in a sensitive buffer from <see cref="BufferFactory"/>, which is zeroed before the
+    /// method returns or throws. Nothing zeroes the returned string, so use the method only for text that is not a
+    /// secret, such as a nonce or an identifier. For text that is itself a secret, use
+    /// <c>CreateRandomSecret</c>, which never makes a string.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// var nonce = BinaryTextEncoding.CreateRandomString(16, BinaryTextFormat.Base64Url);
+    /// </code>
+    /// </example>
+    public static string CreateRandomString(int byteCount, BinaryTextFormat format)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
+        ValidateFormat(format);
+        ThrowIfTooLongToEncode(byteCount, format, nameof(byteCount));
+
+        using var owner = BufferFactory.RentRandom(
+            byteCount,
+            isSensitive: true,
+            out Span<byte> bytes
+        );
+        return EncodeToString(bytes, format);
+    }
+
+    /// <summary>
+    /// Creates cryptographically strong random bytes of the given count, and returns their text in the format as a
+    /// <see cref="Secret{T}"/>, so text that is itself a secret never reaches a <see cref="string"/>.
+    /// </summary>
+    /// <param name="byteCount">The number of random bytes to create.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>
+    /// A new <see cref="Secret{T}"/> that the caller must dispose, which holds the text of the random bytes, of the
+    /// length <see cref="GetEncodedLength"/> gives for <paramref name="byteCount"/> and <paramref name="format"/>.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The random bytes are made in a sensitive buffer from <see cref="BufferFactory"/>, which is zeroed before the
+    /// method returns or throws. The text is encoded straight into the secret's sensitive buffer, which is zeroed
+    /// when the secret is disposed, and into no other buffer.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using var token = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.Base64Url);
+    /// ReadOnlySpan&lt;char&gt; text = token.Reveal();
+    /// </code>
+    /// </example>
+    public static Secret<char> CreateRandomSecret(int byteCount, BinaryTextFormat format)
+    {
+        var textPool = BufferFactory.ChoosePool<char>(isSensitive: true);
+        return CreateRandomSecret(byteCount, format, textPool);
+    }
+
+    /// <summary>
+    /// Creates cryptographically strong random bytes of the given count, and returns their text in the format as a
+    /// <see cref="Secret{T}"/> whose buffer is rented from <paramref name="textPool"/>.
+    /// </summary>
+    /// <param name="byteCount">The number of random bytes to create.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="textPool">
+    /// The pool the secret's buffer is rented from, which is the secure pool for every caller but a test.
+    /// </param>
+    /// <returns>A new <see cref="Secret{T}"/> that the caller must dispose, which holds the text.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// When renting or filling the secret's buffer throws, the buffer is disposed, and the random bytes are zeroed,
+    /// before the exception leaves.
+    /// </remarks>
+    internal static Secret<char> CreateRandomSecret(
+        int byteCount,
+        BinaryTextFormat format,
+        MemoryPool<char> textPool
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
+        ValidateFormat(format);
+        ThrowIfTooLongToEncode(byteCount, format, nameof(byteCount));
+
+        var length = GetEncodedLengthCore(byteCount, format);
+        using var bytesOwner = BufferFactory.RentRandom(
+            byteCount,
+            isSensitive: true,
+            out Span<byte> bytes
+        );
+        var textOwner = textPool.Rent(length);
+        try
+        {
+            var text = textOwner.Memory[..length];
+            Encode(bytes, format, text.Span);
+            return new Secret<char>(textOwner, text);
+        }
+        catch
+        {
+            textOwner.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Creates cryptographically strong random bytes of the given count, and writes their text in the format into the
+    /// caller's span, when the span is long enough.
+    /// </summary>
+    /// <param name="byteCount">The number of random bytes to create.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="destination">The span that receives the text.</param>
+    /// <param name="charsWritten">
+    /// The number of characters written to <paramref name="destination"/>, which is the length
+    /// <see cref="GetEncodedLength"/> gives for <paramref name="byteCount"/> and <paramref name="format"/>, or 0 when
+    /// the method returns <see langword="false"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the text fits in <paramref name="destination"/>; otherwise,
+    /// <see langword="false"/>, and <paramref name="destination"/> is left as it was.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value. <paramref name="destination"/> is left as it was.
+    /// </exception>
+    /// <remarks>
+    /// The random bytes are made in a sensitive buffer from <see cref="BufferFactory"/>, which is zeroed before the
+    /// method returns or throws. When <paramref name="destination"/> is too short, no random bytes are made. The
+    /// caller owns <paramref name="destination"/>, and zeroes it when the text is a secret.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// Span&lt;char&gt; text = stackalloc char[43];
+    /// using var lifetime = text.GetSecureLifetime();
+    /// var success = BinaryTextEncoding.TryCreateRandom(32, BinaryTextFormat.Base64Url, text, out var count);
+    /// </code>
+    /// </example>
+    public static bool TryCreateRandom(
+        int byteCount,
+        BinaryTextFormat format,
+        Span<char> destination,
+        out int charsWritten
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
+        ValidateFormat(format);
+        ThrowIfTooLongToEncode(byteCount, format, nameof(byteCount));
+
+        var length = GetEncodedLengthCore(byteCount, format);
+        if (destination.Length < length)
+        {
+            charsWritten = 0;
+            return false;
+        }
+
+        using var owner = BufferFactory.RentRandom(
+            byteCount,
+            isSensitive: true,
+            out Span<byte> bytes
+        );
+        charsWritten = Encode(bytes, format, destination[..length]);
+        return true;
+    }
+
+    /// <summary>
+    /// Creates cryptographically strong random bytes of the given count, and writes their text in the format into the
+    /// caller's span as UTF-8, when the span is long enough.
+    /// </summary>
+    /// <param name="byteCount">The number of random bytes to create.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <param name="utf8Destination">The span that receives the UTF-8 bytes of the text.</param>
+    /// <param name="bytesWritten">
+    /// The number of bytes written to <paramref name="utf8Destination"/>, which is the length
+    /// <see cref="GetEncodedLength"/> gives for <paramref name="byteCount"/> and <paramref name="format"/>, or 0 when
+    /// the method returns <see langword="false"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the text fits in <paramref name="utf8Destination"/>; otherwise,
+    /// <see langword="false"/>, and <paramref name="utf8Destination"/> is left as it was.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value. <paramref name="utf8Destination"/> is left as it was.
+    /// </exception>
+    /// <remarks>
+    /// The random bytes are made in a sensitive buffer from <see cref="BufferFactory"/>, which is zeroed before the
+    /// method returns or throws. When <paramref name="utf8Destination"/> is too short, no random bytes are made. The
+    /// caller owns <paramref name="utf8Destination"/>, and zeroes it when the text is a secret.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// Span&lt;byte&gt; utf8 = stackalloc byte[43];
+    /// using var lifetime = utf8.GetSecureLifetime();
+    /// var success = BinaryTextEncoding.TryCreateRandomUtf8(32, BinaryTextFormat.Base64Url, utf8, out var count);
+    /// </code>
+    /// </example>
+    public static bool TryCreateRandomUtf8(
+        int byteCount,
+        BinaryTextFormat format,
+        Span<byte> utf8Destination,
+        out int bytesWritten
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
+        ValidateFormat(format);
+        ThrowIfTooLongToEncode(byteCount, format, nameof(byteCount));
+
+        var length = GetEncodedLengthCore(byteCount, format);
+        if (utf8Destination.Length < length)
+        {
+            bytesWritten = 0;
+            return false;
+        }
+
+        using var owner = BufferFactory.RentRandom(
+            byteCount,
+            isSensitive: true,
+            out Span<byte> bytes
+        );
+        bytesWritten = EncodeUtf8(bytes, format, utf8Destination[..length]);
+        return true;
+    }
+
+    /// <summary>
     /// Decodes the text in the format, and returns the bytes as an array.
     /// </summary>
     /// <param name="text">The text to decode.</param>

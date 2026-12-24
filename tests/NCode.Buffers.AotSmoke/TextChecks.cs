@@ -19,6 +19,8 @@ internal static class TextChecks
                 SecureEncodingsAreStrict
             ),
             ("A string splits into segments without copies", StringSplitsIntoSegments),
+            ("Random bytes become text in one call", RandomBytesBecomeText),
+            ("Random bytes become text in a span", RandomBytesBecomeTextInSpan),
         ];
 
     private static void FormatsRoundTrip()
@@ -71,5 +73,46 @@ internal static class TextChecks
 
         Check.Expect(segments.Count == 4, "the string did not split into four segments");
         Check.Expect(length == 4, "the segments do not hold the text between the separators");
+    }
+
+    private static void RandomBytesBecomeText()
+    {
+        var nonce = BinaryTextEncoding.CreateRandomString(16, BinaryTextFormat.HexLower);
+        using var token = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.Base64Url);
+        var tokenText = token.Reveal();
+
+        var isNonceValid = BinaryTextEncoding.IsValid(nonce, BinaryTextFormat.HexLower);
+        var isTokenValid = BinaryTextEncoding.IsValid(tokenText, BinaryTextFormat.Base64Url);
+
+        Check.Expect(nonce.Length == 32, "the random string is not the text of 16 bytes");
+        Check.Expect(isNonceValid, "the random string is not hex");
+        Check.Expect(tokenText.Length == 43, "the random secret is not the text of 32 bytes");
+        Check.Expect(isTokenValid, "the random secret is not base64url");
+    }
+
+    private static void RandomBytesBecomeTextInSpan()
+    {
+        Span<char> text = stackalloc char[32];
+        Span<byte> utf8 = stackalloc byte[43];
+
+        var isTextWritten = BinaryTextEncoding.TryCreateRandom(
+            16,
+            BinaryTextFormat.HexUpper,
+            text,
+            out var charsWritten
+        );
+        var isUtf8Written = BinaryTextEncoding.TryCreateRandomUtf8(
+            32,
+            BinaryTextFormat.Base64Url,
+            utf8,
+            out var bytesWritten
+        );
+        var isTextValid = BinaryTextEncoding.IsValid(text, BinaryTextFormat.HexUpper);
+        var isUtf8Valid = BinaryTextEncoding.IsValidUtf8(utf8, BinaryTextFormat.Base64Url);
+
+        Check.Expect(isTextWritten && charsWritten == 32, "the random text is not 32 characters");
+        Check.Expect(isTextValid, "the random text is not upper-case hex");
+        Check.Expect(isUtf8Written && bytesWritten == 43, "the random UTF-8 text is not 43 bytes");
+        Check.Expect(isUtf8Valid, "the random UTF-8 text is not base64url");
     }
 }

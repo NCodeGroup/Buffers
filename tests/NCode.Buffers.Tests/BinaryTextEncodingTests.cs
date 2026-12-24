@@ -2904,6 +2904,516 @@ public class BinaryTextEncodingTests
 
     #endregion
 
+    #region CreateRandomString Tests
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void CreateRandomString_EveryFormatAndLength_ReturnsTheTextOfThatManyBytes(
+        BinaryTextFormat format,
+        int byteCount
+    )
+    {
+        var expectedLength = BinaryTextEncoding.GetEncodedLength(byteCount, format);
+
+        var result = BinaryTextEncoding.CreateRandomString(byteCount, format);
+
+        var decoded = BinaryTextEncoding.DecodeToArray(result, format);
+        var encodedAgain = BinaryTextEncoding.EncodeToString(decoded, format);
+        Assert.Equal(expectedLength, result.Length);
+        Assert.Equal(byteCount, decoded.Length);
+        Assert.Equal(encodedAgain, result);
+    }
+
+    [Fact]
+    public void CreateRandomString_TwoCalls_ReturnDifferentText()
+    {
+        var first = BinaryTextEncoding.CreateRandomString(32, BinaryTextFormat.Base64Url);
+
+        var second = BinaryTextEncoding.CreateRandomString(32, BinaryTextFormat.Base64Url);
+
+        Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void CreateRandomString_ValidArguments_ReturnsTheZeroedRental()
+    {
+        SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
+
+        var result = BinaryTextEncoding.CreateRandomString(32, BinaryTextFormat.HexLower);
+
+        Assert.Equal(64, result.Length);
+        var isReturned = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<byte> pageBytes = page;
+        var firstChanged = pageBytes.IndexOfAnyExcept((byte)0);
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Fact]
+    public void CreateRandomString_NegativeByteCount_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.CreateRandomString(-1, BinaryTextFormat.Base64Url)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    [Fact]
+    public void CreateRandomString_UndefinedFormat_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.CreateRandomString(16, (BinaryTextFormat)42)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void CreateRandomString_ByteCountTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.CreateRandomString(tooLong, format)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    #endregion
+
+    #region CreateRandomSecret Tests
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void CreateRandomSecret_EveryFormatAndLength_ReturnsTheTextOfThatManyBytes(
+        BinaryTextFormat format,
+        int byteCount
+    )
+    {
+        var expectedLength = BinaryTextEncoding.GetEncodedLength(byteCount, format);
+
+        using var result = BinaryTextEncoding.CreateRandomSecret(byteCount, format);
+
+        var text = result.Reveal();
+        var isValid = BinaryTextEncoding.IsValid(text, format);
+        var decoded = BinaryTextEncoding.DecodeToArray(text, format);
+        Assert.Equal(expectedLength, result.Length);
+        Assert.True(isValid);
+        Assert.Equal(byteCount, decoded.Length);
+    }
+
+    [Fact]
+    public void CreateRandomSecret_TwoCalls_ReturnDifferentText()
+    {
+        using var first = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.Base64Url);
+
+        using var second = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.Base64Url);
+
+        var secondText = second.Reveal();
+
+        var isEqual = first.FixedTimeEquals(secondText);
+        Assert.False(isEqual);
+    }
+
+    [Fact]
+    public void CreateRandomSecret_Disposed_ReturnsTheZeroedBytesRental()
+    {
+        SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
+
+        var result = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.HexLower);
+        result.Dispose();
+
+        var isReturned = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<byte> bytes = page;
+        var firstChanged = bytes.IndexOfAnyExcept((byte)0);
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Fact]
+    public void CreateRandomSecret_Disposed_ReturnsTheZeroedTextRental()
+    {
+        SecureMemoryPool<char>.Shared.MemoryQueue.Clear();
+
+        var result = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.HexLower);
+        var length = result.Length;
+        result.Dispose();
+
+        Assert.Equal(64, length);
+        var isReturned = SecureMemoryPool<char>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<char> text = page;
+        var firstChanged = text.IndexOfAnyExcept('\0');
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Fact]
+    public void CreateRandomSecret_FillThrows_DisposesTheTextAndZeroesTheBytes()
+    {
+        SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
+        using var textPool = new ShortMemoryPool();
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.HexLower, textPool)
+        );
+
+        Assert.Null(exception.ParamName);
+        Assert.True(textPool.IsOwnerDisposed);
+        var isReturned = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<byte> pageBytes = page;
+        var firstChanged = pageBytes.IndexOfAnyExcept((byte)0);
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Fact]
+    public void CreateRandomSecret_NegativeByteCount_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.CreateRandomSecret(-1, BinaryTextFormat.Base64Url)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    [Fact]
+    public void CreateRandomSecret_UndefinedFormat_ThrowsArgumentOutOfRangeException()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.CreateRandomSecret(16, (BinaryTextFormat)42)
+        );
+
+        Assert.Equal("format", exception.ParamName);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void CreateRandomSecret_ByteCountTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.CreateRandomSecret(tooLong, format)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    #endregion
+
+    #region TryCreateRandom Tests
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void TryCreateRandom_EveryFormatAndLength_WritesTheTextOfThatManyBytes(
+        BinaryTextFormat format,
+        int byteCount
+    )
+    {
+        var expectedLength = BinaryTextEncoding.GetEncodedLength(byteCount, format);
+        var destination = new char[expectedLength + 1];
+        destination.AsSpan().Fill('x');
+
+        var result = BinaryTextEncoding.TryCreateRandom(
+            byteCount,
+            format,
+            destination,
+            out var charsWritten
+        );
+
+        var text = destination.AsSpan(0, charsWritten);
+        var isValid = BinaryTextEncoding.IsValid(text, format);
+        var decoded = BinaryTextEncoding.DecodeToArray(text, format);
+        Assert.True(result);
+        Assert.Equal(expectedLength, charsWritten);
+        Assert.True(isValid);
+        Assert.Equal(byteCount, decoded.Length);
+        Assert.Equal('x', destination[expectedLength]);
+    }
+
+    [Fact]
+    public void TryCreateRandom_TwoCalls_WriteDifferentText()
+    {
+        var first = new char[43];
+        var second = new char[43];
+
+        var isFirstWritten = BinaryTextEncoding.TryCreateRandom(
+            32,
+            BinaryTextFormat.Base64Url,
+            first,
+            out _
+        );
+        var isSecondWritten = BinaryTextEncoding.TryCreateRandom(
+            32,
+            BinaryTextFormat.Base64Url,
+            second,
+            out _
+        );
+
+        Assert.True(isFirstWritten);
+        Assert.True(isSecondWritten);
+        Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void TryCreateRandom_ValidArguments_ReturnsTheZeroedRental()
+    {
+        SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
+        var destination = new char[64];
+
+        var result = BinaryTextEncoding.TryCreateRandom(
+            32,
+            BinaryTextFormat.HexLower,
+            destination,
+            out var charsWritten
+        );
+
+        Assert.True(result);
+        Assert.Equal(64, charsWritten);
+        var isReturned = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<byte> pageBytes = page;
+        var firstChanged = pageBytes.IndexOfAnyExcept((byte)0);
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryCreateRandom_DestinationOneShort_ReturnsFalseAndRentsNothing(
+        BinaryTextFormat format
+    )
+    {
+        SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
+        var encodedLength = BinaryTextEncoding.GetEncodedLength(32, format);
+        var destination = new char[encodedLength - 1];
+        destination.AsSpan().Fill('x');
+
+        var result = BinaryTextEncoding.TryCreateRandom(
+            32,
+            format,
+            destination,
+            out var charsWritten
+        );
+
+        var firstChanged = destination.AsSpan().IndexOfAnyExcept('x');
+        var isRented = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out _);
+        Assert.False(result);
+        Assert.Equal(0, charsWritten);
+        Assert.Equal(-1, firstChanged);
+        Assert.False(isRented);
+    }
+
+    [Fact]
+    public void TryCreateRandom_NegativeByteCount_ThrowsArgumentOutOfRangeException()
+    {
+        var destination = new char[16];
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryCreateRandom(-1, BinaryTextFormat.Base64Url, destination, out _)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    [Fact]
+    public void TryCreateRandom_UndefinedFormat_ThrowsBeforeWriting()
+    {
+        var destination = new char[64];
+        destination.AsSpan().Fill('x');
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryCreateRandom(16, (BinaryTextFormat)42, destination, out _)
+        );
+
+        var firstChanged = destination.AsSpan().IndexOfAnyExcept('x');
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryCreateRandom_ByteCountTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+        var destination = new char[4];
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryCreateRandom(tooLong, format, destination, out _)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    #endregion
+
+    #region TryCreateRandomUtf8 Tests
+
+    [Theory]
+    [MemberData(nameof(FormatsAndLengths))]
+    public void TryCreateRandomUtf8_EveryFormatAndLength_WritesTheTextOfThatManyBytes(
+        BinaryTextFormat format,
+        int byteCount
+    )
+    {
+        var expectedLength = BinaryTextEncoding.GetEncodedLength(byteCount, format);
+        var utf8Destination = new byte[expectedLength + 1];
+        utf8Destination.AsSpan().Fill((byte)'x');
+
+        var result = BinaryTextEncoding.TryCreateRandomUtf8(
+            byteCount,
+            format,
+            utf8Destination,
+            out var bytesWritten
+        );
+
+        var utf8Text = utf8Destination.AsSpan(0, bytesWritten);
+        var isValid = BinaryTextEncoding.IsValidUtf8(utf8Text, format);
+        var text = Encoding.UTF8.GetString(utf8Text);
+        var decoded = BinaryTextEncoding.DecodeToArray(text, format);
+        Assert.True(result);
+        Assert.Equal(expectedLength, bytesWritten);
+        Assert.True(isValid);
+        Assert.Equal(byteCount, decoded.Length);
+        Assert.Equal((byte)'x', utf8Destination[expectedLength]);
+    }
+
+    [Fact]
+    public void TryCreateRandomUtf8_TwoCalls_WriteDifferentText()
+    {
+        var first = new byte[43];
+        var second = new byte[43];
+
+        var isFirstWritten = BinaryTextEncoding.TryCreateRandomUtf8(
+            32,
+            BinaryTextFormat.Base64Url,
+            first,
+            out _
+        );
+        var isSecondWritten = BinaryTextEncoding.TryCreateRandomUtf8(
+            32,
+            BinaryTextFormat.Base64Url,
+            second,
+            out _
+        );
+
+        Assert.True(isFirstWritten);
+        Assert.True(isSecondWritten);
+        Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void TryCreateRandomUtf8_ValidArguments_ReturnsTheZeroedRental()
+    {
+        SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
+        var utf8Destination = new byte[64];
+
+        var result = BinaryTextEncoding.TryCreateRandomUtf8(
+            32,
+            BinaryTextFormat.HexUpper,
+            utf8Destination,
+            out var bytesWritten
+        );
+
+        Assert.True(result);
+        Assert.Equal(64, bytesWritten);
+        var isReturned = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<byte> pageBytes = page;
+        var firstChanged = pageBytes.IndexOfAnyExcept((byte)0);
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryCreateRandomUtf8_DestinationOneShort_ReturnsFalseAndRentsNothing(
+        BinaryTextFormat format
+    )
+    {
+        SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
+        var encodedLength = BinaryTextEncoding.GetEncodedLength(32, format);
+        var utf8Destination = new byte[encodedLength - 1];
+        utf8Destination.AsSpan().Fill((byte)'x');
+
+        var result = BinaryTextEncoding.TryCreateRandomUtf8(
+            32,
+            format,
+            utf8Destination,
+            out var bytesWritten
+        );
+
+        var firstChanged = utf8Destination.AsSpan().IndexOfAnyExcept((byte)'x');
+        var isRented = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out _);
+        Assert.False(result);
+        Assert.Equal(0, bytesWritten);
+        Assert.Equal(-1, firstChanged);
+        Assert.False(isRented);
+    }
+
+    [Fact]
+    public void TryCreateRandomUtf8_NegativeByteCount_ThrowsArgumentOutOfRangeException()
+    {
+        var utf8Destination = new byte[16];
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryCreateRandomUtf8(
+                -1,
+                BinaryTextFormat.Base64Url,
+                utf8Destination,
+                out _
+            )
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    [Fact]
+    public void TryCreateRandomUtf8_UndefinedFormat_ThrowsBeforeWriting()
+    {
+        var utf8Destination = new byte[64];
+        utf8Destination.AsSpan().Fill((byte)'x');
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryCreateRandomUtf8(16, (BinaryTextFormat)42, utf8Destination, out _)
+        );
+
+        var firstChanged = utf8Destination.AsSpan().IndexOfAnyExcept((byte)'x');
+        Assert.Equal("format", exception.ParamName);
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Theory]
+    [MemberData(nameof(Formats))]
+    public void TryCreateRandomUtf8_ByteCountTooLongToEncode_ThrowsArgumentOutOfRangeException(
+        BinaryTextFormat format
+    )
+    {
+        var tooLong = TooLongToEncode(format);
+        var utf8Destination = new byte[4];
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            BinaryTextEncoding.TryCreateRandomUtf8(tooLong, format, utf8Destination, out _)
+        );
+
+        Assert.Equal("byteCount", exception.ParamName);
+    }
+
+    #endregion
+
     #region DecodeToArray Tests
 
     [Theory]
@@ -3026,6 +3536,24 @@ public class BinaryTextEncodingTests
         {
             GetSpanCount++;
             return _inner.GetSpan(sizeHint);
+        }
+    }
+
+    private sealed class ShortMemoryPool : MemoryPool<char>
+    {
+        public bool IsOwnerDisposed { get; private set; }
+
+        public override int MaxBufferSize => int.MaxValue;
+
+        public override IMemoryOwner<char> Rent(int minBufferSize = -1) => new Owner(this);
+
+        protected override void Dispose(bool disposing) { }
+
+        private sealed class Owner(ShortMemoryPool pool) : IMemoryOwner<char>
+        {
+            public Memory<char> Memory { get; } = new char[1];
+
+            public void Dispose() => pool.IsOwnerDisposed = true;
         }
     }
 

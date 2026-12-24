@@ -168,6 +168,8 @@ override NCode.Buffers.Secret<T>.ToString() -> string!
 override NCode.Buffers.SecureMemoryPool<T>.Dispose(bool disposing) -> void
 override NCode.Buffers.SecureMemoryPool<T>.MaxBufferSize.get -> int
 override NCode.Buffers.SecureMemoryPool<T>.Rent(int minBufferSize = -1) -> System.Buffers.IMemoryOwner<T>!
+static NCode.Buffers.BinaryTextEncoding.CreateRandomSecret(int byteCount, NCode.Buffers.BinaryTextFormat format) -> NCode.Buffers.Secret<char>!
+static NCode.Buffers.BinaryTextEncoding.CreateRandomString(int byteCount, NCode.Buffers.BinaryTextFormat format) -> string!
 static NCode.Buffers.BinaryTextEncoding.DecodeToArray(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> byte[]!
 static NCode.Buffers.BinaryTextEncoding.EncodeToString(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format) -> string!
 static NCode.Buffers.BinaryTextEncoding.GetDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int
@@ -179,6 +181,8 @@ static NCode.Buffers.BinaryTextEncoding.RentDecoded(System.ReadOnlySpan<char> te
 static NCode.Buffers.BinaryTextEncoding.RentDecoded(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Span<byte> bytes) -> System.Buffers.IMemoryOwner<byte>!
 static NCode.Buffers.BinaryTextEncoding.RentEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Memory<char> text) -> System.Buffers.IMemoryOwner<char>!
 static NCode.Buffers.BinaryTextEncoding.RentEncoded(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, bool isSensitive, out System.Span<char> text) -> System.Buffers.IMemoryOwner<char>!
+static NCode.Buffers.BinaryTextEncoding.TryCreateRandom(int byteCount, NCode.Buffers.BinaryTextFormat format, System.Span<char> destination, out int charsWritten) -> bool
+static NCode.Buffers.BinaryTextEncoding.TryCreateRandomUtf8(int byteCount, NCode.Buffers.BinaryTextFormat format, System.Span<byte> utf8Destination, out int bytesWritten) -> bool
 static NCode.Buffers.BinaryTextEncoding.TryDecode(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format, System.Span<byte> destination, out int bytesWritten) -> bool
 static NCode.Buffers.BinaryTextEncoding.TryDecodeUtf8(System.ReadOnlySpan<byte> utf8Text, NCode.Buffers.BinaryTextFormat format, System.Span<byte> destination, out int bytesWritten) -> bool
 static NCode.Buffers.BinaryTextEncoding.TryEncode(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format, System.Span<char> destination, out int charsWritten) -> bool
