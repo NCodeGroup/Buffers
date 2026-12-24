@@ -20,6 +20,7 @@ internal static class WriterChecks
             ("A pooled stream holds what is written to it", PooledStreamHoldsWrites),
             ("The fixed-size writers fill their buffer and refuse more", FixedWritersFill),
             ("A pooled text builder appends text and formatted values", TextBuilderAppends),
+            ("A string is written in place through a fixed writer", StringIsWrittenInPlace),
         ];
 
     private static void PooledWriterCollectsSegments()
@@ -101,4 +102,26 @@ internal static class WriterChecks
 
         Check.Expect(text == "pin 42!", "the builder does not hold what was appended");
     }
+
+    private static void StringIsWrittenInPlace()
+    {
+        ReadOnlySpan<byte> digest = [0xDE, 0xAD, 0xBE, 0xEF];
+
+        var text = BufferFactory.CreateString(
+            8,
+            digest,
+            static (ref FixedSpanBufferWriter<char> writer, ReadOnlySpan<byte> bytes) =>
+                BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, ref writer)
+        );
+
+        Check.Expect(text == "deadbeef", "the string does not hold what the action wrote");
+        byte[] shortDigest = [0xDE, 0xAD];
+        Check.Throws<InvalidOperationException>(
+            () => BufferFactory.CreateString(5, shortDigest, WriteHex),
+            "a short write made a string"
+        );
+    }
+
+    private static void WriteHex(ref FixedSpanBufferWriter<char> writer, byte[] bytes) =>
+        BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, ref writer);
 }
