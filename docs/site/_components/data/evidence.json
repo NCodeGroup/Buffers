@@ -1507,6 +1507,36 @@
       ],
       "match": "public static class BufferFactory"
     },
+    "Api.WriterAction": {
+      "file": "src/NCode.Buffers/WriterAction.cs",
+      "branch": "main",
+      "label": "WriterAction"
+    },
+    "Api.BufferWriter.Write": {
+      "file": "src/NCode.Buffers/BufferWriter.cs",
+      "branch": "main",
+      "label": "BufferWriter.Write"
+    },
+    "Api.TryWriteFunc": {
+      "file": "src/NCode.Buffers/TryWriteFunc.cs",
+      "branch": "main",
+      "label": "TryWriteFunc"
+    },
+    "Api.LengthPrefixed.GetByteCount": {
+      "file": "src/NCode.Buffers/LengthPrefixed.cs",
+      "branch": "main",
+      "label": "LengthPrefixed.GetByteCount"
+    },
+    "Api.LengthPrefixed.Write": {
+      "file": "src/NCode.Buffers/LengthPrefixed.cs",
+      "branch": "main",
+      "label": "LengthPrefixed.Write"
+    },
+    "Api.LengthPrefixed.AppendData": {
+      "file": "src/NCode.Buffers/LengthPrefixed.cs",
+      "branch": "main",
+      "label": "LengthPrefixed.AppendData"
+    },
     "Api.BufferFactory.RentOrStack": {
       "file": "src/NCode.Buffers/BufferFactory.cs",
       "branch": "main",

@@ -220,6 +220,46 @@
       ]
     },
     {
+      "id": "buffer-factory-rent-or-stack",
+      "group": "secure-memory",
+      "type": "BufferFactory",
+      "member": "RentOrStack",
+      "signatures": [
+        "public static ScratchSpanLease<T> RentOrStack<T>(Span<T> stackBuffer, int length, bool isSensitive, out Span<T> span) where T : unmanaged"
+      ],
+      "summary": "Gives a span of exactly `length` elements: a slice of `stackBuffer` when the length fits it, and a rental otherwise, from `SecureMemoryPool<T>` when `isSensitive` is true. Dispose the returned lease: it zeroes the span when `isSensitive` is true and returns a rental.",
+      "constraint": "unmanaged",
+      "throws": "`ArgumentOutOfRangeException` when `length` is negative.",
+      "page": "/start/which-buffer/",
+      "source": {
+        "label": "BufferFactory.RentOrStack",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BufferFactory.cs"
+      },
+      "api": [
+        "static NCode.Buffers.BufferFactory.RentOrStack<T>(System.Span<T> stackBuffer, int length, bool isSensitive, out System.Span<T> span) -> NCode.Buffers.ScratchSpanLease<T>"
+      ]
+    },
+    {
+      "id": "buffer-factory-create-string",
+      "group": "secure-memory",
+      "type": "BufferFactory",
+      "member": "CreateString",
+      "signatures": [
+        "public static string CreateString<TState>(int length, TState state, WriterAction<TState> action) where TState : allows ref struct"
+      ],
+      "summary": "Creates a string of `length` characters that `action` writes in place through a `FixedSpanBufferWriter<char>` over the string's own memory, with no buffer in between. `state` can be a ref struct such as a span. When `action` throws or writes fewer than `length` characters, the characters are zeroed.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `length` is negative. `ArgumentNullException` when `action` is null. `InvalidOperationException` when `action` writes fewer than `length` characters.",
+      "page": "/guides/fixed-size-buffer/",
+      "source": {
+        "label": "BufferFactory.CreateString",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BufferFactory.cs"
+      },
+      "api": [
+        "static NCode.Buffers.BufferFactory.CreateString<TState>(int length, TState state, NCode.Buffers.WriterAction<TState>! action) -> string!"
+      ]
+    },
+    {
       "id": "secure-memory-pool",
       "group": "secure-memory",
       "type": "SecureMemoryPool<T>",
@@ -691,6 +731,106 @@
       "api": [
         "NCode.Buffers.BufferExtensions.extension<T>(System.Span<T>).GetSecureLifetime() -> NCode.Buffers.SecureSpanLifetime<T>",
         "static NCode.Buffers.BufferExtensions.GetSecureLifetime<T>(this System.Span<T> span) -> NCode.Buffers.SecureSpanLifetime<T>"
+      ]
+    },
+    {
+      "id": "scratch-span-lease",
+      "group": "secure-memory",
+      "type": "ScratchSpanLease<T>",
+      "member": null,
+      "signatures": [
+        "public readonly ref struct ScratchSpanLease<T> : IDisposable where T : unmanaged"
+      ],
+      "summary": "A `ref struct` that `BufferFactory.RentOrStack` returns: a span from the caller's stack buffer or from a rental, and what to release when it is disposed.",
+      "constraint": "unmanaged",
+      "throws": null,
+      "page": "/start/which-buffer/",
+      "source": {
+        "label": "ScratchSpanLease",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/ScratchSpanLease.cs"
+      },
+      "api": [
+        "NCode.Buffers.ScratchSpanLease<T>"
+      ]
+    },
+    {
+      "id": "scratch-span-lease-constructor",
+      "group": "secure-memory",
+      "type": "ScratchSpanLease<T>",
+      "member": "constructor",
+      "signatures": [
+        "public ScratchSpanLease()"
+      ],
+      "summary": "The default lease: an empty span that nothing rented. `BufferFactory.RentOrStack` creates the others.",
+      "constraint": "unmanaged",
+      "throws": null,
+      "page": "/start/which-buffer/",
+      "source": {
+        "label": "ScratchSpanLease",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/ScratchSpanLease.cs"
+      },
+      "api": [
+        "NCode.Buffers.ScratchSpanLease<T>.ScratchSpanLease() -> void"
+      ]
+    },
+    {
+      "id": "scratch-span-lease-span",
+      "group": "secure-memory",
+      "type": "ScratchSpanLease<T>",
+      "member": "Span",
+      "signatures": [
+        "public Span<T> Span { get; }"
+      ],
+      "summary": "The leased span, exactly the requested length, valid until the lease is disposed.",
+      "constraint": "unmanaged",
+      "throws": null,
+      "page": "/start/which-buffer/",
+      "source": {
+        "label": "ScratchSpanLease",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/ScratchSpanLease.cs"
+      },
+      "api": [
+        "NCode.Buffers.ScratchSpanLease<T>.Span.get -> System.Span<T>"
+      ]
+    },
+    {
+      "id": "scratch-span-lease-is-rented",
+      "group": "secure-memory",
+      "type": "ScratchSpanLease<T>",
+      "member": "IsRented",
+      "signatures": [
+        "public bool IsRented { get; }"
+      ],
+      "summary": "True when the span is from a rental, because the length did not fit the stack buffer.",
+      "constraint": "unmanaged",
+      "throws": null,
+      "page": "/start/which-buffer/",
+      "source": {
+        "label": "ScratchSpanLease",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/ScratchSpanLease.cs"
+      },
+      "api": [
+        "NCode.Buffers.ScratchSpanLease<T>.IsRented.get -> bool"
+      ]
+    },
+    {
+      "id": "scratch-span-lease-dispose",
+      "group": "secure-memory",
+      "type": "ScratchSpanLease<T>",
+      "member": "Dispose",
+      "signatures": [
+        "public void Dispose()"
+      ],
+      "summary": "Zeroes the span when the lease is sensitive, from the stack or the pool, then disposes the rental, if any.",
+      "constraint": "unmanaged",
+      "throws": null,
+      "page": "/start/which-buffer/",
+      "source": {
+        "label": "ScratchSpanLease",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/ScratchSpanLease.cs"
+      },
+      "api": [
+        "NCode.Buffers.ScratchSpanLease<T>.Dispose() -> void"
       ]
     },
     {
@@ -1436,6 +1576,112 @@
       },
       "api": [
         "NCode.Buffers.ContiguousBufferWriter<T>.Dispose() -> void"
+      ]
+    },
+    {
+      "id": "buffer-writer",
+      "group": "buffer-writers",
+      "type": "BufferWriter",
+      "member": null,
+      "signatures": [
+        "public static class BufferWriter"
+      ],
+      "summary": "Writes into any `IBufferWriter<T>`, ref structs such as `FixedSpanBufferWriter<T>` included: a span copy, and a `Try…` call retried in a larger span until it fits.",
+      "constraint": null,
+      "throws": null,
+      "page": "/guides/grow-a-contiguous-secret/",
+      "source": {
+        "label": "BufferWriter",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BufferWriter.cs"
+      },
+      "api": [
+        "NCode.Buffers.BufferWriter"
+      ]
+    },
+    {
+      "id": "buffer-writer-write",
+      "group": "buffer-writers",
+      "type": "BufferWriter",
+      "member": "Write",
+      "signatures": [
+        "public static void Write<T>(IBufferWriter<T> writer, ReadOnlySpan<T> value)",
+        "public static void Write<T, TWriter>(ref TWriter writer, ReadOnlySpan<T> value) where TWriter : IBufferWriter<T>, allows ref struct"
+      ],
+      "summary": "Copies `value` into the writer with one `GetSpan` and one `Advance`; an empty value asks the writer for nothing. An overload takes a writer of any type by `ref`.",
+      "constraint": null,
+      "throws": "`ArgumentNullException` when `writer` is null.",
+      "page": "/guides/grow-a-contiguous-secret/",
+      "source": {
+        "label": "BufferWriter.Write",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BufferWriter.cs"
+      },
+      "api": [
+        "static NCode.Buffers.BufferWriter.Write<T, TWriter>(ref TWriter writer, System.ReadOnlySpan<T> value) -> void",
+        "static NCode.Buffers.BufferWriter.Write<T>(System.Buffers.IBufferWriter<T>! writer, System.ReadOnlySpan<T> value) -> void"
+      ]
+    },
+    {
+      "id": "buffer-writer-write-with-growth",
+      "group": "buffer-writers",
+      "type": "BufferWriter",
+      "member": "WriteWithGrowth",
+      "signatures": [
+        "public static int WriteWithGrowth<TState>(IBufferWriter<byte> writer, TState state, TryWriteFunc<TState> tryWrite, int initialSizeHint) where TState : allows ref struct",
+        "public static int WriteWithGrowth<TState, TWriter>(ref TWriter writer, TState state, TryWriteFunc<TState> tryWrite, int initialSizeHint) where TState : allows ref struct where TWriter : IBufferWriter<byte>, allows ref struct"
+      ],
+      "summary": "Calls `tryWrite` on a span from the writer, and while it returns false, zeroes that span and asks for one at least twice as large. When it fits, advances the writer by the bytes written and returns that count. When `tryWrite` throws, the span is zeroed and the exception is rethrown.",
+      "constraint": null,
+      "throws": "`ArgumentNullException` when `writer` or `tryWrite` is null. `ArgumentOutOfRangeException` when `initialSizeHint` is not positive. `InvalidOperationException` when `tryWrite` returns true with a count below zero or above its span's length. `OverflowException` when the next size passes `int.MaxValue`.",
+      "page": "/guides/grow-a-contiguous-secret/",
+      "source": {
+        "label": "BufferWriter.WriteWithGrowth",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BufferWriter.cs"
+      },
+      "api": [
+        "static NCode.Buffers.BufferWriter.WriteWithGrowth<TState, TWriter>(ref TWriter writer, TState state, NCode.Buffers.TryWriteFunc<TState>! tryWrite, int initialSizeHint) -> int",
+        "static NCode.Buffers.BufferWriter.WriteWithGrowth<TState>(System.Buffers.IBufferWriter<byte>! writer, TState state, NCode.Buffers.TryWriteFunc<TState>! tryWrite, int initialSizeHint) -> int"
+      ]
+    },
+    {
+      "id": "try-write-func",
+      "group": "buffer-writers",
+      "type": "TryWriteFunc<TState>",
+      "member": null,
+      "signatures": [
+        "public delegate bool TryWriteFunc<TState>(TState state, Span<byte> destination, out int written) where TState : allows ref struct"
+      ],
+      "summary": "The `Try…` call that `BufferWriter.WriteWithGrowth` retries: it writes into `destination` and returns true with the count, or false when `destination` is too small.",
+      "constraint": null,
+      "throws": null,
+      "page": "/guides/grow-a-contiguous-secret/",
+      "source": {
+        "label": "TryWriteFunc",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/TryWriteFunc.cs"
+      },
+      "api": [
+        "NCode.Buffers.TryWriteFunc<TState>",
+        "virtual NCode.Buffers.TryWriteFunc<TState>.Invoke(TState state, System.Span<byte> destination, out int written) -> bool"
+      ]
+    },
+    {
+      "id": "writer-action",
+      "group": "buffer-writers",
+      "type": "WriterAction<TState>",
+      "member": null,
+      "signatures": [
+        "public delegate void WriterAction<TState>(ref FixedSpanBufferWriter<char> writer, TState state) where TState : allows ref struct"
+      ],
+      "summary": "The callback of `BufferFactory.CreateString`: it writes the string's characters through `writer`, which it takes by `ref`.",
+      "constraint": null,
+      "throws": null,
+      "page": "/guides/fixed-size-buffer/",
+      "source": {
+        "label": "WriterAction",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/WriterAction.cs"
+      },
+      "api": [
+        "NCode.Buffers.WriterAction<TState>",
+        "virtual NCode.Buffers.WriterAction<TState>.Invoke(ref NCode.Buffers.FixedSpanBufferWriter<char> writer, TState state) -> void"
       ]
     },
     {
@@ -2622,6 +2868,96 @@
       },
       "api": [
         "static NCode.Buffers.BinaryTextEncoding.DecodeToArray(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> byte[]!"
+      ]
+    },
+    {
+      "id": "length-prefixed",
+      "group": "secure-encoding",
+      "type": "LengthPrefixed",
+      "member": null,
+      "signatures": [
+        "public static class LengthPrefixed"
+      ],
+      "summary": "Frames a value as its length in four bytes, big-endian, then its bytes, as a key derivation such as JWE's Concat KDF takes it: into any buffer writer or an `IncrementalHash`. Text is encoded as strict UTF-8.",
+      "constraint": null,
+      "throws": null,
+      "page": "/guides/fixed-size-buffer/",
+      "source": {
+        "label": "LengthPrefixed",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/LengthPrefixed.cs"
+      },
+      "api": [
+        "NCode.Buffers.LengthPrefixed"
+      ]
+    },
+    {
+      "id": "length-prefixed-get-byte-count",
+      "group": "secure-encoding",
+      "type": "LengthPrefixed",
+      "member": "GetByteCount",
+      "signatures": [
+        "public static int GetByteCount(ReadOnlySpan<char> value)",
+        "public static int GetByteCount(ReadOnlySpan<byte> value)"
+      ],
+      "summary": "Returns the size of the frame: four bytes plus the value's length in bytes, its strict UTF-8 length for text.",
+      "constraint": null,
+      "throws": "`ArgumentException` when `value` is text that is not valid UTF-16. `OverflowException` when the frame passes `int.MaxValue` bytes.",
+      "page": "/guides/fixed-size-buffer/",
+      "source": {
+        "label": "LengthPrefixed.GetByteCount",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/LengthPrefixed.cs"
+      },
+      "api": [
+        "static NCode.Buffers.LengthPrefixed.GetByteCount(System.ReadOnlySpan<byte> value) -> int",
+        "static NCode.Buffers.LengthPrefixed.GetByteCount(System.ReadOnlySpan<char> value) -> int"
+      ]
+    },
+    {
+      "id": "length-prefixed-write",
+      "group": "secure-encoding",
+      "type": "LengthPrefixed",
+      "member": "Write",
+      "signatures": [
+        "public static int Write(ReadOnlySpan<char> value, IBufferWriter<byte> writer)",
+        "public static int Write<TWriter>(ReadOnlySpan<char> value, ref TWriter writer) where TWriter : IBufferWriter<byte>, allows ref struct",
+        "public static int Write(ReadOnlySpan<byte> value, IBufferWriter<byte> writer)",
+        "public static int Write<TWriter>(ReadOnlySpan<byte> value, ref TWriter writer) where TWriter : IBufferWriter<byte>, allows ref struct"
+      ],
+      "summary": "Writes the frame into the writer with one `GetSpan` and one `Advance`, and returns its size. An overload takes a writer of any type by `ref`, ref structs included.",
+      "constraint": null,
+      "throws": "`ArgumentNullException` when `writer` is null. `ArgumentException` when `value` is text that is not valid UTF-16. `OverflowException` when the frame passes `int.MaxValue` bytes.",
+      "page": "/guides/fixed-size-buffer/",
+      "source": {
+        "label": "LengthPrefixed.Write",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/LengthPrefixed.cs"
+      },
+      "api": [
+        "static NCode.Buffers.LengthPrefixed.Write(System.ReadOnlySpan<byte> value, System.Buffers.IBufferWriter<byte>! writer) -> int",
+        "static NCode.Buffers.LengthPrefixed.Write(System.ReadOnlySpan<char> value, System.Buffers.IBufferWriter<byte>! writer) -> int",
+        "static NCode.Buffers.LengthPrefixed.Write<TWriter>(System.ReadOnlySpan<byte> value, ref TWriter writer) -> int",
+        "static NCode.Buffers.LengthPrefixed.Write<TWriter>(System.ReadOnlySpan<char> value, ref TWriter writer) -> int"
+      ]
+    },
+    {
+      "id": "length-prefixed-append-data",
+      "group": "secure-encoding",
+      "type": "LengthPrefixed",
+      "member": "AppendData",
+      "signatures": [
+        "public static void AppendData(IncrementalHash hash, ReadOnlySpan<char> value)",
+        "public static void AppendData(IncrementalHash hash, ReadOnlySpan<byte> value)"
+      ],
+      "summary": "Appends the frame to `hash`. Text is encoded in a sensitive rental, which is zeroed before the method returns or throws.",
+      "constraint": null,
+      "throws": "`ArgumentNullException` when `hash` is null. `ArgumentException` when `value` is text that is not valid UTF-16. `OverflowException` when framed text passes `int.MaxValue` bytes.",
+      "page": "/guides/fixed-size-buffer/",
+      "source": {
+        "label": "LengthPrefixed.AppendData",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/LengthPrefixed.cs"
+      },
+      "api": [
+        "static NCode.Buffers.LengthPrefixed.AppendData(System.Security.Cryptography.IncrementalHash! hash, System.ReadOnlySpan<byte> value) -> void",
+        "static NCode.Buffers.LengthPrefixed.AppendData(System.Security.Cryptography.IncrementalHash! hash, System.ReadOnlySpan<char> value) -> void"
       ]
     },
     {
