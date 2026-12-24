@@ -102,6 +102,30 @@ public class EncodeASecretSamples
     }
 
     [Fact]
+    public void SiteEncodeSecretRandomTextSample_Runs()
+    {
+        // begin-snippet: SiteEncodeSecretRandomText
+        // A random token as Base64url text in one call, in a secret that is zeroed on dispose.
+        using var token = BinaryTextEncoding.CreateRandomSecret(
+            32,
+            BinaryTextFormat.Base64Url
+        );
+
+        // A random nonce that is not secret, as a string.
+        var nonce = BinaryTextEncoding.CreateRandomString(16, BinaryTextFormat.HexLower);
+        // end-snippet
+
+        var tokenText = token.Reveal();
+        var isTokenValid = BinaryTextEncoding.IsValid(
+            tokenText,
+            BinaryTextFormat.Base64Url
+        );
+        Assert.Equal(43, tokenText.Length);
+        Assert.True(isTokenValid);
+        Assert.Equal(32, nonce.Length);
+    }
+
+    [Fact]
     public void SiteEncodeSecretStrictBase64UrlSample_Runs()
     {
         const string text = "-__-AQ";
