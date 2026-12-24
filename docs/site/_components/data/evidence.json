@@ -696,6 +696,9 @@
     "SiteGrowContiguousWriter": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/GrowAContiguousSecretSamples.cs"
     },
+    "SiteGrowWriteWithGrowth": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/GrowAContiguousSecretSamples.cs"
+    },
     "SiteGrowPooledStream": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/GrowAContiguousSecretSamples.cs"
     },
@@ -1500,6 +1503,16 @@
         52
       ],
       "match": "public static class BufferFactory"
+    },
+    "Api.BufferWriter": {
+      "file": "src/NCode.Buffers/BufferWriter.cs",
+      "branch": "main",
+      "label": "BufferWriter"
+    },
+    "Api.BufferWriter.WriteWithGrowth": {
+      "file": "src/NCode.Buffers/BufferWriter.cs",
+      "branch": "main",
+      "label": "BufferWriter.WriteWithGrowth"
     },
     "Api.LengthPrefixed": {
       "file": "src/NCode.Buffers/LengthPrefixed.cs",
