@@ -456,6 +456,9 @@
     "SiteAnswerRentMemory": {
       "file": "tests/NCode.Buffers.Site.Tests/Start/WhichBufferSamples.cs"
     },
+    "SiteAnswerRentOrStack": {
+      "file": "tests/NCode.Buffers.Site.Tests/Start/WhichBufferSamples.cs"
+    },
     "SiteHowSecretsLeakUsual": {
       "file": "tests/NCode.Buffers.Site.Tests/Concepts/HowSecretsLeakSamples.cs"
     },
@@ -1503,6 +1506,16 @@
         52
       ],
       "match": "public static class BufferFactory"
+    },
+    "Api.BufferFactory.RentOrStack": {
+      "file": "src/NCode.Buffers/BufferFactory.cs",
+      "branch": "main",
+      "label": "BufferFactory.RentOrStack"
+    },
+    "Api.ScratchSpanLease": {
+      "file": "src/NCode.Buffers/ScratchSpanLease.cs",
+      "branch": "main",
+      "label": "ScratchSpanLease"
     },
     "Api.BufferWriter": {
       "file": "src/NCode.Buffers/BufferWriter.cs",
