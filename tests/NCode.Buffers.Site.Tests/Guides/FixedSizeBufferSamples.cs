@@ -91,6 +91,28 @@ public class FixedSizeBufferSamples
     }
 
     [Fact]
+    public void SiteFixedBufferCreateStringSample_Runs()
+    {
+        // begin-snippet: SiteFixedBufferCreateString
+        ReadOnlySpan<byte> digest = SHA256.HashData("hello"u8);
+        string hex = BufferFactory.CreateString(
+            digest.Length * 2,
+            digest,
+            static (ref FixedSpanBufferWriter<char> writer, ReadOnlySpan<byte> bytes) =>
+                BinaryTextEncoding.WriteEncoded(
+                    bytes,
+                    BinaryTextFormat.HexLower,
+                    ref writer
+                )
+        );
+        // end-snippet
+
+        Assert.Equal(64, hex.Length);
+        string expected = Convert.ToHexStringLower(digest);
+        Assert.Equal(expected, hex);
+    }
+
+    [Fact]
     public void SiteFixedBufferTooSmallForJsonSample_Runs()
     {
         // begin-snippet: SiteFixedBufferTooSmallForJson

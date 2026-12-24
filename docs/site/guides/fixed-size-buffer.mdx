@@ -60,6 +60,19 @@ The writer works over memory you already have, such as a `stackalloc` span. It c
 
 The sample writes `hello` and asserts the nine bytes: the length 5 as four bytes, big-endian, then the payload. <Proof sample="SiteFixedBufferFrame" />
 
+### A string of a known length
+
+When the result is a `string` and you know its length, `BufferFactory.CreateString` hands your callback a
+`FixedSpanBufferWriter<char>` over the new string's own characters, so the text is written once, with no buffer in
+between. The state can be a span, such as the bytes to encode. <Proof source="Api.BufferFactory.CreateString" />
+
+```cs snippet=SiteFixedBufferCreateString title="Digest.cs" "BufferFactory.CreateString(" "ref FixedSpanBufferWriter<char> writer" wrap
+```
+
+The callback must fill the string. When it writes fewer characters, `CreateString` zeroes what it wrote and throws
+`InvalidOperationException`; when it throws, the characters are zeroed and the exception is rethrown. The writer cannot
+grow, so a longer write throws from the writer. <Proof sample="SiteFixedBufferCreateString" />
+
 ### Over a sensitive rental
 
 When the frame holds a secret, give the writer a sensitive rental instead of the stack. The rental is zeroed when its
