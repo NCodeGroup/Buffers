@@ -1284,6 +1284,46 @@ public static class BinaryTextEncoding
     }
 
     /// <summary>
+    /// Creates cryptographically strong random bytes of the given count, and returns their text in the format as a
+    /// string.
+    /// </summary>
+    /// <param name="byteCount">The number of random bytes to create.</param>
+    /// <param name="format">The text format, which is a defined <see cref="BinaryTextFormat"/> value.</param>
+    /// <returns>
+    /// The text of the random bytes, of the length <see cref="GetEncodedLength"/> gives for
+    /// <paramref name="byteCount"/> and <paramref name="format"/>.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="byteCount"/> is negative or so large that the text would be longer than
+    /// <see cref="int.MaxValue"/> characters, or when <paramref name="format"/> is not a defined
+    /// <see cref="BinaryTextFormat"/> value.
+    /// </exception>
+    /// <remarks>
+    /// The random bytes are made in a sensitive buffer from <see cref="BufferFactory"/>, which is zeroed before the
+    /// method returns or throws. Nothing zeroes the returned string, so use the method only for text that is not a
+    /// secret, such as a nonce or an identifier. For text that is itself a secret, use
+    /// <c>CreateRandomSecret</c>, which never makes a string.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// var nonce = BinaryTextEncoding.CreateRandomString(16, BinaryTextFormat.Base64Url);
+    /// </code>
+    /// </example>
+    public static string CreateRandomString(int byteCount, BinaryTextFormat format)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(byteCount);
+        ValidateFormat(format);
+        ThrowIfTooLongToEncode(byteCount, format, nameof(byteCount));
+
+        using var owner = BufferFactory.RentRandom(
+            byteCount,
+            isSensitive: true,
+            out Span<byte> bytes
+        );
+        return EncodeToString(bytes, format);
+    }
+
+    /// <summary>
     /// Decodes the text in the format, and returns the bytes as an array.
     /// </summary>
     /// <param name="text">The text to decode.</param>

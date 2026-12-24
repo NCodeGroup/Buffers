@@ -1,1 +1,2 @@
 #nullable enable
+static NCode.Buffers.BinaryTextEncoding.CreateRandomString(int byteCount, NCode.Buffers.BinaryTextFormat format) -> string!
