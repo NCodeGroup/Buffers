@@ -2505,6 +2505,46 @@
       ]
     },
     {
+      "id": "binary-text-encoding-create-random-secret",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "CreateRandomSecret",
+      "signatures": [
+        "public static Secret<char> CreateRandomSecret(int byteCount, BinaryTextFormat format)"
+      ],
+      "summary": "Makes `byteCount` random bytes and returns their text as a `Secret<char>`, which never becomes a `string` and is zeroed when you dispose it; the bytes are zeroed before it returns or throws.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `byteCount` is negative or so large that its text would be longer than `int.MaxValue` characters, or `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": {
+        "label": "BinaryTextEncoding.CreateRandomSecret",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.CreateRandomSecret(int byteCount, NCode.Buffers.BinaryTextFormat format) -> NCode.Buffers.Secret<char>!"
+      ]
+    },
+    {
+      "id": "binary-text-encoding-create-random-string",
+      "group": "secure-encoding",
+      "type": "BinaryTextEncoding",
+      "member": "CreateRandomString",
+      "signatures": [
+        "public static string CreateRandomString(int byteCount, BinaryTextFormat format)"
+      ],
+      "summary": "Makes `byteCount` random bytes and returns their text as a new `string`, which nothing zeroes: for text that is not secret, such as a nonce; the bytes are zeroed before it returns or throws.",
+      "constraint": null,
+      "throws": "`ArgumentOutOfRangeException` when `byteCount` is negative or so large that its text would be longer than `int.MaxValue` characters, or `format` is not a defined `BinaryTextFormat` value.",
+      "page": "/guides/encode-a-secret/",
+      "source": {
+        "label": "BinaryTextEncoding.CreateRandomString",
+        "href": "https://github.com/NCodeGroup/Buffers/blob/main/src/NCode.Buffers/BinaryTextEncoding.cs"
+      },
+      "api": [
+        "static NCode.Buffers.BinaryTextEncoding.CreateRandomString(int byteCount, NCode.Buffers.BinaryTextFormat format) -> string!"
+      ]
+    },
+    {
       "id": "binary-text-encoding-encode-to-string",
       "group": "secure-encoding",
       "type": "BinaryTextEncoding",

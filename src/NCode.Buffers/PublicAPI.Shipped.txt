@@ -168,6 +168,8 @@ override NCode.Buffers.Secret<T>.ToString() -> string!
 override NCode.Buffers.SecureMemoryPool<T>.Dispose(bool disposing) -> void
 override NCode.Buffers.SecureMemoryPool<T>.MaxBufferSize.get -> int
 override NCode.Buffers.SecureMemoryPool<T>.Rent(int minBufferSize = -1) -> System.Buffers.IMemoryOwner<T>!
+static NCode.Buffers.BinaryTextEncoding.CreateRandomSecret(int byteCount, NCode.Buffers.BinaryTextFormat format) -> NCode.Buffers.Secret<char>!
+static NCode.Buffers.BinaryTextEncoding.CreateRandomString(int byteCount, NCode.Buffers.BinaryTextFormat format) -> string!
 static NCode.Buffers.BinaryTextEncoding.DecodeToArray(System.ReadOnlySpan<char> text, NCode.Buffers.BinaryTextFormat format) -> byte[]!
 static NCode.Buffers.BinaryTextEncoding.EncodeToString(System.ReadOnlySpan<byte> bytes, NCode.Buffers.BinaryTextFormat format) -> string!
 static NCode.Buffers.BinaryTextEncoding.GetDecodedLength(int textLength, NCode.Buffers.BinaryTextFormat format) -> int
