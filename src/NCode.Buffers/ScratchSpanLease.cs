@@ -41,12 +41,12 @@ public readonly ref struct ScratchSpanLease<T> : IDisposable
     /// <summary>
     /// The rental that holds the span, or <see langword="null"/> when the span is on the stack.
     /// </summary>
-    private readonly IMemoryOwner<T>? _owner;
+    private IMemoryOwner<T>? Owner { get; }
 
     /// <summary>
     /// Whether <see cref="Dispose"/> zeroes the span.
     /// </summary>
-    private readonly bool _isSensitive;
+    private bool IsSensitive { get; }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ScratchSpanLease{T}"/> struct.
@@ -56,8 +56,8 @@ public readonly ref struct ScratchSpanLease<T> : IDisposable
     /// <param name="isSensitive">Whether <see cref="Dispose"/> zeroes the span.</param>
     internal ScratchSpanLease(IMemoryOwner<T>? owner, Span<T> span, bool isSensitive)
     {
-        _owner = owner;
-        _isSensitive = isSensitive;
+        Owner = owner;
+        IsSensitive = isSensitive;
         Span = span;
     }
 
@@ -73,7 +73,7 @@ public readonly ref struct ScratchSpanLease<T> : IDisposable
     /// <summary>
     /// Gets a value indicating whether the span is a pooled rental rather than a slice of the stack buffer.
     /// </summary>
-    public bool IsRented => _owner is not null;
+    public bool IsRented => Owner is not null;
 
     /// <summary>
     /// Zeroes the span when the lease is sensitive, then returns a rental to its pool.
@@ -84,11 +84,11 @@ public readonly ref struct ScratchSpanLease<T> : IDisposable
     /// </remarks>
     public void Dispose()
     {
-        if (_isSensitive)
+        if (IsSensitive)
         {
             CryptographicOperations.ZeroMemory(Span);
         }
 
-        _owner?.Dispose();
+        Owner?.Dispose();
     }
 }
