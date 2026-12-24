@@ -3022,9 +3022,24 @@ public class BinaryTextEncodingTests
     }
 
     [Fact]
-    public void CreateRandomSecret_Disposed_ReturnsBothZeroedRentals()
+    public void CreateRandomSecret_Disposed_ReturnsTheZeroedBytesRental()
     {
         SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
+
+        var result = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.HexLower);
+        result.Dispose();
+
+        var isReturned = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<byte> bytes = page;
+        var firstChanged = bytes.IndexOfAnyExcept((byte)0);
+        Assert.Equal(-1, firstChanged);
+    }
+
+    [Fact]
+    public void CreateRandomSecret_Disposed_ReturnsTheZeroedTextRental()
+    {
         SecureMemoryPool<char>.Shared.MemoryQueue.Clear();
 
         var result = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.HexLower);
@@ -3032,18 +3047,12 @@ public class BinaryTextEncodingTests
         result.Dispose();
 
         Assert.Equal(64, length);
-        var isBytesReturned = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out var bytesPage);
-        var isTextReturned = SecureMemoryPool<char>.Shared.MemoryQueue.TryPeek(out var textPage);
-        Assert.True(isBytesReturned);
-        Assert.True(isTextReturned);
-        Assert.NotNull(bytesPage);
-        Assert.NotNull(textPage);
-        Span<byte> bytes = bytesPage;
-        Span<char> text = textPage;
-        var firstChangedByte = bytes.IndexOfAnyExcept((byte)0);
-        var firstChangedChar = text.IndexOfAnyExcept('\0');
-        Assert.Equal(-1, firstChangedByte);
-        Assert.Equal(-1, firstChangedChar);
+        var isReturned = SecureMemoryPool<char>.Shared.MemoryQueue.TryPeek(out var page);
+        Assert.True(isReturned);
+        Assert.NotNull(page);
+        Span<char> text = page;
+        var firstChanged = text.IndexOfAnyExcept('\0');
+        Assert.Equal(-1, firstChanged);
     }
 
     [Fact]
@@ -3052,10 +3061,11 @@ public class BinaryTextEncodingTests
         SecureMemoryPool<byte>.Shared.MemoryQueue.Clear();
         using var textPool = new ShortMemoryPool();
 
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
             BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.HexLower, textPool)
         );
 
+        Assert.Null(exception.ParamName);
         Assert.True(textPool.IsOwnerDisposed);
         var isReturned = SecureMemoryPool<byte>.Shared.MemoryQueue.TryPeek(out var page);
         Assert.True(isReturned);
