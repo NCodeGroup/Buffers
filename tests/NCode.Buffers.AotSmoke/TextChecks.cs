@@ -19,6 +19,7 @@ internal static class TextChecks
                 SecureEncodingsAreStrict
             ),
             ("A string splits into segments without copies", StringSplitsIntoSegments),
+            ("Random bytes become text in one call", RandomBytesBecomeText),
         ];
 
     private static void FormatsRoundTrip()
@@ -71,5 +72,20 @@ internal static class TextChecks
 
         Check.Expect(segments.Count == 4, "the string did not split into four segments");
         Check.Expect(length == 4, "the segments do not hold the text between the separators");
+    }
+
+    private static void RandomBytesBecomeText()
+    {
+        var nonce = BinaryTextEncoding.CreateRandomString(16, BinaryTextFormat.HexLower);
+        using var token = BinaryTextEncoding.CreateRandomSecret(32, BinaryTextFormat.Base64Url);
+        var tokenText = token.Reveal();
+
+        var isNonceValid = BinaryTextEncoding.IsValid(nonce, BinaryTextFormat.HexLower);
+        var isTokenValid = BinaryTextEncoding.IsValid(tokenText, BinaryTextFormat.Base64Url);
+
+        Check.Expect(nonce.Length == 32, "the random string is not the text of 16 bytes");
+        Check.Expect(isNonceValid, "the random string is not hex");
+        Check.Expect(tokenText.Length == 43, "the random secret is not the text of 32 bytes");
+        Check.Expect(isTokenValid, "the random secret is not base64url");
     }
 }
