@@ -222,6 +222,64 @@ public static class BufferFactory
     }
 
     /// <summary>
+    /// Gives a scratch span of exactly the requested length: a slice of the caller's stack buffer when the length fits
+    /// it, and a buffer rented from the appropriate memory pool otherwise.
+    /// </summary>
+    /// <typeparam name="T">The type of elements in the buffer. Must be an unmanaged value type.</typeparam>
+    /// <param name="stackBuffer">
+    /// The caller's buffer, usually a <c>stackalloc</c>, which the caller allocates because a method can't allocate on
+    /// its caller's stack.
+    /// </param>
+    /// <param name="length">The exact length of the span needed.</param>
+    /// <param name="isSensitive">When <c>true</c>, the lease zeroes the span when it is disposed, on the stack or
+    /// rented, and a rental comes from <see cref="SecureMemoryPool{T}"/>, which pins it.
+    /// When <c>false</c>, a rental comes from <see cref="MemoryPool{T}.Shared"/>, and nothing is zeroed.</param>
+    /// <param name="span">
+    /// When this method returns, contains a <see cref="Span{T}"/> of exactly <paramref name="length"/> elements. It is
+    /// valid until the returned lease is disposed.
+    /// </param>
+    /// <returns>
+    /// A <see cref="ScratchSpanLease{T}"/> that holds the span and any rental. Dispose it, with <c>using</c>, so the
+    /// span is zeroed and the rental returned on success and on every exception.
+    /// </returns>
+    /// <remarks>
+    /// The stack buffer is used when <paramref name="length"/> is at most its length, so a length of 0 never rents.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// var length = 300;
+    /// using var lease = BufferFactory.RentOrStack(
+    ///     stackalloc byte[256],
+    ///     length,
+    ///     isSensitive: true,
+    ///     out Span&lt;byte&gt; scratch
+    /// );
+    /// // 300 bytes do not fit in 256, so scratch is rented; lease.IsRented is true.
+    /// // scratch is zeroed and returned to the pool when lease is disposed
+    /// </code>
+    /// </example>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="length"/> is negative.</exception>
+    public static ScratchSpanLease<T> RentOrStack<T>(
+        Span<T> stackBuffer,
+        int length,
+        bool isSensitive,
+        out Span<T> span
+    )
+        where T : unmanaged
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+
+        if (length <= stackBuffer.Length)
+        {
+            span = stackBuffer[..length];
+            return new ScratchSpanLease<T>(owner: null, span, isSensitive);
+        }
+
+        var owner = Rent(length, isSensitive, out span);
+        return new ScratchSpanLease<T>(owner, span, isSensitive);
+    }
+
+    /// <summary>
     /// Creates a pinned array of the specified type wrapped in a <see cref="SecureArrayLifetime{T}"/> that securely zeroes the memory upon disposal.
     /// </summary>
     /// <typeparam name="T">The type of elements in the array. Must be an unmanaged value type.</typeparam>
@@ -603,5 +661,90 @@ public static class BufferFactory
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(initialCapacity);
         return new(initialCapacity);
+    }
+
+    /// <summary>
+    /// Creates a string of exactly the given length, whose characters an action writes through a
+    /// <see cref="FixedSpanBufferWriter{T}"/> over the new string.
+    /// </summary>
+    /// <typeparam name="TState">
+    /// The type of the state passed to <paramref name="action"/>, which may be a ref struct such as a
+    /// <see cref="ReadOnlySpan{T}"/>.
+    /// </typeparam>
+    /// <param name="length">The number of characters in the string.</param>
+    /// <param name="state">The state to pass to <paramref name="action"/>.</param>
+    /// <param name="action">The action that writes every character of the string to the writer it is given.</param>
+    /// <returns>
+    /// The new string. When <paramref name="length"/> is 0, <see cref="string.Empty"/>, and
+    /// <paramref name="action"/> is not called.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="length"/> is negative.</exception>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="action"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when <paramref name="action"/> writes fewer than <paramref name="length"/> characters. The writer throws
+    /// its own <see cref="InvalidOperationException"/> when the action asks for more room than is left.
+    /// </exception>
+    /// <remarks>
+    /// The method calls <see cref="string.Create{TState}(int, TState, System.Buffers.SpanAction{char, TState})"/>, so the
+    /// characters are written once, into the string itself. When <paramref name="action"/> writes too few characters
+    /// or throws, the characters are zeroed before the exception leaves the method. A string is never zeroed after it
+    /// is returned, so keep a secret in a <see cref="Secret{T}"/> instead.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// byte[] digest = [0xDE, 0xAD, 0xBE, 0xEF];
+    /// var length = BinaryTextEncoding.GetEncodedLength(digest.Length, BinaryTextFormat.HexLower);
+    /// var text = BufferFactory.CreateString(
+    ///     length,
+    ///     digest,
+    ///     static (ref FixedSpanBufferWriter&lt;char&gt; writer, byte[] bytes) =&gt;
+    ///         BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, ref writer)
+    /// );
+    /// </code>
+    /// </example>
+    public static string CreateString<TState>(int length, TState state, WriterAction<TState> action)
+        where TState : allows ref struct
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        ArgumentNullException.ThrowIfNull(action);
+
+        var callerState = new CreateStringState<TState>(state, action);
+        return string.Create(length, callerState, FillString);
+    }
+
+    /// <summary>
+    /// Writes the characters of a string that <see cref="CreateString{TState}"/> creates, and checks that the action
+    /// wrote all of them.
+    /// </summary>
+    /// <typeparam name="TState">The type of the caller's state.</typeparam>
+    /// <param name="chars">The characters of the new string.</param>
+    /// <param name="state">The caller's state and action.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the action writes fewer characters than the string holds. The characters are zeroed first, as
+    /// they are when the action throws.
+    /// </exception>
+    private static void FillString<TState>(Span<char> chars, CreateStringState<TState> state)
+        where TState : allows ref struct
+    {
+        var writer = new FixedSpanBufferWriter<char>(chars);
+        try
+        {
+            state.Action(ref writer, state.State);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(chars);
+            throw;
+        }
+
+        if (writer.WrittenCount == chars.Length)
+        {
+            return;
+        }
+
+        CryptographicOperations.ZeroMemory(chars);
+        throw new InvalidOperationException(
+            $"The action wrote {writer.WrittenCount} characters, but the string holds {chars.Length}."
+        );
     }
 }

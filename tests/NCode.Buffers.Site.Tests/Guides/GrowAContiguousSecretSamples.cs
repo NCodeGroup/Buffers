@@ -61,6 +61,26 @@ public class GrowAContiguousSecretSamples
     }
 
     [Fact]
+    public void SiteGrowWriteWithGrowthSample_Runs()
+    {
+        // begin-snippet: SiteGrowWriteWithGrowth
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var writer = BufferFactory.CreateContiguousBufferWriter(isSensitive: true);
+        int written = BufferWriter.WriteWithGrowth(
+            writer,
+            key,
+            static (ECDsa state, Span<byte> destination, out int bytesWritten) =>
+                state.TryExportPkcs8PrivateKey(destination, out bytesWritten),
+            initialSizeHint: 64
+        );
+        // end-snippet
+
+        Assert.Equal(writer.WrittenCount, written);
+        byte[] expected = key.ExportPkcs8PrivateKey();
+        SecretAssert.Equal(expected, writer.WrittenSpan);
+    }
+
+    [Fact]
     public async Task SiteGrowPooledStreamSample_Runs()
     {
         var payload = new Payload("k", "s");

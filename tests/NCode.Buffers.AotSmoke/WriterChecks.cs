@@ -20,6 +20,8 @@ internal static class WriterChecks
             ("A pooled stream holds what is written to it", PooledStreamHoldsWrites),
             ("The fixed-size writers fill their buffer and refuse more", FixedWritersFill),
             ("A pooled text builder appends text and formatted values", TextBuilderAppends),
+            ("A string is written in place through a fixed writer", StringIsWrittenInPlace),
+            ("A ref struct writer takes a span copy and a growing write", RefStructWriterGrows),
         ];
 
     private static void PooledWriterCollectsSegments()
@@ -100,5 +102,51 @@ internal static class WriterChecks
         var text = builder.ToString();
 
         Check.Expect(text == "pin 42!", "the builder does not hold what was appended");
+    }
+
+    private static void StringIsWrittenInPlace()
+    {
+        ReadOnlySpan<byte> digest = [0xDE, 0xAD, 0xBE, 0xEF];
+
+        var text = BufferFactory.CreateString(
+            8,
+            digest,
+            static (ref FixedSpanBufferWriter<char> writer, ReadOnlySpan<byte> bytes) =>
+                BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, ref writer)
+        );
+
+        Check.Expect(text == "deadbeef", "the string does not hold what the action wrote");
+        byte[] shortDigest = [0xDE, 0xAD];
+        Check.Throws<InvalidOperationException>(
+            () => BufferFactory.CreateString(5, shortDigest, WriteHex),
+            "a short write made a string"
+        );
+    }
+
+    private static void WriteHex(ref FixedSpanBufferWriter<char> writer, byte[] bytes) =>
+        BinaryTextEncoding.WriteEncoded(bytes, BinaryTextFormat.HexLower, ref writer);
+
+    private static void RefStructWriterGrows()
+    {
+        Span<byte> storage = stackalloc byte[64];
+        var writer = storage.GetFixedBufferWriter();
+
+        BufferWriter.Write(ref writer, "key:"u8);
+        var exported = BufferWriter.WriteWithGrowth(
+            ref writer,
+            40,
+            static (int needed, Span<byte> destination, out int written) =>
+            {
+                written = needed <= destination.Length ? needed : 0;
+                return needed <= destination.Length;
+            },
+            initialSizeHint: 8
+        );
+
+        var holdsPrefix = writer.WrittenSpan[..4].SequenceEqual("key:"u8);
+
+        Check.Expect(exported == 40, "the growing write did not write the whole output");
+        Check.Expect(writer.WrittenCount == 44, "the writer was not advanced by both writes");
+        Check.Expect(holdsPrefix, "the span copy was not kept");
     }
 }

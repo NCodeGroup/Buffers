@@ -456,6 +456,9 @@
     "SiteAnswerRentMemory": {
       "file": "tests/NCode.Buffers.Site.Tests/Start/WhichBufferSamples.cs"
     },
+    "SiteAnswerRentOrStack": {
+      "file": "tests/NCode.Buffers.Site.Tests/Start/WhichBufferSamples.cs"
+    },
     "SiteHowSecretsLeakUsual": {
       "file": "tests/NCode.Buffers.Site.Tests/Concepts/HowSecretsLeakSamples.cs"
     },
@@ -568,6 +571,12 @@
       "file": "tests/NCode.Buffers.Site.Tests/Guides/FixedSizeBufferSamples.cs"
     },
     "SiteFixedBufferFrame": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/FixedSizeBufferSamples.cs"
+    },
+    "SiteFixedBufferLengthPrefixed": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/FixedSizeBufferSamples.cs"
+    },
+    "SiteFixedBufferCreateString": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/FixedSizeBufferSamples.cs"
     },
     "SiteFixedBufferOverSensitiveRental": {
@@ -688,6 +697,9 @@
       "file": "tests/NCode.Buffers.Site.Tests/Guides/GrowAContiguousSecretSamples.cs"
     },
     "SiteGrowContiguousWriter": {
+      "file": "tests/NCode.Buffers.Site.Tests/Guides/GrowAContiguousSecretSamples.cs"
+    },
+    "SiteGrowWriteWithGrowth": {
       "file": "tests/NCode.Buffers.Site.Tests/Guides/GrowAContiguousSecretSamples.cs"
     },
     "SiteGrowPooledStream": {
@@ -1494,6 +1506,66 @@
         52
       ],
       "match": "public static class BufferFactory"
+    },
+    "Api.WriterAction": {
+      "file": "src/NCode.Buffers/WriterAction.cs",
+      "branch": "main",
+      "label": "WriterAction"
+    },
+    "Api.BufferWriter.Write": {
+      "file": "src/NCode.Buffers/BufferWriter.cs",
+      "branch": "main",
+      "label": "BufferWriter.Write"
+    },
+    "Api.TryWriteFunc": {
+      "file": "src/NCode.Buffers/TryWriteFunc.cs",
+      "branch": "main",
+      "label": "TryWriteFunc"
+    },
+    "Api.LengthPrefixed.GetByteCount": {
+      "file": "src/NCode.Buffers/LengthPrefixed.cs",
+      "branch": "main",
+      "label": "LengthPrefixed.GetByteCount"
+    },
+    "Api.LengthPrefixed.Write": {
+      "file": "src/NCode.Buffers/LengthPrefixed.cs",
+      "branch": "main",
+      "label": "LengthPrefixed.Write"
+    },
+    "Api.LengthPrefixed.AppendData": {
+      "file": "src/NCode.Buffers/LengthPrefixed.cs",
+      "branch": "main",
+      "label": "LengthPrefixed.AppendData"
+    },
+    "Api.BufferFactory.RentOrStack": {
+      "file": "src/NCode.Buffers/BufferFactory.cs",
+      "branch": "main",
+      "label": "BufferFactory.RentOrStack"
+    },
+    "Api.ScratchSpanLease": {
+      "file": "src/NCode.Buffers/ScratchSpanLease.cs",
+      "branch": "main",
+      "label": "ScratchSpanLease"
+    },
+    "Api.BufferWriter": {
+      "file": "src/NCode.Buffers/BufferWriter.cs",
+      "branch": "main",
+      "label": "BufferWriter"
+    },
+    "Api.BufferWriter.WriteWithGrowth": {
+      "file": "src/NCode.Buffers/BufferWriter.cs",
+      "branch": "main",
+      "label": "BufferWriter.WriteWithGrowth"
+    },
+    "Api.LengthPrefixed": {
+      "file": "src/NCode.Buffers/LengthPrefixed.cs",
+      "branch": "main",
+      "label": "LengthPrefixed"
+    },
+    "Api.BufferFactory.CreateString": {
+      "file": "src/NCode.Buffers/BufferFactory.cs",
+      "branch": "main",
+      "label": "BufferFactory.CreateString"
     },
     "Api.BufferFactory.Rent": {
       "file": "src/NCode.Buffers/BufferFactory.cs",

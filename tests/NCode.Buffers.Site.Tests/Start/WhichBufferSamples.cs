@@ -8,8 +8,8 @@ using NCode.Buffers;
 namespace SiteSamples.Start;
 
 // The samples of docs/site/start/which-buffer.mdx: the call on each of the fourteen cards, whose keys
-// docs/site/_components/data/buffers.json names. Each fact asserts the length the call gives. The site's build
-// includes each begin-snippet region in the page by its key (ADR-1010).
+// docs/site/_components/data/buffers.json names, and the stack-or-rent call. Each fact asserts the length the call
+// gives. The site's build includes each begin-snippet region in the page by its key (ADR-1010).
 public class WhichBufferSamples
 {
     [Fact]
@@ -44,6 +44,25 @@ public class WhichBufferSamples
 
         Assert.Equal(32, key.Length);
         Assert.Equal(32, stream.Position);
+    }
+
+    [Fact]
+    public void SiteAnswerRentOrStackSample_Runs()
+    {
+        int length = 48;
+
+        // begin-snippet: SiteAnswerRentOrStack
+        using var scratch = BufferFactory.RentOrStack(
+            stackalloc byte[256],
+            length,
+            isSensitive: true,
+            out Span<byte> buffer
+        );
+        RandomNumberGenerator.Fill(buffer);
+        // end-snippet
+
+        Assert.Equal(48, buffer.Length);
+        Assert.False(scratch.IsRented);
     }
 
     [Fact]

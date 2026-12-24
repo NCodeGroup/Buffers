@@ -17,6 +17,7 @@ NCode.Buffers.BufferExtensions.extension<T>(System.Span<T>).GetFixedBufferWriter
 NCode.Buffers.BufferExtensions.extension<T>(System.Span<T>).GetSecureLifetime() -> NCode.Buffers.SecureSpanLifetime<T>
 NCode.Buffers.BufferFactory
 NCode.Buffers.BufferMetrics
+NCode.Buffers.BufferWriter
 NCode.Buffers.ContiguousBufferWriter<T>
 NCode.Buffers.ContiguousBufferWriter<T>.Advance(int count) -> void
 NCode.Buffers.ContiguousBufferWriter<T>.Capacity.get -> int
@@ -59,6 +60,7 @@ NCode.Buffers.FixedSpanBufferWriter<T>.GetSpan(int sizeHint = 0) -> System.Span<
 NCode.Buffers.FixedSpanBufferWriter<T>.Reset() -> void
 NCode.Buffers.FixedSpanBufferWriter<T>.WrittenCount.get -> int
 NCode.Buffers.FixedSpanBufferWriter<T>.WrittenSpan.get -> System.ReadOnlySpan<T>
+NCode.Buffers.LengthPrefixed
 NCode.Buffers.MemorySegment<T>
 NCode.Buffers.MemorySegment<T>.Append(System.ReadOnlyMemory<T> memory) -> NCode.Buffers.MemorySegment<T>!
 NCode.Buffers.MemorySegment<T>.MemorySegment(System.ReadOnlyMemory<T> memory) -> void
@@ -85,6 +87,11 @@ NCode.Buffers.RefSpanLease<T>.Dispose() -> void
 NCode.Buffers.RefSpanLease<T>.RefSpanLease() -> void
 NCode.Buffers.RefSpanLease<T>.RefSpanLease(System.IDisposable? owner, System.ReadOnlySpan<T> span) -> void
 NCode.Buffers.RefSpanLease<T>.Span.get -> System.ReadOnlySpan<T>
+NCode.Buffers.ScratchSpanLease<T>
+NCode.Buffers.ScratchSpanLease<T>.Dispose() -> void
+NCode.Buffers.ScratchSpanLease<T>.IsRented.get -> bool
+NCode.Buffers.ScratchSpanLease<T>.ScratchSpanLease() -> void
+NCode.Buffers.ScratchSpanLease<T>.Span.get -> System.Span<T>
 NCode.Buffers.Secret
 NCode.Buffers.Secret<T>
 NCode.Buffers.Secret<T>.CopyTo(System.Span<T> destination) -> void
@@ -139,6 +146,8 @@ NCode.Buffers.StringSegments.IsEmpty.get -> bool
 NCode.Buffers.StringSegments.Original.get -> System.ReadOnlyMemory<char>
 NCode.Buffers.StringSegments.StringSegments() -> void
 NCode.Buffers.StringSegments.StringSegments(System.ReadOnlyMemory<char> original, int count, System.Buffers.ReadOnlySequenceSegment<char>! first) -> void
+NCode.Buffers.TryWriteFunc<TState>
+NCode.Buffers.WriterAction<TState>
 override NCode.Buffers.PooledMemoryStream.CanRead.get -> bool
 override NCode.Buffers.PooledMemoryStream.CanSeek.get -> bool
 override NCode.Buffers.PooledMemoryStream.CanWrite.get -> bool
@@ -213,17 +222,31 @@ static NCode.Buffers.BufferFactory.CreatePinnedArray<T>(int length) -> NCode.Buf
 static NCode.Buffers.BufferFactory.CreatePooledBufferWriter(bool isSensitive, int minimumSpanLength = 0) -> Nerdbank.Streams.Sequence<byte>!
 static NCode.Buffers.BufferFactory.CreatePooledBufferWriter<T>(bool isSensitive, int minimumSpanLength = 0) -> Nerdbank.Streams.Sequence<T>!
 static NCode.Buffers.BufferFactory.CreatePooledStream(bool isSensitive, int initialCapacity = 0) -> NCode.Buffers.PooledMemoryStream!
+static NCode.Buffers.BufferFactory.CreateString<TState>(int length, TState state, NCode.Buffers.WriterAction<TState>! action) -> string!
 static NCode.Buffers.BufferFactory.Rent(int minBufferSize, bool isSensitive, out System.Memory<byte> buffer) -> System.Buffers.IMemoryOwner<byte>!
 static NCode.Buffers.BufferFactory.Rent(int minBufferSize, bool isSensitive, out System.Span<byte> buffer) -> System.Buffers.IMemoryOwner<byte>!
 static NCode.Buffers.BufferFactory.Rent<T>(int minBufferSize, bool isSensitive, out System.Memory<T> buffer) -> System.Buffers.IMemoryOwner<T>!
 static NCode.Buffers.BufferFactory.Rent<T>(int minBufferSize, bool isSensitive, out System.Span<T> buffer) -> System.Buffers.IMemoryOwner<T>!
+static NCode.Buffers.BufferFactory.RentOrStack<T>(System.Span<T> stackBuffer, int length, bool isSensitive, out System.Span<T> span) -> NCode.Buffers.ScratchSpanLease<T>
 static NCode.Buffers.BufferFactory.RentRandom(int length, bool isSensitive, out System.Memory<byte> buffer) -> System.Buffers.IMemoryOwner<byte>!
 static NCode.Buffers.BufferFactory.RentRandom(int length, bool isSensitive, out System.Span<byte> buffer) -> System.Buffers.IMemoryOwner<byte>!
+static NCode.Buffers.BufferWriter.Write<T, TWriter>(ref TWriter writer, System.ReadOnlySpan<T> value) -> void
+static NCode.Buffers.BufferWriter.Write<T>(System.Buffers.IBufferWriter<T>! writer, System.ReadOnlySpan<T> value) -> void
+static NCode.Buffers.BufferWriter.WriteWithGrowth<TState, TWriter>(ref TWriter writer, TState state, NCode.Buffers.TryWriteFunc<TState>! tryWrite, int initialSizeHint) -> int
+static NCode.Buffers.BufferWriter.WriteWithGrowth<TState>(System.Buffers.IBufferWriter<byte>! writer, TState state, NCode.Buffers.TryWriteFunc<TState>! tryWrite, int initialSizeHint) -> int
 static NCode.Buffers.CryptographicOperationsExtensions.extension(System.Security.Cryptography.CryptographicOperations!).FixedTimeEquals<T>(System.ReadOnlySpan<T> left, System.ReadOnlySpan<T> right) -> bool
 static NCode.Buffers.CryptographicOperationsExtensions.extension(System.Security.Cryptography.CryptographicOperations!).ZeroMemory<T>(System.Span<T> buffer) -> void
 static NCode.Buffers.CryptographicOperationsExtensions.FixedTimeEquals<T>(System.ReadOnlySpan<T> left, System.ReadOnlySpan<T> right) -> bool
 static NCode.Buffers.CryptographicOperationsExtensions.ZeroMemory<T>(System.Span<T> buffer) -> void
 static NCode.Buffers.EmptyMemory<T>.Singleton.get -> NCode.Buffers.EmptyMemory<T>!
+static NCode.Buffers.LengthPrefixed.AppendData(System.Security.Cryptography.IncrementalHash! hash, System.ReadOnlySpan<byte> value) -> void
+static NCode.Buffers.LengthPrefixed.AppendData(System.Security.Cryptography.IncrementalHash! hash, System.ReadOnlySpan<char> value) -> void
+static NCode.Buffers.LengthPrefixed.GetByteCount(System.ReadOnlySpan<byte> value) -> int
+static NCode.Buffers.LengthPrefixed.GetByteCount(System.ReadOnlySpan<char> value) -> int
+static NCode.Buffers.LengthPrefixed.Write(System.ReadOnlySpan<byte> value, System.Buffers.IBufferWriter<byte>! writer) -> int
+static NCode.Buffers.LengthPrefixed.Write(System.ReadOnlySpan<char> value, System.Buffers.IBufferWriter<byte>! writer) -> int
+static NCode.Buffers.LengthPrefixed.Write<TWriter>(System.ReadOnlySpan<byte> value, ref TWriter writer) -> int
+static NCode.Buffers.LengthPrefixed.Write<TWriter>(System.ReadOnlySpan<char> value, ref TWriter writer) -> int
 static NCode.Buffers.Secret.Create<T, TState>(int length, TState state, System.Buffers.SpanAction<T, TState>! action) -> NCode.Buffers.Secret<T>!
 static NCode.Buffers.Secret.Create<T>(System.ReadOnlySpan<T> value) -> NCode.Buffers.Secret<T>!
 static NCode.Buffers.SecureArrayLifetime<T>.Create(int length) -> NCode.Buffers.SecureArrayLifetime<T>
@@ -252,3 +275,5 @@ static NCode.Buffers.StringSegments.Split(string! value, System.ReadOnlySpan<cha
 static NCode.Buffers.StringSegments.Split(System.ReadOnlyMemory<char> value, char separator) -> NCode.Buffers.StringSegments
 static NCode.Buffers.StringSegments.Split(System.ReadOnlyMemory<char> value, System.ReadOnlySpan<char> separator, System.StringComparison comparisonType) -> NCode.Buffers.StringSegments
 static NCode.Buffers.StringSegments.Split(System.ReadOnlyMemory<char> value, System.ReadOnlySpan<char> separator) -> NCode.Buffers.StringSegments
+virtual NCode.Buffers.TryWriteFunc<TState>.Invoke(TState state, System.Span<byte> destination, out int written) -> bool
+virtual NCode.Buffers.WriterAction<TState>.Invoke(ref NCode.Buffers.FixedSpanBufferWriter<char> writer, TState state) -> void

@@ -172,6 +172,15 @@ Every buffer, side by side: [Buffer behavior, sizes and pooling](/reference/buff
 - Above 4096 bytes, every `Rent` allocates a new pinned array of its own, which no pool keeps.
   <Proof source="SecureMemoryPool.Rent" />
 
+When the length is known only at run time, `BufferFactory.RentOrStack` takes a `stackalloc` span, uses it when the
+length fits and rents otherwise. Dispose the `ScratchSpanLease<T>` it returns: when `isSensitive` is true it zeroes the
+span, from the stack or the pool, and it returns a rental. <Proof source="Api.BufferFactory.RentOrStack" />
+
+```cs snippet=SiteAnswerRentOrStack title="Scratch.cs" "BufferFactory.RentOrStack(" wrap
+```
+
+The 48 bytes fit the 256 on the stack, so nothing is rented. <Proof sample="SiteAnswerRentOrStack" />
+
 ## Which calls ask whether it is a secret
 
 `isSensitive` has no default value, so a call that can go either way makes you say which. <Proof source="PublicApi.IsSensitive" /> <Proof source="PublicApi.SequenceIsSensitive" />
@@ -192,6 +201,8 @@ The tests that assert which pool each value chooses: <Proof test="BufferFactoryT
 
 - `RefSpanLease<T>`: a read-only span paired with the owner to dispose, which `GetSpanLease` returns. [Build a secret
   of unknown length](/guides/secret-of-unknown-length/) uses it. <Proof source="RefSpanLease.Type" />
+- `ScratchSpanLease<T>`: a span from the stack or a rental, which `RentOrStack` returns, as [Stack or
+  rent](#stack-or-rent) shows. <Proof source="Api.ScratchSpanLease" />
 - `EmptyMemory<T>`: the empty `IMemoryOwner<T>` that a sensitive `Rent` of zero elements returns.
   <Proof test="BufferFactoryTests.Rent_WhenSizeIsZeroAndSensitive_ReturnsEmptyMemorySingleton" />
 - `MemorySegment<T>`: chains blocks of memory into a `ReadOnlySequence<T>`. <Proof source="MemorySegment.Type" />
