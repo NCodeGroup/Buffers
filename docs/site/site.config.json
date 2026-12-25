@@ -12,6 +12,7 @@
   "site": {
     "url": "https://buffers.ncode.io"
   },
+  "apiReference": { "projects": ["src/NCode.Buffers/NCode.Buffers.csproj"] },
   "sidebar": [
     {
       "label": "Start",
@@ -38,7 +39,7 @@
             { "slug": "guides/grow-a-contiguous-secret", "label": "Grow a secret in one piece" },
             { "slug": "guides/read-a-secret-without-a-string", "label": "Read a secret into a buffer" },
             { "slug": "guides/hold-a-secret", "label": "Hold a secret in Secret<T>" },
-            { "slug": "guides/secrets-across-await", "label": "Keep a secret across await" },
+            { "slug": "guides/secrets-across-await", "label": "Secrets across await" },
             { "slug": "guides/pipes-and-streams", "label": "Clean pipes and streams" },
             { "slug": "guides/test-zeroing", "label": "Test the zeroing" },
             { "slug": "guides/review-checklist", "label": "Review a change" }
@@ -85,8 +86,7 @@
       "items": [
         "reference/pitfalls",
         { "slug": "reference/buffer-behavior", "label": "Buffer behavior" },
-        "reference/api-map",
-        { "label": "Terms", "link": "/reference/api-map/#terms" }
+        { "slug": "reference/terms", "label": "Terms and API notes" }
       ]
     }
   ],
