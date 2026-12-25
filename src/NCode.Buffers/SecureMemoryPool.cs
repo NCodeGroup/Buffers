@@ -42,6 +42,7 @@ namespace NCode.Buffers;
 /// // Memory is automatically zeroed when owner is disposed
 /// </code>
 /// </example>
+/// <seealso href="/guides/watch-the-secure-pool/"/>
 [PublicAPI]
 public class SecureMemoryPool<T> : MemoryPool<T>
     where T : unmanaged

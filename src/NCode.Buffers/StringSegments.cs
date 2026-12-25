@@ -35,6 +35,7 @@ namespace NCode.Buffers;
 /// }
 /// </code>
 /// </example>
+/// <seealso href="/guides/split-text/"/>
 [PublicAPI]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",

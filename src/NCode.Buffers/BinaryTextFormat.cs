@@ -8,6 +8,7 @@ namespace NCode.Buffers;
 /// <summary>
 /// Specifies a text representation of binary data.
 /// </summary>
+/// <seealso href="/guides/encode-a-secret/"/>
 [PublicAPI]
 public enum BinaryTextFormat
 {

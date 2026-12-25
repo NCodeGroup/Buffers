@@ -49,6 +49,7 @@ namespace NCode.Buffers;
 /// ReadOnlySpan&lt;char&gt; text = builder.WrittenSpan;
 /// </code>
 /// </example>
+/// <seealso href="/guides/grow-a-contiguous-secret/"/>
 [PublicAPI]
 public ref struct PooledTextBuilder
 {

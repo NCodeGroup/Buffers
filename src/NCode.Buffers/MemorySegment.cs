@@ -23,6 +23,7 @@ namespace NCode.Buffers;
 /// var sequence = new ReadOnlySequence&lt;byte&gt;(first, 0, last, last.Memory.Length);
 /// </code>
 /// </example>
+/// <seealso href="/guides/split-text/"/>
 [PublicAPI]
 public class MemorySegment<T> : ReadOnlySequenceSegment<T>
 {

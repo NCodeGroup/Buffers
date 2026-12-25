@@ -43,6 +43,7 @@ namespace NCode.Buffers;
 /// ReadOnlySpan&lt;byte&gt; written = writer.WrittenSpan; // Contains [0x01, 0x02]
 /// </code>
 /// </example>
+/// <seealso href="/guides/fixed-size-buffer/"/>
 [PublicAPI]
 public ref struct FixedSpanBufferWriter<T>(Span<T> buffer) : IBufferWriter<T>
 {

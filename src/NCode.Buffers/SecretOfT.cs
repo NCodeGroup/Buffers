@@ -37,6 +37,7 @@ namespace NCode.Buffers;
 /// ReadOnlySpan&lt;byte&gt; bytes = secret.Reveal();
 /// </code>
 /// </example>
+/// <seealso href="/guides/hold-a-secret/"/>
 [PublicAPI]
 [DebuggerDisplay("[REDACTED]")]
 public sealed class Secret<T> : IDisposable, IEquatable<Secret<T>>

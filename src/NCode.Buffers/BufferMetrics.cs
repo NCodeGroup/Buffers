@@ -38,6 +38,7 @@ namespace NCode.Buffers;
 /// until a listener subscribes.
 /// </para>
 /// </remarks>
+/// <seealso href="/guides/watch-the-secure-pool/"/>
 [PublicAPI]
 public static class BufferMetrics
 {

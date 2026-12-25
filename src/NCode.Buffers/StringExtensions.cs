@@ -28,6 +28,7 @@ namespace NCode.Buffers;
 /// }
 /// </code>
 /// </example>
+/// <seealso href="/guides/read-a-secret-without-a-string/"/>
 [PublicAPI]
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",

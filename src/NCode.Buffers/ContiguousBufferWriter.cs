@@ -51,6 +51,7 @@ namespace NCode.Buffers;
 /// writer.Reset();
 /// </code>
 /// </example>
+/// <seealso href="/guides/grow-a-contiguous-secret/"/>
 [PublicAPI]
 public sealed class ContiguousBufferWriter<T> : IBufferWriter<T>, IDisposable
     where T : unmanaged

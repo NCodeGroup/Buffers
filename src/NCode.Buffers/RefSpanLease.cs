@@ -39,6 +39,7 @@ namespace NCode.Buffers;
 /// ProcessData(stackLease.Span);
 /// </code>
 /// </example>
+/// <seealso href="/guides/secrets-across-await/"/>
 [PublicAPI]
 public readonly ref struct RefSpanLease<T>(IDisposable? owner, ReadOnlySpan<T> span) : IDisposable
 {

@@ -30,6 +30,7 @@ namespace NCode.Buffers;
 /// // writer.WrittenSpan holds 0, 0, 0, 7, "A256GCM", then 0, 0, 0, 0.
 /// </code>
 /// </example>
+/// <seealso href="/guides/fixed-size-buffer/"/>
 [PublicAPI]
 public static class LengthPrefixed
 {

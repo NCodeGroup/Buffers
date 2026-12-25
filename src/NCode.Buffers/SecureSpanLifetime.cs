@@ -31,6 +31,7 @@ namespace NCode.Buffers;
 /// // Memory is automatically zeroed when lifetime is disposed
 /// </code>
 /// </example>
+/// <seealso href="/guides/hold-a-secret/"/>
 [PublicAPI]
 public readonly ref struct SecureSpanLifetime<T>(Span<T> span) : IDisposable
     where T : unmanaged
