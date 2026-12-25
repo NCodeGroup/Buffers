@@ -22,6 +22,7 @@ namespace NCode.Buffers;
 /// and securely zeroed when the owner is disposed.
 /// </para>
 /// </remarks>
+/// <seealso href="/guides/encode-a-secret/"/>
 [PublicAPI]
 public static class SecureEncodingExtensions
 {

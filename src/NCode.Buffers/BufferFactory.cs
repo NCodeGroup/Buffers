@@ -48,6 +48,7 @@ namespace NCode.Buffers;
 /// // All segments are securely zeroed when writer is disposed
 /// </code>
 /// </example>
+/// <seealso href="/start/which-buffer/"/>
 [PublicAPI]
 public static class BufferFactory
 {
@@ -344,7 +345,7 @@ public static class BufferFactory
         CreatePinnedArray<byte>(length);
 
     /// <summary>
-    /// Creates a new <see cref="Sequence{T}"/> buffer writer for building sequences of data incrementally.
+    /// Creates a new <c>Sequence&lt;T&gt;</c> buffer writer for building sequences of data incrementally.
     /// </summary>
     /// <typeparam name="T">The type of elements in the buffer. Must be an unmanaged value type.</typeparam>
     /// <param name="isSensitive">When <c>true</c>, the buffer will use secure memory that is pinned during its lifetime and securely zeroed when disposed.
@@ -352,12 +353,12 @@ public static class BufferFactory
     /// <param name="minimumSpanLength">The minimum length for each span segment allocated by the buffer writer.
     /// A value of 0 (the default) uses the pool's default segment size.</param>
     /// <returns>
-    /// A new <see cref="Sequence{T}"/> instance that implements <see cref="IBufferWriter{T}"/>
+    /// A new <c>Sequence&lt;T&gt;</c> instance that implements <see cref="IBufferWriter{T}"/>
     /// and will securely zero all memory when disposed (if <paramref name="isSensitive"/> is <c>true</c>).
     /// </returns>
     /// <remarks>
     /// <para>
-    /// The returned <see cref="Sequence{T}"/> implements <see cref="IBufferWriter{T}"/> and can be used
+    /// The returned <c>Sequence&lt;T&gt;</c> implements <see cref="IBufferWriter{T}"/> and can be used
     /// with APIs that write to buffer writers, such as <see cref="System.Text.Json.Utf8JsonWriter"/>.
     /// </para>
     /// <para>
@@ -393,14 +394,14 @@ public static class BufferFactory
     }
 
     /// <summary>
-    /// Creates a new <see cref="Sequence{T}"/> buffer writer for building sequences of byte data incrementally.
+    /// Creates a new <c>Sequence&lt;T&gt;</c> buffer writer for building sequences of byte data incrementally.
     /// </summary>
     /// <param name="isSensitive">When <c>true</c>, the buffer will use secure memory that is pinned during its lifetime and securely zeroed when disposed.
     /// When <c>false</c>, this implementation delegates to <see cref="MemoryPool{T}.Shared"/>.</param>
     /// <param name="minimumSpanLength">The minimum length for each span segment allocated by the buffer writer.
     /// A value of 0 (the default) uses the pool's default segment size.</param>
     /// <returns>
-    /// A new <see cref="Sequence{T}"/> instance that implements <see cref="IBufferWriter{T}"/>
+    /// A new <c>Sequence&lt;T&gt;</c> instance that implements <see cref="IBufferWriter{T}"/>
     /// and will securely zero all memory when disposed (if <paramref name="isSensitive"/> is <c>true</c>).
     /// </returns>
     /// <remarks>

@@ -12,6 +12,7 @@ namespace NCode.Buffers;
 /// <remarks>
 /// The factory is a non-generic class so that <see cref="Secret{T}"/> has no static members.
 /// </remarks>
+/// <seealso href="/guides/hold-a-secret/"/>
 [PublicAPI]
 public static class Secret
 {

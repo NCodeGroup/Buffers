@@ -24,6 +24,7 @@ namespace NCode.Buffers;
 /// and other secrets that may be stored in typed arrays or spans.
 /// </para>
 /// </remarks>
+/// <seealso href="/guides/verify-a-mac/"/>
 [PublicAPI]
 public static class CryptographicOperationsExtensions
 {

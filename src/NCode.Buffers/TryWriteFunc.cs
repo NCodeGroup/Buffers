@@ -27,5 +27,6 @@ namespace NCode.Buffers;
 ///     value.TryFormat(destination, out written);
 /// </code>
 /// </example>
+/// <seealso href="/guides/secret-of-unknown-length/"/>
 public delegate bool TryWriteFunc<TState>(TState state, Span<byte> destination, out int written)
     where TState : allows ref struct;

@@ -29,6 +29,7 @@ namespace NCode.Buffers;
 /// buffer.Dispose();
 /// </code>
 /// </example>
+/// <seealso href="/start/which-buffer/"/>
 [PublicAPI]
 public sealed class EmptyMemory<T> : IMemoryOwner<T>
 {

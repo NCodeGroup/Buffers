@@ -11,12 +11,12 @@ using Nerdbank.Streams;
 namespace NCode.Buffers;
 
 /// <summary>
-/// Provides extension methods for <see cref="Sequence{T}"/> to enable secure memory operations
+/// Provides extension methods for <c>Sequence&lt;T&gt;</c> to enable secure memory operations
 /// and efficient conversion to contiguous spans.
 /// </summary>
 /// <remarks>
 /// <para>
-/// These extensions are particularly useful when working with <see cref="Sequence{T}"/> buffers
+/// These extensions are particularly useful when working with <c>Sequence&lt;T&gt;</c> buffers
 /// that may span multiple segments, but you need a contiguous <see cref="ReadOnlySpan{T}"/> for
 /// operations that don't support segmented data (e.g., cryptographic APIs, P/Invoke calls).
 /// </para>
@@ -25,6 +25,7 @@ namespace NCode.Buffers;
 /// buffers are rented from <see cref="SecureMemoryPool{T}"/> and securely zeroed upon disposal.
 /// </para>
 /// </remarks>
+/// <seealso href="/guides/pipes-and-streams/"/>
 [PublicAPI]
 public static class SequenceExtensions
 {
@@ -91,14 +92,14 @@ public static class SequenceExtensions
         /// <returns>
         /// An <see cref="IDisposable"/> that owns the underlying buffer. The caller must dispose this owner to release resources.
         /// <list type="bullet">
-        /// <item><description>For single-segment sequences: returns the original <see cref="Sequence{T}"/> as the owner.</description></item>
+        /// <item><description>For single-segment sequences: returns the original <c>Sequence&lt;T&gt;</c> as the owner.</description></item>
         /// <item><description>For multi-segment sequences: returns an <see cref="IMemoryOwner{T}"/> from the memory pool.</description></item>
         /// </list>
         /// </returns>
         /// <remarks>
         /// <para>
         /// <strong>Ownership transfer:</strong> This method assumes lifecycle ownership of the sequence data.
-        /// After calling this method, the original <see cref="Sequence{T}"/> is disposed (for multi-segment cases)
+        /// After calling this method, the original <c>Sequence&lt;T&gt;</c> is disposed (for multi-segment cases)
         /// and should no longer be used. The caller becomes responsible for disposing the returned owner.
         /// </para>
         /// <para>

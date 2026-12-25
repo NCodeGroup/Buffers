@@ -28,7 +28,7 @@ namespace NCode.Buffers;
 /// off. A write that would end past <see cref="Array.MaxLength"/> throws <see cref="IOException"/>.
 /// </para>
 /// <para>
-/// <see cref="Dispose(bool)"/> returns the buffer to its pool, and disposing again does nothing. After it,
+/// <c>Dispose</c> returns the buffer to its pool, and disposing again does nothing. After it,
 /// <see cref="CanRead"/>, <see cref="CanSeek"/> and <see cref="CanWrite"/> are <c>false</c>, <see cref="IsSensitive"/>
 /// keeps its value, and <see cref="Flush"/> and <see cref="FlushAsync(CancellationToken)"/> still do nothing. The
 /// members that read, write, seek or copy, and those that get or set the length or the position or get the written
@@ -49,6 +49,7 @@ namespace NCode.Buffers;
 /// int count = stream.Read(buffer);
 /// </code>
 /// </example>
+/// <seealso href="/guides/pipes-and-streams/"/>
 [PublicAPI]
 public sealed class PooledMemoryStream : Stream
 {

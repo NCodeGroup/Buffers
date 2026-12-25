@@ -32,6 +32,7 @@ namespace NCode.Buffers;
 /// string text = SecureEncoding.UTF8.GetString(bytes);
 /// </code>
 /// </example>
+/// <seealso href="/guides/strict-decoding/"/>
 [PublicAPI]
 public static class SecureEncoding
 {

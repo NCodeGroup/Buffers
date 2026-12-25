@@ -25,6 +25,7 @@ namespace NCode.Buffers;
 /// BufferWriter.Write(ref writer, "header"u8);
 /// </code>
 /// </example>
+/// <seealso href="/guides/grow-a-contiguous-secret/"/>
 [PublicAPI]
 public static class BufferWriter
 {

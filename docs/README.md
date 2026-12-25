@@ -19,9 +19,9 @@ offers. Every document in `docs/` has a line here.
   branch to <https://buffers.ncode.io/>
   ([ADR-1025](decisions/1025-the-documentation-site-is-published-to-github-pages-from-the-default-branch.md),
   [ADR-1026](decisions/1026-the-documentation-site-is-served-at-buffers-ncode-io.md)).
-  `build/Test-SiteEvidence.ps1` checks the evidence the pages cite and the API map against `PublicAPI.Shipped.txt`, and
-  `build/Update-ReviewChecklist.ps1` keeps the review checklist in step with the guides that the `requiredHeadings`
-  rule of `site.config.json` holds to a Checklist section.
+  `build/Test-SiteEvidence.ps1` checks the evidence the pages cite, and `build/Update-ReviewChecklist.ps1` keeps the
+  review checklist in step with the guides that the `requiredHeadings` rule of `site.config.json` holds to a Checklist
+  section.
   `build/site.mjs`, the toolchain's launcher copied byte for byte
   ([ADR-1036](decisions/1036-the-documentation-sites-launcher-is-the-toolchains-site-mjs-copied-byte-for-byte.md)),
   builds, layout-checks and serves the site locally, with the toolchain cloned beside the main checkout.

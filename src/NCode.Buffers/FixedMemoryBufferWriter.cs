@@ -43,6 +43,7 @@ namespace NCode.Buffers;
 /// ReadOnlyMemory&lt;byte&gt; written = writer.WrittenMemory; // Contains [0x01, 0x02]
 /// </code>
 /// </example>
+/// <seealso href="/guides/fixed-size-buffer/"/>
 [PublicAPI]
 public class FixedMemoryBufferWriter<T> : IBufferWriter<T>
 {

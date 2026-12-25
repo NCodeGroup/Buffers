@@ -28,5 +28,6 @@ namespace NCode.Buffers;
 /// var text = BufferFactory.CreateString(3, 123, writeDigits);
 /// </code>
 /// </example>
+/// <seealso href="/guides/secret-of-unknown-length/"/>
 public delegate void WriterAction<TState>(ref FixedSpanBufferWriter<char> writer, TState state)
     where TState : allows ref struct;

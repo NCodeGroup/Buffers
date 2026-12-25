@@ -33,6 +33,7 @@ namespace NCode.Buffers;
 /// // Memory is automatically zeroed when lifetime is disposed
 /// </code>
 /// </example>
+/// <seealso href="/guides/byte-array-apis/"/>
 [PublicAPI]
 public readonly ref struct SecureArrayLifetime<T>(int length) : IDisposable
     where T : unmanaged

@@ -34,6 +34,7 @@ namespace NCode.Buffers;
 /// // scratch is 48 bytes of the stack buffer, and is zeroed when lease is disposed
 /// </code>
 /// </example>
+/// <seealso href="/start/which-buffer/"/>
 [PublicAPI]
 public readonly ref struct ScratchSpanLease<T> : IDisposable
     where T : unmanaged

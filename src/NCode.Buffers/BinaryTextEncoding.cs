@@ -28,6 +28,7 @@ namespace NCode.Buffers;
 /// one segment, which is zeroed before they return.
 /// </para>
 /// </remarks>
+/// <seealso href="/guides/encode-a-secret/"/>
 [PublicAPI]
 public static class BinaryTextEncoding
 {

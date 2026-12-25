@@ -19,6 +19,7 @@ namespace NCode.Buffers;
 /// The extension methods use C# 14 extension member syntax and provide fluent APIs for common buffer operations.
 /// </para>
 /// </remarks>
+/// <seealso href="/guides/byte-array-apis/"/>
 [PublicAPI]
 public static class BufferExtensions
 {
