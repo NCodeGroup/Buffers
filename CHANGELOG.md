@@ -7,6 +7,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.10.0] - 2026-12-24
+
+### Added
+
+- `BufferFactory.CreateString` creates a string of a known length that a callback writes in place through a
+  `FixedSpanBufferWriter<char>`, with the new `WriterAction<TState>` delegate; a short write throws, and a failed
+  write is zeroed ([#224](https://github.com/NCodeGroup/Buffers/issues/224)).
+- `LengthPrefixed` frames a value as its four-byte big-endian length and its bytes, for text as strict UTF-8, into any
+  buffer writer, ref structs included, or an `IncrementalHash`, and gives the frame's size
+  ([#223](https://github.com/NCodeGroup/Buffers/issues/223)).
+- `BufferWriter.Write` copies a span into any buffer writer with one `GetSpan` and one `Advance`, and
+  `BufferWriter.WriteWithGrowth` retries a `Try…` call, the new `TryWriteFunc<TState>` delegate, in a larger span
+  until it fits, zeroing each span that was too small ([#222](https://github.com/NCodeGroup/Buffers/issues/222)).
+- `BufferFactory.RentOrStack` uses a caller's stack buffer when the length fits and rents otherwise, and returns a
+  `ScratchSpanLease<T>` that zeroes the span on dispose when it is sensitive
+  ([#221](https://github.com/NCodeGroup/Buffers/issues/221)).
+
+## [5.9.0] - 2026-12-24
+
+### Added
+
+- `BinaryTextEncoding.CreateRandomSecret` makes random bytes and returns their text in a format as a `Secret<char>`,
+  which never becomes a `string`, and `BinaryTextEncoding.CreateRandomString` returns it as a `string` for text that
+  is not secret, such as a nonce; `BinaryTextEncoding.TryCreateRandom` and `TryCreateRandomUtf8` write it into a
+  caller's `Span<char>` or, as UTF-8, `Span<byte>`. Each zeroes the random bytes before it returns or throws
+  ([#218](https://github.com/NCodeGroup/Buffers/issues/218)).
+
+### Changed
+
+- The project follows project-template v0.227.0: the planning, execution, review and landing commands, prompts and
+  skills take the template's changes since v0.213.1, among them outside plans that name another repository on a
+  `Target:` line and land through a draft pull request there, `/plan-fable` sizing the work before Fable designs it,
+  and `/run-issues`, `/run-issues-all-in`, `/run-feedback` and `/run-epic` reading the default branch's runs and
+  workflows for Stop the Line with `.template/check-default-branch.mjs`; `.template/apply-plan-step.mjs` applies a
+  plan's step as an executor reads it, `.template/read-skill.mjs` gives a Copilot skill split into parts as one text
+  and each update writes `.template/template-owned.txt`; `.template/check-markdown.mjs` fails a list item that only
+  links a decision record, so each such item in `docs/decisions/` names its record's title; the state script prints
+  `in-pre-release: yes` or `no` for the line it computes; and `.devcontainer/Dockerfile` says its base image names
+  its own Ubuntu release
+  ([ADR-0918](docs/decisions/project-template/0918-the-default-branch-check-prints-its-state-and-one-line-per-finding.md),
+  [ADR-0919](docs/decisions/project-template/0919-a-default-branch-check-that-cant-run-stops-the-line.md),
+  [ADR-0920](docs/decisions/project-template/0920-an-outside-plan-commits-in-its-targets-clone-and-lands-through-a-draft-pull-request.md),
+  [ADR-0922](docs/decisions/project-template/0922-plan-fable-sizes-the-work-before-fable-designs-it-and-keeps-a-stopped-runs-design-on-the-issue.md),
+  [ADR-0923](docs/decisions/project-template/0923-the-state-script-names-its-computed-pre-release-line-in-pre-release.md),
+  [ADR-0924](docs/decisions/project-template/0924-a-dev-containers-base-names-its-own-ubuntu-release-never-the-runners.md),
+  [NCodeGroup/project-template#1287](https://github.com/NCodeGroup/project-template/issues/1287),
+  [NCodeGroup/project-template#1308](https://github.com/NCodeGroup/project-template/issues/1308),
+  [NCodeGroup/project-template#1544](https://github.com/NCodeGroup/project-template/issues/1544),
+  [NCodeGroup/project-template#1559](https://github.com/NCodeGroup/project-template/issues/1559)).
+- The project follows project-template v0.234.0: the planning, execution, review and landing commands, prompts and
+  skills take the template's changes since v0.227.0, among them a pull request description that names each issue
+  its plan leaves open, `/replan-step` recording a renumbered step under its new number, `/ship-plan` rewriting a
+  stale `Protected paths changed:` list, `/run-issues`, `/address-feedback` and `/continue-plan` reading every page
+  of a pull request's threads and comments, and the Copilot skills of `/plan-issue` and `/plan-bugfix` read from
+  more parts; `.template/Update-Project.ps1` reads a relative `-TemplateClone`, and `Get-Help` shows its help
+  again; `.template/apply-plan-step.mjs` fails on an edit it can't read; `.template/Publish-Release.ps1` reads the
+  repository's address again after a passing GitHub fault; `.github/workflows/code-review.yml` runs NCode Review
+  v1.9.0; and `docs/api-compatibility.md` says how a local pack proves the baseline and how a restore recovers
+  from NU1102 right after a release
+  ([ADR-0925](docs/decisions/project-template/0925-an-outside-plans-target-is-the-repository-that-holds-the-storys-files.md),
+  [ADR-0926](docs/decisions/project-template/0926-the-baseline-turns-off-approval-settings-that-block-every-merge-in-a-ruleset-of-the-owners.md),
+  [NCodeGroup/project-template#1628](https://github.com/NCodeGroup/project-template/issues/1628),
+  [NCodeGroup/project-template#1638](https://github.com/NCodeGroup/project-template/issues/1638),
+  [NCodeGroup/project-template#1641](https://github.com/NCodeGroup/project-template/issues/1641),
+  [NCodeGroup/project-template#1648](https://github.com/NCodeGroup/project-template/issues/1648),
+  [NCodeGroup/project-template#1649](https://github.com/NCodeGroup/project-template/issues/1649),
+  [NCodeGroup/project-template#1657](https://github.com/NCodeGroup/project-template/issues/1657),
+  [NCodeGroup/project-template#1663](https://github.com/NCodeGroup/project-template/issues/1663),
+  [NCodeGroup/project-template#1674](https://github.com/NCodeGroup/project-template/issues/1674),
+  [NCodeGroup/project-template#1677](https://github.com/NCodeGroup/project-template/issues/1677),
+  [NCodeGroup/project-template#1696](https://github.com/NCodeGroup/project-template/issues/1696)).
+- Package validation compares each package with the published 5.8.1 package.
+
 ## [5.8.1] - 2026-12-18
 
 ### Added
@@ -701,7 +774,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First release after consolidating several projects into NCode.Buffers.
 
-[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.8.1...HEAD
+[Unreleased]: https://github.com/NCodeGroup/Buffers/compare/v5.10.0...HEAD
+[5.10.0]: https://github.com/NCodeGroup/Buffers/compare/v5.9.0...v5.10.0
+[5.9.0]: https://github.com/NCodeGroup/Buffers/compare/v5.8.1...v5.9.0
 [5.8.1]: https://github.com/NCodeGroup/Buffers/compare/v5.8.0...v5.8.1
 [5.8.0]: https://github.com/NCodeGroup/Buffers/compare/v5.7.1...v5.8.0
 [5.7.1]: https://github.com/NCodeGroup/Buffers/compare/v5.7.0...v5.7.1
