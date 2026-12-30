@@ -1,0 +1,3 @@
+### Changed
+
+- The project follows project-template v0.252.0: Copilot CLI and Claude Code each load every instruction file once, Copilot CLI starts with the long context window through `contextTier` in `.github/copilot/settings.json`, the tag workflow queues every waiting run, and the planning, review and landing commands take the fixes of v0.246.0 to v0.250.0 ([ADR-0962](docs/decisions/project-template/0962-the-tag-workflow-queues-every-push-run.md), [ADR-0970](docs/decisions/project-template/0970-each-agent-tool-loads-each-instruction-file-once.md), [ADR-0972](docs/decisions/project-template/0972-a-repository-that-names-copilot-clis-model-names-its-context-tier-too.md)).
