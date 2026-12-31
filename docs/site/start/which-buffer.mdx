@@ -210,8 +210,8 @@ The tests that assert which pool each value chooses: <Proof test="BufferFactoryT
   <Proof source="StringSegments.Type" />
 - `SecureEncoding`: UTF-8 and ASCII that throw on invalid input instead of substituting a character.
   <Proof claim="R5" />
-- `BinaryTextEncoding`: decodes and encodes base64, base64url and hex into a rented buffer. [Turn a secret between
-  text, Base64, hex and bytes](/guides/encode-a-secret/) uses it. <Proof source="Api.BinaryTextEncoding" />
+- `BinaryTextEncoding`: decodes and encodes base64, base64url, hex and Base32 into a rented buffer. [Turn a secret
+  between text, Base64, hex and bytes](/guides/encode-a-secret/) uses it. <Proof source="Api.BinaryTextEncoding" />
 - `BufferMetrics`: the name of the meter the secure pool reports on. [Watch the secure pool with
   metrics](/guides/watch-the-secure-pool/). <Proof source="Api.BufferMetrics" />
 - `ZeroMemory` and `FixedTimeEquals` for spans of any unmanaged type. [Verify a MAC without leaking
