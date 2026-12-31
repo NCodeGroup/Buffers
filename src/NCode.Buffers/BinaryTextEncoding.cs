@@ -1306,8 +1306,10 @@ public static class BinaryTextEncoding
     {
         var length = Base32Codec.GetEncodedLength(bytes.Length);
         return string.Create(length, bytes, static (text, state) =>
-            Base32Codec.Encode(state, text)
-        );
+        {
+            var written = Base32Codec.Encode(state, text);
+            Debug.Assert(written == text.Length);
+        });
     }
 
     /// <summary>

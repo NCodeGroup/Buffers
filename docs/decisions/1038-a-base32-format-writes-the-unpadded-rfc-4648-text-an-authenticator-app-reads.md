@@ -3,14 +3,17 @@
 - **Status:** Accepted
 - **Date:** 2026-12-31
 - **Deciders:** NCode Group
+- **Amends:** [ADR-1035](1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md),
+  items 5 and 6, whose lists of exact-length and validated formats gain `Base32`.
 
 ## Context
 
-An authenticator app enrolls a TOTP secret from an `otpauth://` key URI or the text a person types, and reads the secret
-as Base32 without padding, in the alphabet of RFC 4648 section 6: the letters `A`–`Z` and the digits `2`–`7`. RFC 4648
-section 6 says the encoding is designed for text that must be case-insensitive. NCode.Identity takes every binary text
-format from NCode.Buffers (NCodeGroup/Identity ADR-1190) and enrolls an authenticator with this one (NCodeGroup/Identity
-ADR-1567), so the format belongs here, beside its encoder, decoder and validator. .NET has no Base32 encoder.
+An authenticator app enrolls a TOTP secret (RFC 6238) from an `otpauth://` key URI or the text a person types, and
+reads the secret as Base32 without padding, in the alphabet of RFC 4648 section 6: the letters `A`–`Z` and the digits
+`2`–`7`. RFC 4648 section 6 says the encoding is designed for text that must be case-insensitive. NCode.Identity takes
+every binary text format from NCode.Buffers (NCodeGroup/Identity ADR-1190) and enrolls an authenticator with this one
+(NCodeGroup/Identity ADR-1567), so the format belongs here, beside its encoder, decoder and validator. .NET has no
+Base32 encoder.
 
 ## Decision
 
@@ -20,16 +23,19 @@ leaves one, three or six characters over a whole group of eight, and a final cha
 with `FormatException`.**
 
 - The value is appended to the enum as `5`; no existing value is renumbered.
-- Every `BinaryTextEncoding` member takes it, as it takes every other format: renting, writing to a buffer writer,
-  filling a span, UTF-8 text, validation, sizing, and strings and arrays for public values.
+- Every `BinaryTextEncoding` member takes it, as it takes every other format
+  ([ADR-1035](1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md)): renting,
+  writing to a buffer writer, filling a span, UTF-8 text, validation, sizing, and strings and arrays for public values.
 - `GetDecodedLength` gives its exact byte count, since a valid text's length fixes it.
 - An internal codec, written for this library, encodes, decodes and validates it, and validates the whole text before it
   writes a byte.
 
 ## Options considered
 
-- Decode only uppercase, as `Base64UrlStrict` decodes one spelling. Rejected: RFC 4648 designs Base32 for
-  case-insensitive text, a person types a secret in either case, and the hexadecimal formats already decode both.
+- Decode only uppercase, as `Base64UrlStrict` decodes one spelling
+  ([ADR-1031](1031-a-strict-base64url-format-decodes-only-the-canonical-unpadded-text-jose-requires.md)). Rejected:
+  RFC 4648 designs Base32 for case-insensitive text, a person types a secret in either case, and the hexadecimal
+  formats already decode both.
 - Accept padding and whitespace, as `Base64Url` does. Rejected: a TOTP secret has no padding, and accepting it gives one
   secret several spellings with no reader that needs them.
 - A `Base32` class with methods of its own. Rejected: it is a second shape beside the `BinaryTextFormat` vocabulary

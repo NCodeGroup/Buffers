@@ -103,7 +103,7 @@ override in `AGENTS.md`.
 | [ADR-1032](1032-the-site-samples-run-one-at-a-time.md) | The site samples run one at a time (amends 1010) | Accepted |
 | [ADR-1033](1033-binary-text-helpers-write-to-a-callers-buffer-writer.md) | Binary text helpers write to a caller's buffer writer (amends 1027) | Accepted |
 | [ADR-1034](1034-the-public-api-takes-every-kind-of-memory-destination-ref-structs-included.md) | The public API takes every kind of memory destination, ref structs included | Accepted (amended by 1035) |
-| [ADR-1035](1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md) | Binary text helpers cover spans, UTF-8 text, validation, sizing, and strings and arrays for public values (amends 1027 and 1034) | Accepted |
+| [ADR-1035](1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md) | Binary text helpers cover spans, UTF-8 text, validation, sizing, and strings and arrays for public values (amends 1027 and 1034) | Accepted (amended by 1038) |
 | [ADR-1036](1036-the-documentation-sites-launcher-is-the-toolchains-site-mjs-copied-byte-for-byte.md) | The documentation site's launcher is the toolchain's site.mjs, copied byte for byte (amends 1009) | Accepted |
 | [ADR-1037](1037-the-package-is-trim-and-native-aot-compatible-checked-by-a-published-smoke-application.md) | The package is trim and native AOT compatible, checked by a published smoke application | Accepted |
-| [ADR-1038](1038-a-base32-format-writes-the-unpadded-rfc-4648-text-an-authenticator-app-reads.md) | A Base32 format writes the unpadded RFC 4648 text an authenticator app reads | Accepted |
+| [ADR-1038](1038-a-base32-format-writes-the-unpadded-rfc-4648-text-an-authenticator-app-reads.md) | A Base32 format writes the unpadded RFC 4648 text an authenticator app reads (amends 1035) | Accepted |
