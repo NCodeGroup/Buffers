@@ -44,6 +44,7 @@ calls that write into memory you pass leave zeroing it to you.
 | --- | --- |
 | Decode Base64, Base64url or hex | `BinaryTextEncoding.RentDecoded`. [Turn a secret between text, Base64, hex and bytes](/guides/encode-a-secret/) |
 | Decode the Base64url that JOSE requires | `BinaryTextFormat.Base64UrlStrict`. [Strict Base64url for JOSE](/guides/encode-a-secret/#strict-base64url-for-jose) |
+| Write a TOTP secret for an authenticator app | `BinaryTextFormat.Base32`. [Base32 for an authenticator app](/guides/encode-a-secret/#base32-for-an-authenticator-app) |
 | Encode bytes as text | `BinaryTextEncoding.RentEncoded`. [A random key, and its text](/guides/encode-a-secret/#a-random-key-and-its-text) |
 | Make random bytes | `BufferFactory.RentRandom`. [A random key, and its text](/guides/encode-a-secret/#a-random-key-and-its-text) |
 | Get a password's bytes | `SecureEncoding.UTF8.RentBytes`. [A password as bytes](/guides/encode-a-secret/#a-password-as-bytes) |

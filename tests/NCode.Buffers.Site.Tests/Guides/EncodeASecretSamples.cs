@@ -176,6 +176,30 @@ public class EncodeASecretSamples
     }
 
     [Fact]
+    public void SiteEncodeSecretBase32Sample_Runs()
+    {
+        // begin-snippet: SiteEncodeSecretBase32
+        // An authenticator app reads a TOTP secret as unpadded Base32 (RFC 4648).
+        using var secretOwner = BufferFactory.RentRandom(
+            20,
+            isSensitive: true,
+            out Span<byte> secret
+        );
+        using var textOwner = BinaryTextEncoding.RentEncoded(
+            secret,
+            BinaryTextFormat.Base32,
+            isSensitive: true,
+            out Span<char> text
+        );
+        // end-snippet
+
+        var isValid = BinaryTextEncoding.IsValid(text, BinaryTextFormat.Base32);
+
+        Assert.Equal(32, text.Length);
+        Assert.True(isValid);
+    }
+
+    [Fact]
     public void SiteEncodeSecretWriteToWriterSample_Runs()
     {
         var head = "-__-".AsMemory();
