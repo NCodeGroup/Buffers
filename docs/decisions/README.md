@@ -106,3 +106,4 @@ override in `AGENTS.md`.
 | [ADR-1035](1035-binary-text-helpers-cover-spans-utf-8-validation-sizing-and-public-strings-and-arrays.md) | Binary text helpers cover spans, UTF-8 text, validation, sizing, and strings and arrays for public values (amends 1027 and 1034) | Accepted |
 | [ADR-1036](1036-the-documentation-sites-launcher-is-the-toolchains-site-mjs-copied-byte-for-byte.md) | The documentation site's launcher is the toolchain's site.mjs, copied byte for byte (amends 1009) | Accepted |
 | [ADR-1037](1037-the-package-is-trim-and-native-aot-compatible-checked-by-a-published-smoke-application.md) | The package is trim and native AOT compatible, checked by a published smoke application | Accepted |
+| [ADR-1038](1038-a-base32-format-writes-the-unpadded-rfc-4648-text-an-authenticator-app-reads.md) | A Base32 format writes the unpadded RFC 4648 text an authenticator app reads | Accepted |
