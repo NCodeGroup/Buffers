@@ -1,1 +1,2 @@
 #nullable enable
+NCode.Buffers.BinaryTextFormat.Base32 = 5 -> NCode.Buffers.BinaryTextFormat

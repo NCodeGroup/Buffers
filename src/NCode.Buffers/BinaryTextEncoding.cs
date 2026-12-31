@@ -62,6 +62,12 @@ public static class BinaryTextEncoding
     internal const string InvalidHexMessage = "The text is not valid hexadecimal.";
 
     /// <summary>
+    /// The message of the <see cref="FormatException"/> thrown for text that is not valid unpadded Base32.
+    /// </summary>
+    internal const string InvalidBase32Message =
+        "The text is not valid Base32: it holds a character outside the alphabet, such as padding or whitespace, its length leaves one, three or six characters over, or its last character has unused bits set.";
+
+    /// <summary>
     /// The largest byte count whose Base64 or Base64url text fits in <see cref="int.MaxValue"/> characters.
     /// </summary>
     private const int MaxBase64ByteCount = 1_610_612_733;
@@ -755,7 +761,8 @@ public static class BinaryTextEncoding
     /// <param name="textLength">The number of characters in the text.</param>
     /// <param name="format">
     /// The text format of the text, which is <see cref="BinaryTextFormat.Base64UrlStrict"/>,
-    /// <see cref="BinaryTextFormat.HexUpper"/> or <see cref="BinaryTextFormat.HexLower"/>.
+    /// <see cref="BinaryTextFormat.HexUpper"/>, <see cref="BinaryTextFormat.HexLower"/> or
+    /// <see cref="BinaryTextFormat.Base32"/>.
     /// </param>
     /// <returns>The number of bytes that the text decodes to.</returns>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -768,7 +775,7 @@ public static class BinaryTextEncoding
     /// </exception>
     /// <exception cref="FormatException">
     /// Thrown when no text of that length is valid in the format: strict Base64url text one character over a whole
-    /// group, or hexadecimal text of an odd length.
+    /// group, hexadecimal text of an odd length, or Base32 text one, three or six characters over a whole group.
     /// </exception>
     /// <example>
     /// <code>
@@ -792,6 +799,11 @@ public static class BinaryTextEncoding
                 if (textLength % 2 != 0)
                     throw new FormatException(InvalidHexMessage);
                 return textLength / 2;
+
+            case BinaryTextFormat.Base32:
+                if (!Base32Codec.IsValidLength(textLength))
+                    throw new FormatException(InvalidBase32Message);
+                return Base32Codec.GetMaxDecodedLength(textLength);
 
             default:
                 throw new ArgumentException(
@@ -1280,8 +1292,22 @@ public static class BinaryTextEncoding
             BinaryTextFormat.Base64Url or BinaryTextFormat.Base64UrlStrict =>
                 Base64Url.EncodeToString(bytes),
             BinaryTextFormat.HexUpper => Convert.ToHexString(bytes),
+            BinaryTextFormat.Base32 => EncodeBase32ToString(bytes),
             _ => Convert.ToHexStringLower(bytes),
         };
+    }
+
+    /// <summary>
+    /// Encodes the bytes as Base32 text into a new string, which is the only buffer the text is written to.
+    /// </summary>
+    /// <param name="bytes">The bytes to encode, short enough that their text fits in a string.</param>
+    /// <returns>The Base32 text of <paramref name="bytes"/>.</returns>
+    private static string EncodeBase32ToString(ReadOnlySpan<byte> bytes)
+    {
+        var length = Base32Codec.GetEncodedLength(bytes.Length);
+        return string.Create(length, bytes, static (text, state) =>
+            Base32Codec.Encode(state, text)
+        );
     }
 
     /// <summary>
@@ -1610,6 +1636,9 @@ public static class BinaryTextEncoding
                 }
                 return Base64Url.IsValid(text, out decodedLength);
 
+            case BinaryTextFormat.Base32:
+                return Base32Codec.IsValid(text, out decodedLength);
+
             default:
                 decodedLength = text.Length / 2;
                 return text.Length % 2 == 0 && !text.ContainsAnyExcept(HexDigits);
@@ -1647,6 +1676,9 @@ public static class BinaryTextEncoding
                     return false;
                 }
                 return Base64Url.IsValid(utf8Text, out decodedLength);
+
+            case BinaryTextFormat.Base32:
+                return Base32Codec.IsValid(utf8Text, out decodedLength);
 
             default:
                 decodedLength = utf8Text.Length / 2;
@@ -1736,6 +1768,7 @@ public static class BinaryTextEncoding
                     ? StrictBase64UrlAlphabetMessage
                     : StrictBase64UrlLengthMessage
             ),
+            BinaryTextFormat.Base32 => new FormatException(InvalidBase32Message),
             _ => new FormatException(InvalidHexMessage),
         };
 
@@ -1863,6 +1896,7 @@ public static class BinaryTextEncoding
             BinaryTextFormat.Base64 => Base64.GetMaxDecodedFromUtf8Length(textLength),
             BinaryTextFormat.Base64Url or BinaryTextFormat.Base64UrlStrict =>
                 Base64Url.GetMaxDecodedLength(textLength),
+            BinaryTextFormat.Base32 => Base32Codec.GetMaxDecodedLength(textLength),
             _ => textLength / 2,
         };
 
@@ -1916,6 +1950,11 @@ public static class BinaryTextEncoding
                     throw new FormatException(StrictBase64UrlLengthMessage);
                 return strictWritten;
 
+            case BinaryTextFormat.Base32:
+                if (!Base32Codec.TryDecode(text, destination, out var base32Written))
+                    throw new FormatException(InvalidBase32Message);
+                return base32Written;
+
             default:
                 var status = Convert.FromHexString(text, destination, out _, out var hexWritten);
                 if (status != OperationStatus.Done)
@@ -1939,6 +1978,7 @@ public static class BinaryTextEncoding
             BinaryTextFormat.Base64 => Base64.GetMaxEncodedToUtf8Length(byteLength),
             BinaryTextFormat.Base64Url or BinaryTextFormat.Base64UrlStrict =>
                 Base64Url.GetEncodedLength(byteLength),
+            BinaryTextFormat.Base32 => Base32Codec.GetEncodedLength(byteLength),
             _ => checked(byteLength * 2),
         };
 
@@ -1958,9 +1998,12 @@ public static class BinaryTextEncoding
         string paramName
     )
     {
-        long maxByteCount = format is BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower
-            ? MaxHexByteCount
-            : MaxBase64ByteCount;
+        long maxByteCount = format switch
+        {
+            BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower => MaxHexByteCount,
+            BinaryTextFormat.Base32 => Base32Codec.MaxByteCount,
+            _ => MaxBase64ByteCount,
+        };
         ArgumentOutOfRangeException.ThrowIfGreaterThan(byteCount, maxByteCount, paramName);
     }
 
@@ -1994,6 +2037,9 @@ public static class BinaryTextEncoding
             case BinaryTextFormat.Base64Url:
             case BinaryTextFormat.Base64UrlStrict:
                 return Base64Url.EncodeToChars(bytes, destination);
+
+            case BinaryTextFormat.Base32:
+                return Base32Codec.Encode(bytes, destination);
 
             case BinaryTextFormat.HexUpper:
                 var upperSuccess = Convert.TryToHexString(bytes, destination, out var upperWritten);
@@ -2037,6 +2083,9 @@ public static class BinaryTextEncoding
             case BinaryTextFormat.Base64Url:
             case BinaryTextFormat.Base64UrlStrict:
                 return Base64Url.EncodeToUtf8(bytes, utf8Destination);
+
+            case BinaryTextFormat.Base32:
+                return Base32Codec.Encode(bytes, utf8Destination);
 
             case BinaryTextFormat.HexUpper:
                 var upperSuccess = Convert.TryToHexString(
