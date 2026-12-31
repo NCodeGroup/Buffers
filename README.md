@@ -405,7 +405,7 @@ using var charsOwner = SecureEncoding.UTF8.RentChars(
 
 #### Base64, Base64url and hex
 
-`BinaryTextEncoding.RentDecoded` and `RentEncoded` convert between bytes and Base64, Base64url, or upper or lower case hex text, with `BinaryTextFormat` choosing the format. `Base64UrlStrict` decodes only the canonical unpadded Base64url JOSE requires, and refuses `=` padding, whitespace and unused bits set in the last character. Invalid text throws `FormatException` after the rental is returned.
+`BinaryTextEncoding.RentDecoded` and `RentEncoded` convert between bytes and Base64, Base64url, upper or lower case hex, or Base32 text, with `BinaryTextFormat` choosing the format. `Base64UrlStrict` decodes only the canonical unpadded Base64url JOSE requires, and refuses `=` padding, whitespace and unused bits set in the last character. `Base32` writes the unpadded RFC 4648 text an authenticator app reads as a TOTP secret, and decodes its letters in either case. Invalid text throws `FormatException` after the rental is returned.
 
 <!-- snippet: DecodeBinaryText -->
 ```cs
@@ -460,7 +460,7 @@ var count = BinaryTextEncoding.WriteEncoded(
 ```
 <!-- endSnippet -->
 
-`IsValid` checks text without decoding it or throwing. `GetEncodedLength`, `GetMaxDecodedLength` and `GetDecodedLength` size a buffer: the last is exact for `Base64UrlStrict` and hex, whose length fixes the count, and throws for `Base64` and `Base64Url`, which are sized with `GetMaxDecodedLength` and the count written. `TryEncode` and `TryDecode` fill a span you pass and return `false` only when it is too short, writing nothing then; invalid text throws `FormatException` with the span zeroed.
+`IsValid` checks text without decoding it or throwing. `GetEncodedLength`, `GetMaxDecodedLength` and `GetDecodedLength` size a buffer: the last is exact for `Base64UrlStrict`, hex and `Base32`, whose length fixes the count, and throws for `Base64` and `Base64Url`, which are sized with `GetMaxDecodedLength` and the count written. `TryEncode` and `TryDecode` fill a span you pass and return `false` only when it is too short, writing nothing then; invalid text throws `FormatException` with the span zeroed.
 
 <!-- snippet: CheckAndDecodeBinaryText -->
 ```cs
