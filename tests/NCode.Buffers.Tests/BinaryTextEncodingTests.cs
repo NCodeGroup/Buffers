@@ -88,6 +88,11 @@ public class BinaryTextEncodingTests
         ("ZZ", BinaryTextFormat.HexLower, BinaryTextEncoding.InvalidHexMessage),
         ("4141ZZ", BinaryTextFormat.HexUpper, BinaryTextEncoding.InvalidHexMessage),
         ("FB  FF", BinaryTextFormat.HexLower, BinaryTextEncoding.InvalidHexMessage),
+        ("MZXW6YQ=", BinaryTextFormat.Base32, BinaryTextEncoding.InvalidBase32Message),
+        ("MZXW 6YQ", BinaryTextFormat.Base32, BinaryTextEncoding.InvalidBase32Message),
+        ("MZ1Q", BinaryTextFormat.Base32, BinaryTextEncoding.InvalidBase32Message),
+        ("MZX", BinaryTextFormat.Base32, BinaryTextEncoding.InvalidBase32Message),
+        ("MZXR", BinaryTextFormat.Base32, BinaryTextEncoding.InvalidBase32Message),
     ];
 
     public static TheoryData<string, BinaryTextFormat, string> InvalidTextsAndMessages
@@ -130,6 +135,7 @@ public class BinaryTextEncodingTests
             { "  ", BinaryTextFormat.Base64Url },
             { "fbFF01", BinaryTextFormat.HexUpper },
             { "FBff01", BinaryTextFormat.HexLower },
+            { "mzxw6ytboi", BinaryTextFormat.Base32 },
         };
 
     private static List<string> TextsUpToFourCharacters()
@@ -175,9 +181,12 @@ public class BinaryTextEncodingTests
     }
 
     private static int TooLongToEncode(BinaryTextFormat format) =>
-        format is BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower
-            ? (int.MaxValue / 2) + 1
-            : 1_610_612_734;
+        format switch
+        {
+            BinaryTextFormat.HexUpper or BinaryTextFormat.HexLower => (int.MaxValue / 2) + 1,
+            BinaryTextFormat.Base32 => 1_342_177_280,
+            _ => 1_610_612_734,
+        };
 
     private static ReadOnlySequence<T> CreateSequence<T>(params ReadOnlyMemory<T>[] segments)
     {
@@ -1633,6 +1642,7 @@ public class BinaryTextEncodingTests
     [InlineData(BinaryTextFormat.Base64, 1_610_612_733, 2_147_483_644)]
     [InlineData(BinaryTextFormat.Base64UrlStrict, 1_610_612_733, 2_147_483_644)]
     [InlineData(BinaryTextFormat.HexLower, 1_073_741_823, 2_147_483_646)]
+    [InlineData(BinaryTextFormat.Base32, 1_342_177_279, 2_147_483_647)]
     public void GetEncodedLength_LargestCount_ReturnsTheLength(
         BinaryTextFormat format,
         int byteCount,
@@ -1648,6 +1658,7 @@ public class BinaryTextEncodingTests
     [InlineData(BinaryTextFormat.Base64, 1_610_612_734)]
     [InlineData(BinaryTextFormat.Base64Url, 1_610_612_734)]
     [InlineData(BinaryTextFormat.HexUpper, 1_073_741_824)]
+    [InlineData(BinaryTextFormat.Base32, 1_342_177_280)]
     public void GetEncodedLength_CountWhoseTextPassesIntMaxValue_ThrowsArgumentOutOfRangeException(
         BinaryTextFormat format,
         int byteCount
@@ -1749,6 +1760,7 @@ public class BinaryTextEncodingTests
     [InlineData(BinaryTextFormat.Base64UrlStrict)]
     [InlineData(BinaryTextFormat.HexUpper)]
     [InlineData(BinaryTextFormat.HexLower)]
+    [InlineData(BinaryTextFormat.Base32)]
     public void GetDecodedLength_EveryStrictOrHexTextUpTo256Bytes_EqualsTheByteCount(
         BinaryTextFormat format
     )
@@ -1776,6 +1788,9 @@ public class BinaryTextEncodingTests
     )]
     [InlineData(BinaryTextFormat.HexUpper, 3, BinaryTextEncoding.InvalidHexMessage)]
     [InlineData(BinaryTextFormat.HexLower, 1, BinaryTextEncoding.InvalidHexMessage)]
+    [InlineData(BinaryTextFormat.Base32, 1, BinaryTextEncoding.InvalidBase32Message)]
+    [InlineData(BinaryTextFormat.Base32, 3, BinaryTextEncoding.InvalidBase32Message)]
+    [InlineData(BinaryTextFormat.Base32, 14, BinaryTextEncoding.InvalidBase32Message)]
     public void GetDecodedLength_LengthNoTextHas_ThrowsFormatException(
         BinaryTextFormat format,
         int textLength,
@@ -2849,6 +2864,17 @@ public class BinaryTextEncodingTests
 
     #region EncodeToString Tests
 
+    [Fact]
+    public void EncodeToString_Base32_ReturnsTheUnpaddedRfc4648Text()
+    {
+        // The SHA-1 secret of RFC 6238 appendix B, and its Base32 text with no padding.
+        var bytes = "12345678901234567890"u8;
+
+        var result = BinaryTextEncoding.EncodeToString(bytes, BinaryTextFormat.Base32);
+
+        Assert.Equal("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", result);
+    }
+
     [Theory]
     [MemberData(nameof(Formats))]
     public void EncodeToString_EveryLengthUpTo256_ReturnsWhatRentEncodedReturns(
@@ -3415,6 +3441,16 @@ public class BinaryTextEncodingTests
     #endregion
 
     #region DecodeToArray Tests
+
+    [Fact]
+    public void DecodeToArray_Base32LowercaseText_ReturnsTheBytes()
+    {
+        var expected = "foobar"u8.ToArray();
+
+        var result = BinaryTextEncoding.DecodeToArray("mzxw6ytboi", BinaryTextFormat.Base32);
+
+        Assert.Equal(expected, result);
+    }
 
     [Theory]
     [MemberData(nameof(Formats))]

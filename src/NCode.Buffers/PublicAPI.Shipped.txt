@@ -4,6 +4,7 @@ const NCode.Buffers.SecureMemoryPool<T>.DefaultHighPressureThreshold = 0.9 -> do
 const NCode.Buffers.SecureMemoryPool<T>.PageSize = 4096 -> int
 NCode.Buffers.BinaryTextEncoding
 NCode.Buffers.BinaryTextFormat
+NCode.Buffers.BinaryTextFormat.Base32 = 5 -> NCode.Buffers.BinaryTextFormat
 NCode.Buffers.BinaryTextFormat.Base64 = 0 -> NCode.Buffers.BinaryTextFormat
 NCode.Buffers.BinaryTextFormat.Base64Url = 1 -> NCode.Buffers.BinaryTextFormat
 NCode.Buffers.BinaryTextFormat.Base64UrlStrict = 4 -> NCode.Buffers.BinaryTextFormat

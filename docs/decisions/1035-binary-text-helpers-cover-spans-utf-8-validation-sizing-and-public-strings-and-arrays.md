@@ -1,6 +1,6 @@
 # 1035. Binary text helpers cover spans, UTF-8 text, validation, sizing, and strings and arrays for public values
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by 1038)
 - **Date:** 2026-12-03
 - **Deciders:** NCode Group
 - **Amends:** ADR-1027, its rejection of `Try…` methods and of returned arrays; ADR-1034, its rule that a caller's

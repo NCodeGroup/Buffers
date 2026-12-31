@@ -199,9 +199,9 @@ and what it does not](/start/limits/).
 
 ### Rent-and-fill helpers return the owner
 
-*The rule.* A helper that produces text, Base64, Base64url, hex or random bytes into a buffer rents the buffer from
-`BufferFactory.Rent` and returns its `IMemoryOwner<T>`; the value comes back through an `out` parameter, sliced to the
-exact length written.
+*The rule.* A helper that produces text, Base64, Base64url, hex, Base32 or random bytes into a buffer rents the buffer
+from `BufferFactory.Rent` and returns its `IMemoryOwner<T>`; the value comes back through an `out` parameter, sliced
+to the exact length written.
 
 *Reason.* The BCL methods that do this return an array that nothing zeroes, so a secret stays on the managed heap
 until the garbage collector reuses its memory. Writing the rent, fill and cleanup by hand repeats the cleanup in every

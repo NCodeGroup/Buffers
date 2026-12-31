@@ -15,6 +15,7 @@ internal static class TextChecks
         [
             ("Every binary text format round-trips", FormatsRoundTrip),
             ("The strict base64url format rejects padding", StrictFormatRejectsPadding),
+            ("The base32 format writes unpadded RFC 4648 text", Base32WritesRfc4648Text),
             (
                 "The secure encodings decode strictly and rent their output",
                 SecureEncodingsAreStrict
@@ -45,6 +46,17 @@ internal static class TextChecks
         var acceptsPadded = BinaryTextEncoding.IsValid("AQI=", BinaryTextFormat.Base64UrlStrict);
 
         Check.Expect(acceptsCanonical, "canonical text is invalid");
+        Check.Expect(!acceptsPadded, "padded text is valid");
+    }
+
+    private static void Base32WritesRfc4648Text()
+    {
+        var text = BinaryTextEncoding.EncodeToString("foobar"u8, BinaryTextFormat.Base32);
+        var acceptsLowercase = BinaryTextEncoding.IsValid("mzxw6ytboi", BinaryTextFormat.Base32);
+        var acceptsPadded = BinaryTextEncoding.IsValid("MZXW6YQ=", BinaryTextFormat.Base32);
+
+        Check.Expect(text == "MZXW6YTBOI", "the text is not the RFC 4648 text");
+        Check.Expect(acceptsLowercase, "lowercase text is invalid");
         Check.Expect(!acceptsPadded, "padded text is valid");
     }
 

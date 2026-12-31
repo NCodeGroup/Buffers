@@ -42,4 +42,13 @@ public enum BinaryTextFormat
     /// zero. Encoding writes the same text as <see cref="Base64Url"/>.
     /// </summary>
     Base64UrlStrict = 4,
+
+    /// <summary>
+    /// Base32 text without padding, in the alphabet of RFC 4648 section 6, the form in which an authenticator app reads
+    /// a TOTP secret. Encoding writes the uppercase letters <c>A</c>-<c>Z</c> and the digits <c>2</c>-<c>7</c>.
+    /// Decoding accepts the letters in either case, and refuses <c>=</c> padding, whitespace, any other character, a
+    /// length that leaves one, three or six characters over a whole group of eight, and a final character whose unused
+    /// bits are not zero.
+    /// </summary>
+    Base32 = 5,
 }
